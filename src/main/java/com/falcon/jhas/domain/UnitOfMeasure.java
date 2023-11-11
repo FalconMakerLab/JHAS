@@ -15,6 +15,18 @@ public class UnitOfMeasure {
 
     private String description;
 
+    public UnitOfMeasure() {
+    }
+
+    private UnitOfMeasure(String name, String shortcut) {
+        this.name = name;
+        this.shortcut = shortcut;
+    }
+
+    public static UnitOfMeasure createBaseObject(String name, String shortcut) {
+        return new UnitOfMeasure(name, shortcut);
+    }
+
     public String getName() {
         return name;
     }
