@@ -1,5 +1,6 @@
 package com.falcon.jhas.domain;
 
+import com.falcon.jhas.dto.UnitOfMeasureDTO;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -23,8 +24,22 @@ public class UnitOfMeasure {
         this.shortcut = shortcut;
     }
 
+    private UnitOfMeasure(String name, String shortcut, String description) {
+        this.name = name;
+        this.shortcut = shortcut;
+        this.description = description;
+    }
+
     public static UnitOfMeasure createBaseObject(String name, String shortcut) {
         return new UnitOfMeasure(name, shortcut);
+    }
+
+    public static UnitOfMeasure create(String name, String shortcut, String description) {
+        return new UnitOfMeasure(name, shortcut, description);
+    }
+
+    public static UnitOfMeasure from(UnitOfMeasureDTO unitOfMeasureDTO) {
+        return new UnitOfMeasure(unitOfMeasureDTO.name(), unitOfMeasureDTO.shortcut(), unitOfMeasureDTO.description());
     }
 
     public String getName() {
