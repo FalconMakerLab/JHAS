@@ -1,5 +1,6 @@
 package com.falcon.jhas.domain;
 
+import com.falcon.jhas.dto.SensorForSaveDTO;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -17,6 +18,33 @@ public class Sensor {
 
     private Instant lastSeen;
 
+    public Sensor() {
+    }
+
+    private Sensor(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
+
+    private Sensor(String name, String description, Instant creationDate, Instant lastSeen) {
+        this.name = name;
+        this.description = description;
+        this.creationDate = creationDate;
+        this.lastSeen = lastSeen;
+    }
+
+    public static Sensor create(String name, String description) {
+        return new Sensor(name, description);
+    }
+
+    public static Sensor from(SensorForSaveDTO sensorDTO) {
+        return new Sensor(sensorDTO.name(), sensorDTO.description());
+    }
+
+    public static Sensor copy(Sensor old) {
+        return new Sensor(old.name, old.description, old.creationDate, old.lastSeen);
+    }
+
     public String getName() {
         return name;
     }
@@ -31,14 +59,6 @@ public class Sensor {
 
     public Instant getLastSeen() {
         return lastSeen;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
     }
 
     public void setCreationDate(Instant creationDate) {
