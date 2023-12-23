@@ -1,5 +1,7 @@
 package com.falcon.jhas.domain;
 
+import com.falcon.jhas.dto.DataFromSensorDTO;
+import com.falcon.jhas.dto.SensorDataSheetDTO;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.DocumentReference;
@@ -33,6 +35,59 @@ public class SensorDataBucket {
     private BigDecimal summarizedValue;
 
     private List<SensorData> sensorDataList;
+
+    public SensorDataBucket() {
+    }
+
+    private SensorDataBucket(String sensorName, String unitName, Instant startDate, Instant endDate,
+                            Integer transactionsCount, BigDecimal summarizedValue, List<SensorData> sensorDataList) {
+        this.sensor = Sensor.create(sensorName);
+        this.unitOfMeasure = UnitOfMeasure.create(unitName);
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.transactionsCount = transactionsCount;
+        this.summarizedValue = summarizedValue;
+        this.sensorDataList = sensorDataList;
+    }
+
+    private SensorDataBucket(String id, Sensor sensor, UnitOfMeasure unitOfMeasure, Instant startDate, Instant endDate,
+                            Integer transactionsCount, BigDecimal summarizedValue, List<SensorData> sensorDataList) {
+        this.id = id;
+        this.sensor = sensor;
+        this.unitOfMeasure = unitOfMeasure;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.transactionsCount = transactionsCount;
+        this.summarizedValue = summarizedValue;
+        this.sensorDataList = sensorDataList;
+    }
+
+    public static SensorDataBucket createNew(DataFromSensorDTO dataFromSensor, SensorDataSheetDTO sensorDataSheetDTO) {
+        return new SensorDataBucket(
+                dataFromSensor.sensorId(), dataFromSensor.unitOfMeasureId(), sensorDataSheetDTO.boundary().startDate(),
+                sensorDataSheetDTO.boundary().endDate(), sensorDataSheetDTO.transactionsCount(),
+                sensorDataSheetDTO.summarizedValue(), sensorDataSheetDTO.sensorDataList()
+        );
+    }
+
+    public static SensorDataBucket update(SensorDataBucket old, SensorDataSheetDTO sensorDataSheet) {
+        old.setTransactionsCount(sensorDataSheet.transactionsCount());
+        old.setSummarizedValue(sensorDataSheet.summarizedValue());
+        old.setSensorDataList(sensorDataSheet.sensorDataList());
+        return old;
+    }
+
+    private void setTransactionsCount(Integer transactionsCount) {
+        this.transactionsCount = transactionsCount;
+    }
+
+    private void setSummarizedValue(BigDecimal summarizedValue) {
+        this.summarizedValue = summarizedValue;
+    }
+
+    private void setSensorDataList(List<SensorData> sensorDataList) {
+        this.sensorDataList = sensorDataList;
+    }
 
     public Sensor getSensor() {
         return sensor;

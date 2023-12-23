@@ -6,8 +6,10 @@ import com.falcon.jhas.repository.UnitOfMeasureRepo;
 import com.falcon.jhas.service.UnitOfMeasureService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
+@Service
 public class UnitOfMeasureServiceImpl implements UnitOfMeasureService {
     private final Logger log = LoggerFactory.getLogger(UnitOfMeasureServiceImpl.class);
 

@@ -12,6 +12,19 @@ public class SensorData {
 
     private Instant dateOfSave;
 
+    public SensorData() {
+    }
+
+    private SensorData(BigDecimal value, Instant readingDate, Instant dateOfSave) {
+        this.value = value;
+        this.readingDate = readingDate;
+        this.dateOfSave = dateOfSave;
+    }
+
+    public static SensorData create(BigDecimal value, Instant readingDate) {
+        return new SensorData(value, readingDate, Instant.now());
+    }
+
     public BigDecimal getValue() {
         return value;
     }

@@ -19,6 +19,10 @@ public class UnitOfMeasure {
     public UnitOfMeasure() {
     }
 
+    private UnitOfMeasure(String name) {
+        this.name = name;
+    }
+
     private UnitOfMeasure(String name, String shortcut) {
         this.name = name;
         this.shortcut = shortcut;
@@ -36,6 +40,10 @@ public class UnitOfMeasure {
 
     public static UnitOfMeasure create(String name, String shortcut, String description) {
         return new UnitOfMeasure(name, shortcut, description);
+    }
+
+    public static UnitOfMeasure create(String name) {
+        return new UnitOfMeasure(name);
     }
 
     public static UnitOfMeasure from(UnitOfMeasureDTO unitOfMeasureDTO) {

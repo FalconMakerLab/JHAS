@@ -26,6 +26,10 @@ public class Sensor {
         this.description = description;
     }
 
+    private Sensor(String name) {
+        this.name = name;
+    }
+
     private Sensor(String name, String description, Instant creationDate, Instant lastSeen) {
         this.name = name;
         this.description = description;
@@ -35,6 +39,10 @@ public class Sensor {
 
     public static Sensor create(String name, String description) {
         return new Sensor(name, description);
+    }
+
+    public static Sensor create(String name) {
+        return new Sensor(name);
     }
 
     public static Sensor from(SensorForSaveDTO sensorDTO) {
