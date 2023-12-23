@@ -7,10 +7,12 @@ import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.service.SensorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
 
+@Service
 public class SensorServiceImpl implements SensorService {
 
     private final Logger log = LoggerFactory.getLogger(SensorServiceImpl.class);
