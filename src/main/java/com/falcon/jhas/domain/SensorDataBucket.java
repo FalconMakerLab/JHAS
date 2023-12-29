@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Id will be provided by MongoDB _id mechanism.
+ * Field id will be provided by MongoDB _id mechanism.
  */
 @Document("sensor_data_bucket")
 public class SensorDataBucket {
@@ -43,18 +43,6 @@ public class SensorDataBucket {
                             Integer transactionsCount, BigDecimal summarizedValue, List<SensorData> sensorDataList) {
         this.sensor = Sensor.create(sensorName);
         this.unitOfMeasure = UnitOfMeasure.create(unitName);
-        this.startDate = startDate;
-        this.endDate = endDate;
-        this.transactionsCount = transactionsCount;
-        this.summarizedValue = summarizedValue;
-        this.sensorDataList = sensorDataList;
-    }
-
-    private SensorDataBucket(String id, Sensor sensor, UnitOfMeasure unitOfMeasure, Instant startDate, Instant endDate,
-                            Integer transactionsCount, BigDecimal summarizedValue, List<SensorData> sensorDataList) {
-        this.id = id;
-        this.sensor = sensor;
-        this.unitOfMeasure = unitOfMeasure;
         this.startDate = startDate;
         this.endDate = endDate;
         this.transactionsCount = transactionsCount;
@@ -120,6 +108,8 @@ public class SensorDataBucket {
     public String getId() {
         return id;
     }
+
+
 
     @Override
     public boolean equals(Object o) {
