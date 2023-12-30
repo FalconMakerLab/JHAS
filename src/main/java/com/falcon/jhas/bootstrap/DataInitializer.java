@@ -1,6 +1,7 @@
 package com.falcon.jhas.bootstrap;
 
 import com.falcon.jhas.config.AppConfig;
+import com.falcon.jhas.domain.Sensor;
 import com.falcon.jhas.domain.UnitOfMeasure;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +37,10 @@ public class DataInitializer implements ApplicationListener<ContextRefreshedEven
         Query query = new Query();
         reactiveMongoTemplate.findOne(query, UnitOfMeasure.class).log().flux()
                 .switchIfEmpty(Flux.defer(() -> reactiveMongoTemplate.insertAll(getBaseUnitOfMeasures())))
+                .log().subscribe();
+
+        reactiveMongoTemplate.findOne(query, Sensor.class).log().flux()
+                .switchIfEmpty(Flux.defer(() -> reactiveMongoTemplate.insert(Sensor.create("Temperature - room"))))
                 .log().subscribe();
     }
 

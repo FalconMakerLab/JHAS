@@ -1,9 +1,7 @@
 package com.falcon.jhas.dto;
 
-import com.falcon.jhas.domain.Sensor;
 import com.falcon.jhas.domain.SensorData;
 import com.falcon.jhas.domain.SensorDataBucket;
-import com.falcon.jhas.domain.UnitOfMeasure;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -15,11 +13,10 @@ public record SensorDataBucketDTO(
 ) {
 
     public static SensorDataBucketDTO from(SensorDataBucket sensorDataBucket) {
-        UnitOfMeasure uom = sensorDataBucket.getUnitOfMeasure();
-        Sensor sensor = sensorDataBucket.getSensor();
         return new SensorDataBucketDTO(
-                sensorDataBucket.getId(), sensor.getName(), uom.getName(), uom.getShortcut(),
-                sensorDataBucket.getStartDate(), sensorDataBucket.getEndDate(), sensorDataBucket.getTransactionsCount(),
+                sensorDataBucket.getId(), sensorDataBucket.getSensorName(), sensorDataBucket.getUnitOfMeasureName(),
+                sensorDataBucket.getUnitOfMeasureShortcut(), sensorDataBucket.getStartDate(),
+                sensorDataBucket.getEndDate(), sensorDataBucket.getTransactionsCount(),
                 sensorDataBucket.getSummarizedValue(), sensorDataBucket.getSensorDataList()
         );
     }

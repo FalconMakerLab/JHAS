@@ -4,7 +4,6 @@ import com.falcon.jhas.dto.DataFromSensorDTO;
 import com.falcon.jhas.dto.SensorDataSheetDTO;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -13,6 +12,8 @@ import java.util.Objects;
 
 /**
  * Field id will be provided by MongoDB _id mechanism.
+ * According to DATAMONGO-2146 reactive repositories don't support @DocumentReference so references are stored as fields
+ * and need to be retrieved manually.
  */
 @Document("sensor_data_bucket")
 public class SensorDataBucket {
@@ -20,11 +21,11 @@ public class SensorDataBucket {
     @Id
     private String id;
 
-    @DocumentReference
-    private Sensor sensor;
+    private String sensorName;
 
-    @DocumentReference
-    private UnitOfMeasure unitOfMeasure;
+    private String unitOfMeasureName;
+
+    private String unitOfMeasureShortcut;
 
     private Instant startDate;
 
@@ -39,10 +40,11 @@ public class SensorDataBucket {
     public SensorDataBucket() {
     }
 
-    private SensorDataBucket(String sensorName, String unitName, Instant startDate, Instant endDate,
+    private SensorDataBucket(String sensorName, String unitName, String unitShortcut, Instant startDate, Instant endDate,
                             Integer transactionsCount, BigDecimal summarizedValue, List<SensorData> sensorDataList) {
-        this.sensor = Sensor.create(sensorName);
-        this.unitOfMeasure = UnitOfMeasure.create(unitName);
+        this.sensorName = sensorName;
+        this.unitOfMeasureShortcut = unitShortcut;
+        this.unitOfMeasureName = unitName;
         this.startDate = startDate;
         this.endDate = endDate;
         this.transactionsCount = transactionsCount;
@@ -52,9 +54,10 @@ public class SensorDataBucket {
 
     public static SensorDataBucket createNew(DataFromSensorDTO dataFromSensor, SensorDataSheetDTO sensorDataSheetDTO) {
         return new SensorDataBucket(
-                dataFromSensor.sensorId(), dataFromSensor.unitOfMeasureId(), sensorDataSheetDTO.boundary().startDate(),
-                sensorDataSheetDTO.boundary().endDate(), sensorDataSheetDTO.transactionsCount(),
-                sensorDataSheetDTO.summarizedValue(), sensorDataSheetDTO.sensorDataList()
+                dataFromSensor.sensorName(), dataFromSensor.unitOfMeasureName(), dataFromSensor.unitOfMeasureShortcut(),
+                sensorDataSheetDTO.boundary().startDate(), sensorDataSheetDTO.boundary().endDate(),
+                sensorDataSheetDTO.transactionsCount(), sensorDataSheetDTO.summarizedValue(),
+                sensorDataSheetDTO.sensorDataList()
         );
     }
 
@@ -77,12 +80,12 @@ public class SensorDataBucket {
         this.sensorDataList = sensorDataList;
     }
 
-    public Sensor getSensor() {
-        return sensor;
+    public String getSensorName() {
+        return sensorName;
     }
 
-    public UnitOfMeasure getUnitOfMeasure() {
-        return unitOfMeasure;
+    public String getUnitOfMeasureName() {
+        return unitOfMeasureName;
     }
 
     public Instant getStartDate() {
@@ -109,27 +112,30 @@ public class SensorDataBucket {
         return id;
     }
 
-
+    public String getUnitOfMeasureShortcut() {
+        return unitOfMeasureShortcut;
+    }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         SensorDataBucket that = (SensorDataBucket) o;
-        return Objects.equals(id, that.id) && Objects.equals(sensor, that.sensor) && Objects.equals(unitOfMeasure, that.unitOfMeasure) && Objects.equals(startDate, that.startDate) && Objects.equals(endDate, that.endDate) && Objects.equals(transactionsCount, that.transactionsCount) && Objects.equals(summarizedValue, that.summarizedValue) && Objects.equals(sensorDataList, that.sensorDataList);
+        return Objects.equals(id, that.id) && Objects.equals(sensorName, that.sensorName) && Objects.equals(unitOfMeasureName, that.unitOfMeasureName) && Objects.equals(unitOfMeasureShortcut, that.unitOfMeasureShortcut) && Objects.equals(startDate, that.startDate) && Objects.equals(endDate, that.endDate) && Objects.equals(transactionsCount, that.transactionsCount) && Objects.equals(summarizedValue, that.summarizedValue) && Objects.equals(sensorDataList, that.sensorDataList);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, sensor, unitOfMeasure, startDate, endDate, transactionsCount, summarizedValue, sensorDataList);
+        return Objects.hash(id, sensorName, unitOfMeasureName, unitOfMeasureShortcut, startDate, endDate, transactionsCount, summarizedValue, sensorDataList);
     }
 
     @Override
     public String toString() {
         return "SensorDataBucket{" +
                 "id='" + id + '\'' +
-                ", sensor=" + sensor +
-                ", unitOfMeasure=" + unitOfMeasure +
+                ", sensorName='" + sensorName + '\'' +
+                ", unitOfMeasureName='" + unitOfMeasureName + '\'' +
+                ", unitOfMeasureShortcut='" + unitOfMeasureShortcut + '\'' +
                 ", startDate=" + startDate +
                 ", endDate=" + endDate +
                 ", transactionsCount=" + transactionsCount +

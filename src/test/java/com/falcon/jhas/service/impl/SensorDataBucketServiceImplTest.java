@@ -46,11 +46,12 @@ class SensorDataBucketServiceImplTest {
     public void saveToBucketWhenNewShouldBeSaved() {
         // GIVEN
         String sensorName = "cool sensor";
-        String unitOfMeasureName = "F";
+        String unitOfMeasureName = "Fahrenheit";
+        String unitOfMeasureShortcut = "F";
         Instant readingDate = Instant.parse("2023-12-29T18:31:00.00Z");
         BigDecimal readingValue = BigDecimal.valueOf(23.03);
         DataFromSensorDTO dataFromSensorDTO = new DataFromSensorDTO(
-                sensorName, unitOfMeasureName, readingDate, readingValue
+                sensorName, unitOfMeasureName, unitOfMeasureShortcut, readingDate, readingValue
         );
 
         BoundaryDTO expectedBoundary = new BoundaryDTO(
@@ -79,8 +80,8 @@ class SensorDataBucketServiceImplTest {
                 .save(sensorDataBucketCaptor.capture());
 
         SensorDataBucket sensorDataBucket = sensorDataBucketCaptor.getValue();
-        assertThat(sensorDataBucket.getSensor().getName()).isEqualTo(sensorName);
-        assertThat(sensorDataBucket.getUnitOfMeasure().getName()).isEqualTo(unitOfMeasureName);
+        assertThat(sensorDataBucket.getSensorName()).isEqualTo(sensorName);
+        assertThat(sensorDataBucket.getUnitOfMeasureName()).isEqualTo(unitOfMeasureName);
         assertThat(sensorDataBucket.getStartDate()).isEqualTo(expectedBoundary.startDate());
         assertThat(sensorDataBucket.getEndDate()).isEqualTo(expectedBoundary.endDate());
         assertThat(sensorDataBucket.getTransactionsCount()).isEqualTo(1);
@@ -98,15 +99,17 @@ class SensorDataBucketServiceImplTest {
     public void saveToBucketWhenUpdatedShouldBeSaved() {
         // GIVEN
         String sensorName = "cool sensor";
-        String unitOfMeasureName = "F";
+        String unitOfMeasureName = "Fahrenheit";
+        String unitOfMeasureShortcut = "F";
         Instant readingDate = Instant.parse("2023-12-29T18:31:00.00Z");
         BigDecimal readingValue = BigDecimal.valueOf(23.03);
         DataFromSensorDTO dataFromPersistedSensorDTO = new DataFromSensorDTO(
-                sensorName, unitOfMeasureName, readingDate.minus(1, ChronoUnit.MINUTES), readingValue
+                sensorName, unitOfMeasureName, unitOfMeasureShortcut,
+                readingDate.minus(1, ChronoUnit.MINUTES), readingValue
         );
 
         DataFromSensorDTO dataFromSensorDTO = new DataFromSensorDTO(
-                sensorName, unitOfMeasureName, readingDate, readingValue
+                sensorName, unitOfMeasureName, unitOfMeasureShortcut, readingDate, readingValue
         );
 
 
@@ -138,8 +141,8 @@ class SensorDataBucketServiceImplTest {
                 .save(sensorDataBucketCaptor.capture());
 
         SensorDataBucket sensorDataBucket = sensorDataBucketCaptor.getValue();
-        assertThat(sensorDataBucket.getSensor().getName()).isEqualTo(sensorName);
-        assertThat(sensorDataBucket.getUnitOfMeasure().getName()).isEqualTo(unitOfMeasureName);
+        assertThat(sensorDataBucket.getSensorName()).isEqualTo(sensorName);
+        assertThat(sensorDataBucket.getUnitOfMeasureName()).isEqualTo(unitOfMeasureName);
         assertThat(sensorDataBucket.getStartDate()).isEqualTo(expectedBoundary.startDate());
         assertThat(sensorDataBucket.getEndDate()).isEqualTo(expectedBoundary.endDate());
         assertThat(sensorDataBucket.getTransactionsCount()).isEqualTo(2);
