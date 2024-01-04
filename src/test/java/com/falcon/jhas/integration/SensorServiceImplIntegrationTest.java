@@ -4,18 +4,17 @@ import com.falcon.jhas.domain.Sensor;
 import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.service.SensorService;
-import com.falcon.jhas.service.impl.SensorServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.data.mongo.DataMongoTest;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DataMongoTest
+@SpringBootTest
 class SensorServiceImplIntegrationTest {
 
     private static final String SENSOR_NAME = "Sensor1";
@@ -23,13 +22,12 @@ class SensorServiceImplIntegrationTest {
     @Autowired
     private SensorRepo sensorRepo;
 
+    @Autowired
     private SensorService sensorService;
 
     @BeforeEach
     public void beforeEach() {
-        if (sensorService == null) {
-            sensorService = new SensorServiceImpl(sensorRepo);
-        }
+        sensorRepo.deleteAll().block();
     }
 
     @Test

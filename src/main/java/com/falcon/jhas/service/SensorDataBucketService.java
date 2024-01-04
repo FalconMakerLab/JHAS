@@ -7,4 +7,5 @@ import reactor.core.publisher.Mono;
 public interface SensorDataBucketService {
 
     Mono<SensorDataBucketDTO> saveToBucket(DataFromSensorDTO dataFromSensorDTO);
+
 }

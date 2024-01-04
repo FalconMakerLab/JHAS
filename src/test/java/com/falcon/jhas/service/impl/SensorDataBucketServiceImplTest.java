@@ -56,7 +56,7 @@ class SensorDataBucketServiceImplTest {
 
         BoundaryDTO expectedBoundary = new BoundaryDTO(
                 Instant.parse("2023-12-29T18:00:00.00Z"),
-                Instant.parse("2023-12-29T18:59:59.599Z")
+                Instant.parse("2023-12-29T18:59:59.999Z")
         );
 
         SensorDataSheetDTO sensorDataSheetDTO = SensorDataSheetDTO.createForSave(expectedBoundary, dataFromSensorDTO);
@@ -115,7 +115,7 @@ class SensorDataBucketServiceImplTest {
 
         BoundaryDTO expectedBoundary = new BoundaryDTO(
                 Instant.parse("2023-12-29T18:00:00.00Z"),
-                Instant.parse("2023-12-29T18:59:59.599Z")
+                Instant.parse("2023-12-29T18:59:59.999Z")
         );
 
         SensorDataSheetDTO sensorDataSheetBeforeSave = SensorDataSheetDTO.createForSave(expectedBoundary, dataFromPersistedSensorDTO);

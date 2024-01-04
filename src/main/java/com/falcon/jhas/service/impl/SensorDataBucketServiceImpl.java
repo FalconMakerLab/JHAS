@@ -22,7 +22,7 @@ import java.util.List;
 public class SensorDataBucketServiceImpl implements SensorDataBucketService {
     private final Logger log = LoggerFactory.getLogger(SensorDataBucketServiceImpl.class);
     private static final long TIME_RANGE_TO_END_BOUNDARY = 59;
-    private static final long TIME_RANGE_TO_END_BOUNDARY_MILLIS = 599;
+    private static final long TIME_RANGE_TO_END_BOUNDARY_MILLIS = 999;
 
     private final SensorDataBucketRepo sensorDataBucketRepo;
 

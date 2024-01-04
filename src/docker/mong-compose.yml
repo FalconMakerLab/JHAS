@@ -1,0 +1,31 @@
+# Use jhas_test/jhas_password_test as user/password credentials for DB or testAdminWebPanel/testAdmin123 for mongo-express web panel.
+# Versions since 4.4.18 + requires AVX - current processor doesn't have it.
+version: '3.1'
+
+services:
+
+  mongo:
+    image: mongo:4.4.18
+    restart: always
+    ports:
+      - 27018:27017
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: testDbUser
+      MONGO_INITDB_ROOT_PASSWORD: test123
+      MONGO_INITDB_DATABASE: jhas
+    volumes:
+      - ./init-mongo.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+  #      - /home/your_name/docker/mongo/mongo_data:/data/db
+
+  mongo-express:
+    image: mongo-express
+    restart: always
+    ports:
+      - 8082:8081
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: testAdminWebPanel
+      ME_CONFIG_MONGODB_ADMINPASSWORD: testAdmin123
+      ME_CONFIG_MONGODB_URL: mongodb://testDbUser:test123@mongo:27017/
+      # Access by web browser panel:
+      ME_CONFIG_BASICAUTH_USERNAME: testAdminWebPanel
+      ME_CONFIG_BASICAUTH_PASSWORD: testAdmin123
