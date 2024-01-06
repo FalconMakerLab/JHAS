@@ -37,12 +37,12 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
         return sensorDataBucketRepo.findByStartDateAndEndDate(boundary.startDate(), boundary.endDate())
                 .flatMap(sensorDataBucket -> {
                     SensorDataSheetDTO sensorDataSheetDTO = createSensorDataSheetForUpdate(dataFromSensorDTO, sensorDataBucket);
-                    SensorDataBucket bucketForUpdate = SensorDataBucket.update(sensorDataBucket, sensorDataSheetDTO);
+                    SensorDataBucket bucketForUpdate = SensorDataBucket.createForUpdate(sensorDataBucket, sensorDataSheetDTO);
                     return sensorDataBucketRepo.save(bucketForUpdate);
                 })
                 .switchIfEmpty(Mono.defer(() -> {
                     SensorDataSheetDTO sensorDataSheet = SensorDataSheetDTO.createForSave(boundary, dataFromSensorDTO);
-                    SensorDataBucket sensorDataBucket = SensorDataBucket.createNew(dataFromSensorDTO, sensorDataSheet);
+                    SensorDataBucket sensorDataBucket = SensorDataBucket.createForSave(dataFromSensorDTO, sensorDataSheet);
                     return sensorDataBucketRepo.save(sensorDataBucket);
                 }))
                 .map(SensorDataBucketDTO::from);

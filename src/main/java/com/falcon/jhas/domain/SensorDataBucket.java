@@ -37,11 +37,14 @@ public class SensorDataBucket {
 
     private List<SensorData> sensorDataList;
 
+    /**
+     * Empty constructor must be added to avoid MappingException during JPA update operation.
+     */
     public SensorDataBucket() {
     }
 
     private SensorDataBucket(String sensorName, String unitName, String unitShortcut, Instant startDate, Instant endDate,
-                            Integer transactionsCount, BigDecimal summarizedValue, List<SensorData> sensorDataList) {
+                             Integer transactionsCount, BigDecimal summarizedValue, List<SensorData> sensorDataList) {
         this.sensorName = sensorName;
         this.unitOfMeasureShortcut = unitShortcut;
         this.unitOfMeasureName = unitName;
@@ -52,7 +55,7 @@ public class SensorDataBucket {
         this.sensorDataList = sensorDataList;
     }
 
-    public static SensorDataBucket createNew(DataFromSensorDTO dataFromSensor, SensorDataSheetDTO sensorDataSheetDTO) {
+    public static SensorDataBucket createForSave(DataFromSensorDTO dataFromSensor, SensorDataSheetDTO sensorDataSheetDTO) {
         return new SensorDataBucket(
                 dataFromSensor.sensorName(), dataFromSensor.unitOfMeasureName(), dataFromSensor.unitOfMeasureShortcut(),
                 sensorDataSheetDTO.boundary().startDate(), sensorDataSheetDTO.boundary().endDate(),
@@ -61,7 +64,7 @@ public class SensorDataBucket {
         );
     }
 
-    public static SensorDataBucket update(SensorDataBucket old, SensorDataSheetDTO sensorDataSheet) {
+    public static SensorDataBucket createForUpdate(SensorDataBucket old, SensorDataSheetDTO sensorDataSheet) {
         old.setTransactionsCount(sensorDataSheet.transactionsCount());
         old.setSummarizedValue(sensorDataSheet.summarizedValue());
         old.setSensorDataList(sensorDataSheet.sensorDataList());

@@ -61,7 +61,7 @@ class SensorDataBucketServiceImplTest {
 
         SensorDataSheetDTO sensorDataSheetDTO = SensorDataSheetDTO.createForSave(expectedBoundary, dataFromSensorDTO);
 
-        SensorDataBucket dataAfterSaveMock = SensorDataBucket.createNew(dataFromSensorDTO, sensorDataSheetDTO);
+        SensorDataBucket dataAfterSaveMock = SensorDataBucket.createForSave(dataFromSensorDTO, sensorDataSheetDTO);
 
         // WHEN
         Mockito.doReturn(Mono.empty()).when(sensorDataBucketRepoMock).findByStartDateAndEndDate(any(), any());
@@ -121,8 +121,8 @@ class SensorDataBucketServiceImplTest {
         SensorDataSheetDTO sensorDataSheetBeforeSave = SensorDataSheetDTO.createForSave(expectedBoundary, dataFromPersistedSensorDTO);
         SensorDataSheetDTO sensorDataSheetForSave = SensorDataSheetDTO.createForSave(expectedBoundary, dataFromPersistedSensorDTO);
 
-        SensorDataBucket bucketBeforeSave = SensorDataBucket.createNew(dataFromPersistedSensorDTO, sensorDataSheetBeforeSave);
-        SensorDataBucket bucketAfterSaveMock = SensorDataBucket.createNew(dataFromSensorDTO, sensorDataSheetForSave);
+        SensorDataBucket bucketBeforeSave = SensorDataBucket.createForSave(dataFromPersistedSensorDTO, sensorDataSheetBeforeSave);
+        SensorDataBucket bucketAfterSaveMock = SensorDataBucket.createForSave(dataFromSensorDTO, sensorDataSheetForSave);
 
         // WHEN
         Mockito.doReturn(Mono.just(bucketBeforeSave)).when(sensorDataBucketRepoMock).findByStartDateAndEndDate(any(), any());
