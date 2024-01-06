@@ -64,7 +64,8 @@ class SensorDataBucketServiceImplTest {
         SensorDataBucket dataAfterSaveMock = SensorDataBucket.createForSave(dataFromSensorDTO, sensorDataSheetDTO);
 
         // WHEN
-        Mockito.doReturn(Mono.empty()).when(sensorDataBucketRepoMock).findByStartDateAndEndDate(any(), any());
+        Mockito.doReturn(Mono.empty()).when(sensorDataBucketRepoMock)
+                .findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(any(), any(), any(), any());
         Mockito.doReturn(Mono.just(dataAfterSaveMock)).when(sensorDataBucketRepoMock).save(any());
 
         Mono<SensorDataBucketDTO> result = service.saveToBucket(dataFromSensorDTO);
@@ -75,7 +76,10 @@ class SensorDataBucketServiceImplTest {
                 .verifyComplete();
 
         verify(sensorDataBucketRepoMock, times(1))
-                .findByStartDateAndEndDate(eq(expectedBoundary.startDate()), eq(expectedBoundary.endDate()));
+                .findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(
+                        eq(expectedBoundary.startDate()), eq(expectedBoundary.endDate()),
+                        eq(dataFromSensorDTO.sensorName()), eq(dataFromSensorDTO.unitOfMeasureName())
+                );
         verify(sensorDataBucketRepoMock, times(1))
                 .save(sensorDataBucketCaptor.capture());
 
@@ -125,7 +129,8 @@ class SensorDataBucketServiceImplTest {
         SensorDataBucket bucketAfterSaveMock = SensorDataBucket.createForSave(dataFromSensorDTO, sensorDataSheetForSave);
 
         // WHEN
-        Mockito.doReturn(Mono.just(bucketBeforeSave)).when(sensorDataBucketRepoMock).findByStartDateAndEndDate(any(), any());
+        Mockito.doReturn(Mono.just(bucketBeforeSave)).when(sensorDataBucketRepoMock)
+                .findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(any(), any(), any(), any());
         Mockito.doReturn(Mono.just(bucketAfterSaveMock)).when(sensorDataBucketRepoMock).save(any());
 
         Mono<SensorDataBucketDTO> result = service.saveToBucket(dataFromSensorDTO);
@@ -136,7 +141,10 @@ class SensorDataBucketServiceImplTest {
                 .verifyComplete();
 
         verify(sensorDataBucketRepoMock, times(1))
-                .findByStartDateAndEndDate(eq(expectedBoundary.startDate()), eq(expectedBoundary.endDate()));
+                .findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(
+                        eq(expectedBoundary.startDate()), eq(expectedBoundary.endDate()),
+                        eq(dataFromSensorDTO.sensorName()), eq(dataFromSensorDTO.unitOfMeasureName())
+                );
         verify(sensorDataBucketRepoMock, times(1))
                 .save(sensorDataBucketCaptor.capture());
 

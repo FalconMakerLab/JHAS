@@ -176,6 +176,103 @@ class SensorDataBucketControllerIntegrationTest {
         verifyThatSensorDataBucketHasTwoEntry();
     }
 
+    @Test
+    void saveDataBucketForNewSensor() {
+        final String newSensorName = "DHT11";
+
+        DataFromSensorDTO dataFromSensorToPersist = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, READING_DATE, VALUE
+        );
+
+        BoundaryDTO boundaryDTO = new BoundaryDTO(BOUNDARY_START_DATE, BOUNDARY_END_DATE);
+        SensorDataSheetDTO sensorDataSheet = SensorDataSheetDTO.createForSave(boundaryDTO, dataFromSensorToPersist);
+        SensorDataBucket persistedBucket = SensorDataBucket.createForSave(dataFromSensorToPersist, sensorDataSheet);
+        sensorDataBucketRepo.save(persistedBucket).block();
+
+        Instant readingDateForSecondEntry = BOUNDARY_END_DATE;
+        BigDecimal valueForSecondEntry = VALUE.add(BigDecimal.valueOf(12.33));
+        DataFromSensorDTO dataFromSensorToSave = new DataFromSensorDTO(
+                newSensorName, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, readingDateForSecondEntry, valueForSecondEntry
+        );
+
+        webTestClient
+                .post().uri(API_ENDPOINT)
+                .accept(MediaType.APPLICATION_JSON)
+                .body(Mono.just(dataFromSensorToSave), DataFromSensorDTO.class)
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody(SensorDataBucketDTO.class).value(data -> {
+                    assertThat(data.sensorName()).isEqualTo(newSensorName);
+                    assertThat(data.unitOfMeasureName()).isEqualTo(UNIT_OF_MEASURE_NAME);
+                    assertThat(data.unitOfMeasureShortcut()).isEqualTo(UNIT_OF_MEASURE_SHORTCUT);
+                    assertThat(data.startDate()).isEqualTo(BOUNDARY_START_DATE);
+                    assertThat(data.endDate()).isEqualTo(BOUNDARY_END_DATE);
+                    assertThat(data.transactionsCount()).isEqualTo(1);
+                    assertThat(data.summarizedValue()).isEqualTo(valueForSecondEntry);
+
+                    List<SensorData> dataList = data.sensorDataList();
+                    assertThat(dataList.size()).isEqualTo(1);
+
+                    SensorData firstDataFromList = dataList.get(0);
+                    assertThat(firstDataFromList.getValue()).isEqualTo(valueForSecondEntry);
+                    assertThat(firstDataFromList.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
+                            .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
+                    assertThat(firstDataFromList.getReadingDate()).isEqualTo(readingDateForSecondEntry);
+
+                });
+
+        verifyThatSensorDataBucketHasTwoEntry();
+    }
+
+    @Test
+    void saveDataBucketForNewUnitOfMeasure() {
+        final String newUnitName = "Fahrenheit";
+        final String newUnitShortcut = "F";
+
+        DataFromSensorDTO dataFromSensorToPersist = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, READING_DATE, VALUE
+        );
+
+        BoundaryDTO boundaryDTO = new BoundaryDTO(BOUNDARY_START_DATE, BOUNDARY_END_DATE);
+        SensorDataSheetDTO sensorDataSheet = SensorDataSheetDTO.createForSave(boundaryDTO, dataFromSensorToPersist);
+        SensorDataBucket persistedBucket = SensorDataBucket.createForSave(dataFromSensorToPersist, sensorDataSheet);
+        sensorDataBucketRepo.save(persistedBucket).block();
+
+        Instant readingDateForSecondEntry = BOUNDARY_END_DATE;
+        BigDecimal valueForSecondEntry = VALUE.add(BigDecimal.valueOf(12.33));
+        DataFromSensorDTO dataFromSensorToSave = new DataFromSensorDTO(
+                SENOR_NAME, newUnitName, newUnitShortcut, readingDateForSecondEntry, valueForSecondEntry
+        );
+
+        webTestClient
+                .post().uri(API_ENDPOINT)
+                .accept(MediaType.APPLICATION_JSON)
+                .body(Mono.just(dataFromSensorToSave), DataFromSensorDTO.class)
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody(SensorDataBucketDTO.class).value(data -> {
+                    assertThat(data.sensorName()).isEqualTo(SENOR_NAME);
+                    assertThat(data.unitOfMeasureName()).isEqualTo(newUnitName);
+                    assertThat(data.unitOfMeasureShortcut()).isEqualTo(newUnitShortcut);
+                    assertThat(data.startDate()).isEqualTo(BOUNDARY_START_DATE);
+                    assertThat(data.endDate()).isEqualTo(BOUNDARY_END_DATE);
+                    assertThat(data.transactionsCount()).isEqualTo(1);
+                    assertThat(data.summarizedValue()).isEqualTo(valueForSecondEntry);
+
+                    List<SensorData> dataList = data.sensorDataList();
+                    assertThat(dataList.size()).isEqualTo(1);
+
+                    SensorData firstDataFromList = dataList.get(0);
+                    assertThat(firstDataFromList.getValue()).isEqualTo(valueForSecondEntry);
+                    assertThat(firstDataFromList.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
+                            .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
+                    assertThat(firstDataFromList.getReadingDate()).isEqualTo(readingDateForSecondEntry);
+
+                });
+
+        verifyThatSensorDataBucketHasTwoEntry();
+    }
+
     private void verifyThatSensorDataBucketHasTwoEntry() {
         List<SensorDataBucket> sensorDataBuckets = sensorDataBucketRepo.findAll().collectList().block();
         assertThat(sensorDataBuckets).isNotNull();

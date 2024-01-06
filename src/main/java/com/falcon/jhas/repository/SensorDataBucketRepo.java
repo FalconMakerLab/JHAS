@@ -8,6 +8,8 @@ import java.time.Instant;
 
 public interface SensorDataBucketRepo extends ReactiveMongoRepository<SensorDataBucket, String> {
 
-    Mono<SensorDataBucket> findByStartDateAndEndDate(Instant startDate, Instant endDate);
+    Mono<SensorDataBucket> findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(
+            Instant startDate, Instant endDate, String sensorName, String unitOfMeasureName
+    );
 
 }

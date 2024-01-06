@@ -34,7 +34,11 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
     public Mono<SensorDataBucketDTO> saveToBucket(DataFromSensorDTO dataFromSensorDTO) {
         log.debug("Request for save to bucket: {}", dataFromSensorDTO);
         BoundaryDTO boundary = calculateBoundary(dataFromSensorDTO);
-        return sensorDataBucketRepo.findByStartDateAndEndDate(boundary.startDate(), boundary.endDate())
+        return sensorDataBucketRepo
+                .findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(
+                        boundary.startDate(), boundary.endDate(),
+                        dataFromSensorDTO.sensorName(), dataFromSensorDTO.unitOfMeasureName()
+                )
                 .flatMap(sensorDataBucket -> {
                     SensorDataSheetDTO sensorDataSheetDTO = createSensorDataSheetForUpdate(dataFromSensorDTO, sensorDataBucket);
                     SensorDataBucket bucketForUpdate = SensorDataBucket.createForUpdate(sensorDataBucket, sensorDataSheetDTO);
