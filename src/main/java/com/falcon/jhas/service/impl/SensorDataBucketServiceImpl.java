@@ -11,6 +11,7 @@ import com.falcon.jhas.service.SensorDataBucketService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
@@ -32,24 +33,27 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
 
     @Override
     public Mono<SensorDataBucketDTO> saveToBucket(DataFromSensorDTO dataFromSensorDTO) {
-        log.debug("Request for save to bucket: {}", dataFromSensorDTO);
-        BoundaryDTO boundary = calculateBoundary(dataFromSensorDTO);
-        return sensorDataBucketRepo
+        return calculateBoundary(dataFromSensorDTO).log().flatMap(boundary -> sensorDataBucketRepo
                 .findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(
                         boundary.startDate(), boundary.endDate(),
                         dataFromSensorDTO.sensorName(), dataFromSensorDTO.unitOfMeasureName()
-                )
+                ).log()
                 .flatMap(sensorDataBucket -> {
                     SensorDataSheetDTO sensorDataSheetDTO = createSensorDataSheetForUpdate(dataFromSensorDTO, sensorDataBucket);
                     SensorDataBucket bucketForUpdate = SensorDataBucket.createForUpdate(sensorDataBucket, sensorDataSheetDTO);
                     return sensorDataBucketRepo.save(bucketForUpdate);
-                })
+                }).log()
                 .switchIfEmpty(Mono.defer(() -> {
                     SensorDataSheetDTO sensorDataSheet = SensorDataSheetDTO.createForSave(boundary, dataFromSensorDTO);
                     SensorDataBucket sensorDataBucket = SensorDataBucket.createForSave(dataFromSensorDTO, sensorDataSheet);
                     return sensorDataBucketRepo.save(sensorDataBucket);
-                }))
-                .map(SensorDataBucketDTO::from);
+                })).log()
+                .map(SensorDataBucketDTO::from));
+    }
+
+    @Override
+    public Flux<SensorDataBucketDTO> getData(Instant startDate, Instant endDate) {
+        return null;
     }
 
     private SensorDataSheetDTO createSensorDataSheetForUpdate(DataFromSensorDTO dataFromSensor, SensorDataBucket oldBucket) {
@@ -67,13 +71,12 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
         return oldBucket.getSensorDataList();
     }
 
-
-    private BoundaryDTO calculateBoundary(DataFromSensorDTO dataFromSensorDTO) {
+    private Mono<BoundaryDTO> calculateBoundary(DataFromSensorDTO dataFromSensorDTO) {
         Instant startDate = dataFromSensorDTO.readingDate().truncatedTo(ChronoUnit.HOURS);
         Instant endDate = startDate.plus(TIME_RANGE_TO_END_BOUNDARY, ChronoUnit.MINUTES)
                 .plus(TIME_RANGE_TO_END_BOUNDARY, ChronoUnit.SECONDS)
                 .plus(TIME_RANGE_TO_END_BOUNDARY_MILLIS, ChronoUnit.MILLIS);
 
-        return new BoundaryDTO(startDate, endDate);
+        return Mono.just(new BoundaryDTO(startDate, endDate));
     }
 }
