@@ -21,7 +21,7 @@ public class UnitOfMeasureServiceImpl implements UnitOfMeasureService {
 
     @Override
     public Mono<UnitOfMeasureDTO> save(UnitOfMeasureDTO unitOfMeasure) {
-        log.debug("Request for save unitOfMeasure: {}", unitOfMeasure);
+        log.info("Request for save unitOfMeasure: {}", unitOfMeasure);
         return unitOfMeasureRepo.save(UnitOfMeasure.from(unitOfMeasure)).map(savedUnit ->
                 new UnitOfMeasureDTO(savedUnit.getName(), savedUnit.getShortcut(), savedUnit.getDescription())
         );
@@ -29,7 +29,7 @@ public class UnitOfMeasureServiceImpl implements UnitOfMeasureService {
 
     @Override
     public Mono<Void> delete(UnitOfMeasureDTO unitOfMeasureDTO) {
-        log.debug("Request for delete unitOfMeasure: {}", unitOfMeasureDTO);
+        log.info("Request for delete unitOfMeasure: {}", unitOfMeasureDTO);
         return unitOfMeasureRepo.delete(UnitOfMeasure.from(unitOfMeasureDTO));
     }
 }

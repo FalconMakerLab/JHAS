@@ -7,6 +7,7 @@ import com.falcon.jhas.dto.DataFromSensorDTO;
 import com.falcon.jhas.dto.SensorDataBucketDTO;
 import com.falcon.jhas.dto.SensorDataSheetDTO;
 import com.falcon.jhas.repository.SensorDataBucketRepo;
+import com.falcon.jhas.web.handler.SensorDataBucketHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -271,6 +272,242 @@ class SensorDataBucketControllerIntegrationTest {
                 });
 
         verifyThatSensorDataBucketHasTwoEntry();
+    }
+
+    @Test
+    public void getDataThatShouldReturnAllBuckedData() {
+        // FIRST BUCKET
+        DataFromSensorDTO dataFromSensorToPersistFirstRead = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, READING_DATE, VALUE
+        );
+
+        Instant readingDateForSecondRead = READING_DATE.plus(1, ChronoUnit.MINUTES);
+        BigDecimal valueForSecondRead = VALUE.add(BigDecimal.ONE);
+        DataFromSensorDTO dataFromSensorToPersistSecondRead = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT,
+                readingDateForSecondRead, valueForSecondRead
+        );
+
+        BoundaryDTO boundaryDTO = new BoundaryDTO(BOUNDARY_START_DATE, BOUNDARY_END_DATE);
+        SensorDataSheetDTO sensorDataSheet = SensorDataSheetDTO
+                .createForSave(boundaryDTO, List.of(dataFromSensorToPersistFirstRead, dataFromSensorToPersistSecondRead));
+
+        SensorDataBucket persistedBucket = SensorDataBucket.createForSave(dataFromSensorToPersistFirstRead, sensorDataSheet);
+
+        sensorDataBucketRepo.save(persistedBucket).block();
+
+        // SECOND BUCKET
+        Instant readingDateForLatestBucket = READING_DATE.plus(1, ChronoUnit.HOURS);
+        DataFromSensorDTO dataFromSensorToPersistInOtherBucket = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, readingDateForLatestBucket, VALUE
+        );
+        Instant boundaryStartDateForLatestBucket = BOUNDARY_START_DATE.plus(1, ChronoUnit.HOURS);
+        Instant boundaryEndDateForLatestBucket = BOUNDARY_END_DATE.plus(1, ChronoUnit.HOURS);
+        BoundaryDTO boundaryForLatestBucket = new BoundaryDTO(boundaryStartDateForLatestBucket, boundaryEndDateForLatestBucket);
+        SensorDataSheetDTO sensorDataSheetForLatestBucket = SensorDataSheetDTO
+                .createForSave(boundaryForLatestBucket, dataFromSensorToPersistInOtherBucket);
+        SensorDataBucket persistedLatestBucket = SensorDataBucket
+                .createForSave(dataFromSensorToPersistInOtherBucket, sensorDataSheetForLatestBucket);
+        sensorDataBucketRepo.save(persistedLatestBucket).block();
+
+        webTestClient
+                .get().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT)
+                        .queryParam(SensorDataBucketHandler.DATE_FROM_PARAM, BOUNDARY_START_DATE)
+                        .queryParam(SensorDataBucketHandler.DATE_TO_PARAM, boundaryStartDateForLatestBucket).build())
+                .accept(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBodyList(SensorDataBucketDTO.class).value(data -> {
+                    assertThat(data.size()).isEqualTo(2);
+                    SensorDataBucketDTO latestBucket = data.get(0);
+
+                    assertThat(latestBucket.sensorName()).isEqualTo(SENOR_NAME);
+                    assertThat(latestBucket.unitOfMeasureName()).isEqualTo(UNIT_OF_MEASURE_NAME);
+                    assertThat(latestBucket.unitOfMeasureShortcut()).isEqualTo(UNIT_OF_MEASURE_SHORTCUT);
+                    assertThat(latestBucket.startDate()).isEqualTo(boundaryStartDateForLatestBucket);
+                    assertThat(latestBucket.endDate()).isEqualTo(boundaryEndDateForLatestBucket);
+                    assertThat(latestBucket.transactionsCount()).isEqualTo(1);
+                    assertThat(latestBucket.summarizedValue()).isEqualTo(VALUE);
+
+                    List<SensorData> dataListForLatestBucket = latestBucket.sensorDataList();
+                    assertThat(dataListForLatestBucket.size()).isEqualTo(1);
+
+                    SensorData firstDataFromLatestBucket = dataListForLatestBucket.get(0);
+                    assertThat(firstDataFromLatestBucket.getValue()).isEqualTo(VALUE);
+                    assertThat(firstDataFromLatestBucket.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
+                            .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
+                    assertThat(firstDataFromLatestBucket.getReadingDate()).isEqualTo(readingDateForLatestBucket);
+
+                    // OLD BUCKET
+                    SensorDataBucketDTO oldBucket = data.get(1);
+
+                    assertThat(oldBucket.sensorName()).isEqualTo(SENOR_NAME);
+                    assertThat(oldBucket.unitOfMeasureName()).isEqualTo(UNIT_OF_MEASURE_NAME);
+                    assertThat(oldBucket.unitOfMeasureShortcut()).isEqualTo(UNIT_OF_MEASURE_SHORTCUT);
+                    assertThat(oldBucket.startDate()).isEqualTo(BOUNDARY_START_DATE);
+                    assertThat(oldBucket.endDate()).isEqualTo(BOUNDARY_END_DATE);
+                    assertThat(oldBucket.transactionsCount()).isEqualTo(2);
+                    assertThat(oldBucket.summarizedValue()).isEqualTo(VALUE.add(valueForSecondRead));
+
+                    List<SensorData> dataListForOldBucket = oldBucket.sensorDataList();
+                    assertThat(dataListForOldBucket.size()).isEqualTo(2);
+
+                    SensorData firstDataFromOldBucket = dataListForOldBucket.get(0);
+                    assertThat(firstDataFromOldBucket.getValue()).isEqualTo(VALUE);
+                    assertThat(firstDataFromOldBucket.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
+                            .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
+                    assertThat(firstDataFromOldBucket.getReadingDate()).isEqualTo(READING_DATE);
+
+                    SensorData secondDataFromOldBucket = dataListForOldBucket.get(1);
+                    assertThat(secondDataFromOldBucket.getValue()).isEqualTo(valueForSecondRead);
+                    assertThat(secondDataFromOldBucket.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
+                            .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
+                    assertThat(secondDataFromOldBucket.getReadingDate()).isEqualTo(readingDateForSecondRead);
+
+                });
+    }
+
+    @Test
+    public void getDataThatShouldReturnOldBucket() {
+        // FIRST BUCKET
+        DataFromSensorDTO dataFromSensorToPersistFirstRead = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, READING_DATE, VALUE
+        );
+
+        Instant readingDateForSecondRead = READING_DATE.plus(1, ChronoUnit.MINUTES);
+        BigDecimal valueForSecondRead = VALUE.add(BigDecimal.ONE);
+        DataFromSensorDTO dataFromSensorToPersistSecondRead = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT,
+                readingDateForSecondRead, valueForSecondRead
+        );
+
+        BoundaryDTO boundaryDTO = new BoundaryDTO(BOUNDARY_START_DATE, BOUNDARY_END_DATE);
+        SensorDataSheetDTO sensorDataSheet = SensorDataSheetDTO
+                .createForSave(boundaryDTO, List.of(dataFromSensorToPersistFirstRead, dataFromSensorToPersistSecondRead));
+
+        SensorDataBucket persistedBucket = SensorDataBucket.createForSave(dataFromSensorToPersistFirstRead, sensorDataSheet);
+
+        sensorDataBucketRepo.save(persistedBucket).block();
+
+        // SECOND BUCKET
+        Instant readingDateForLatestBucket = READING_DATE.plus(1, ChronoUnit.HOURS);
+        DataFromSensorDTO dataFromSensorToPersistInOtherBucket = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, readingDateForLatestBucket, VALUE
+        );
+        Instant boundaryStartDateForLatestBucket = BOUNDARY_START_DATE.plus(1, ChronoUnit.HOURS);
+        Instant boundaryEndDateForLatestBucket = BOUNDARY_END_DATE.plus(1, ChronoUnit.HOURS);
+        BoundaryDTO boundaryForLatestBucket = new BoundaryDTO(boundaryStartDateForLatestBucket, boundaryEndDateForLatestBucket);
+        SensorDataSheetDTO sensorDataSheetForLatestBucket = SensorDataSheetDTO
+                .createForSave(boundaryForLatestBucket, dataFromSensorToPersistInOtherBucket);
+        SensorDataBucket persistedLatestBucket = SensorDataBucket
+                .createForSave(dataFromSensorToPersistInOtherBucket, sensorDataSheetForLatestBucket);
+        sensorDataBucketRepo.save(persistedLatestBucket).block();
+
+        webTestClient
+                .get().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT)
+                        .queryParam(SensorDataBucketHandler.DATE_FROM_PARAM, BOUNDARY_START_DATE)
+                        .queryParam(
+                                SensorDataBucketHandler.DATE_TO_PARAM,
+                                boundaryStartDateForLatestBucket.minus(1, ChronoUnit.SECONDS)
+                        ).build())
+                .accept(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBodyList(SensorDataBucketDTO.class).value(data -> {
+                    assertThat(data.size()).isEqualTo(1);
+                    // OLD BUCKET
+                    SensorDataBucketDTO oldBucket = data.get(0);
+
+                    assertThat(oldBucket.sensorName()).isEqualTo(SENOR_NAME);
+                    assertThat(oldBucket.unitOfMeasureName()).isEqualTo(UNIT_OF_MEASURE_NAME);
+                    assertThat(oldBucket.unitOfMeasureShortcut()).isEqualTo(UNIT_OF_MEASURE_SHORTCUT);
+                    assertThat(oldBucket.startDate()).isEqualTo(BOUNDARY_START_DATE);
+                    assertThat(oldBucket.endDate()).isEqualTo(BOUNDARY_END_DATE);
+                    assertThat(oldBucket.transactionsCount()).isEqualTo(2);
+                    assertThat(oldBucket.summarizedValue()).isEqualTo(VALUE.add(valueForSecondRead));
+
+                    List<SensorData> dataListForOldBucket = oldBucket.sensorDataList();
+                    assertThat(dataListForOldBucket.size()).isEqualTo(2);
+
+                    SensorData firstDataFromOldBucket = dataListForOldBucket.get(0);
+                    assertThat(firstDataFromOldBucket.getValue()).isEqualTo(VALUE);
+                    assertThat(firstDataFromOldBucket.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
+                            .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
+                    assertThat(firstDataFromOldBucket.getReadingDate()).isEqualTo(READING_DATE);
+
+                    SensorData secondDataFromOldBucket = dataListForOldBucket.get(1);
+                    assertThat(secondDataFromOldBucket.getValue()).isEqualTo(valueForSecondRead);
+                    assertThat(secondDataFromOldBucket.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
+                            .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
+                    assertThat(secondDataFromOldBucket.getReadingDate()).isEqualTo(readingDateForSecondRead);
+
+                });
+    }
+
+    @Test
+    public void getDataThatShouldReturnLatestBucket() {
+        // FIRST BUCKET
+        DataFromSensorDTO dataFromSensorToPersistFirstRead = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, READING_DATE, VALUE
+        );
+
+        Instant readingDateForSecondRead = READING_DATE.plus(1, ChronoUnit.MINUTES);
+        BigDecimal valueForSecondRead = VALUE.add(BigDecimal.ONE);
+        DataFromSensorDTO dataFromSensorToPersistSecondRead = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT,
+                readingDateForSecondRead, valueForSecondRead
+        );
+
+        BoundaryDTO boundaryDTO = new BoundaryDTO(BOUNDARY_START_DATE, BOUNDARY_END_DATE);
+        SensorDataSheetDTO sensorDataSheet = SensorDataSheetDTO
+                .createForSave(boundaryDTO, List.of(dataFromSensorToPersistFirstRead, dataFromSensorToPersistSecondRead));
+
+        SensorDataBucket persistedBucket = SensorDataBucket.createForSave(dataFromSensorToPersistFirstRead, sensorDataSheet);
+
+        sensorDataBucketRepo.save(persistedBucket).block();
+
+        // SECOND BUCKET
+        Instant readingDateForLatestBucket = READING_DATE.plus(1, ChronoUnit.HOURS);
+        DataFromSensorDTO dataFromSensorToPersistInOtherBucket = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, readingDateForLatestBucket, VALUE
+        );
+        Instant boundaryStartDateForLatestBucket = BOUNDARY_START_DATE.plus(1, ChronoUnit.HOURS);
+        Instant boundaryEndDateForLatestBucket = BOUNDARY_END_DATE.plus(1, ChronoUnit.HOURS);
+        BoundaryDTO boundaryForLatestBucket = new BoundaryDTO(boundaryStartDateForLatestBucket, boundaryEndDateForLatestBucket);
+        SensorDataSheetDTO sensorDataSheetForLatestBucket = SensorDataSheetDTO
+                .createForSave(boundaryForLatestBucket, dataFromSensorToPersistInOtherBucket);
+        SensorDataBucket persistedLatestBucket = SensorDataBucket
+                .createForSave(dataFromSensorToPersistInOtherBucket, sensorDataSheetForLatestBucket);
+        sensorDataBucketRepo.save(persistedLatestBucket).block();
+
+        webTestClient
+                .get().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT)
+                        .queryParam(SensorDataBucketHandler.DATE_FROM_PARAM, boundaryStartDateForLatestBucket)
+                        .queryParam(SensorDataBucketHandler.DATE_TO_PARAM, boundaryStartDateForLatestBucket).build())
+                .accept(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBodyList(SensorDataBucketDTO.class).value(data -> {
+                    assertThat(data.size()).isEqualTo(1);
+                    SensorDataBucketDTO latestBucket = data.get(0);
+
+                    assertThat(latestBucket.sensorName()).isEqualTo(SENOR_NAME);
+                    assertThat(latestBucket.unitOfMeasureName()).isEqualTo(UNIT_OF_MEASURE_NAME);
+                    assertThat(latestBucket.unitOfMeasureShortcut()).isEqualTo(UNIT_OF_MEASURE_SHORTCUT);
+                    assertThat(latestBucket.startDate()).isEqualTo(boundaryStartDateForLatestBucket);
+                    assertThat(latestBucket.endDate()).isEqualTo(boundaryEndDateForLatestBucket);
+                    assertThat(latestBucket.transactionsCount()).isEqualTo(1);
+                    assertThat(latestBucket.summarizedValue()).isEqualTo(VALUE);
+
+                    List<SensorData> dataListForLatestBucket = latestBucket.sensorDataList();
+                    assertThat(dataListForLatestBucket.size()).isEqualTo(1);
+
+                    SensorData firstDataFromLatestBucket = dataListForLatestBucket.get(0);
+                    assertThat(firstDataFromLatestBucket.getValue()).isEqualTo(VALUE);
+                    assertThat(firstDataFromLatestBucket.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
+                            .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
+                    assertThat(firstDataFromLatestBucket.getReadingDate()).isEqualTo(readingDateForLatestBucket);
+                });
     }
 
     private void verifyThatSensorDataBucketHasTwoEntry() {

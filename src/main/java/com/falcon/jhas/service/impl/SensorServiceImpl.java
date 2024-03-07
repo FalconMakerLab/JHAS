@@ -25,7 +25,7 @@ public class SensorServiceImpl implements SensorService {
 
     @Override
     public Mono<SensorForReturnDTO> save(SensorForSaveDTO sensorDTO) {
-        log.debug("Request for save sensor: {}", sensorDTO);
+        log.info("Request for save sensor: {}", sensorDTO);
         Instant currentTime = Instant.now();
          return sensorRepo.findById(sensorDTO.name()).switchIfEmpty(Mono.defer(() -> {
             Sensor sensorForSave = Sensor.from(sensorDTO);
@@ -36,13 +36,13 @@ public class SensorServiceImpl implements SensorService {
 
     @Override
     public Mono<Void> delete(SensorForSaveDTO sensorDTO) {
-        log.debug("Request for delete sensor: {}", sensorDTO);
+        log.info("Request for delete sensor: {}", sensorDTO);
         return sensorRepo.delete(Sensor.from(sensorDTO));
     }
 
     @Override
     public Mono<SensorForReturnDTO> updateLastSeenByCurrentTime(String name) {
-        log.debug("Request for update last seen date and time for sensor with name {}", name);
+        log.info("Request for update last seen date and time for sensor with name {}", name);
         return sensorRepo.findById(name).map(sensor -> {
             sensor.setLastSeen(Instant.now());
             return sensor;

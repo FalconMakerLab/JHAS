@@ -17,13 +17,14 @@ import reactor.core.publisher.Mono;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
 public class SensorDataBucketServiceImpl implements SensorDataBucketService {
     private final Logger log = LoggerFactory.getLogger(SensorDataBucketServiceImpl.class);
-    private static final long TIME_RANGE_TO_END_BOUNDARY = 59;
-    private static final long TIME_RANGE_TO_END_BOUNDARY_MILLIS = 999;
+    private static final long TIME_TO_END_BOUNDARY = 59;
+    private static final long TIME_TO_END_BOUNDARY_MILLIS = 999;
 
     private final SensorDataBucketRepo sensorDataBucketRepo;
 
@@ -33,6 +34,7 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
 
     @Override
     public Mono<SensorDataBucketDTO> saveToBucket(DataFromSensorDTO dataFromSensorDTO) {
+        log.info("Request to save to bucket {}", dataFromSensorDTO);
         return calculateBoundary(dataFromSensorDTO).log().flatMap(boundary -> sensorDataBucketRepo
                 .findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(
                         boundary.startDate(), boundary.endDate(),
@@ -53,7 +55,10 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
 
     @Override
     public Flux<SensorDataBucketDTO> getData(Instant startDate, Instant endDate) {
-        return null;
+        log.info("Request for get data from {}, to {}", startDate, endDate);
+        return sensorDataBucketRepo.findByStartDateBetweenOrEqual(startDate, endDate)
+                .sort(Comparator.comparing(SensorDataBucket::getStartDate).reversed())
+                .map(SensorDataBucketDTO::from);
     }
 
     private SensorDataSheetDTO createSensorDataSheetForUpdate(DataFromSensorDTO dataFromSensor, SensorDataBucket oldBucket) {
@@ -73,9 +78,9 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
 
     private Mono<BoundaryDTO> calculateBoundary(DataFromSensorDTO dataFromSensorDTO) {
         Instant startDate = dataFromSensorDTO.readingDate().truncatedTo(ChronoUnit.HOURS);
-        Instant endDate = startDate.plus(TIME_RANGE_TO_END_BOUNDARY, ChronoUnit.MINUTES)
-                .plus(TIME_RANGE_TO_END_BOUNDARY, ChronoUnit.SECONDS)
-                .plus(TIME_RANGE_TO_END_BOUNDARY_MILLIS, ChronoUnit.MILLIS);
+        Instant endDate = startDate.plus(TIME_TO_END_BOUNDARY, ChronoUnit.MINUTES)
+                .plus(TIME_TO_END_BOUNDARY, ChronoUnit.SECONDS)
+                .plus(TIME_TO_END_BOUNDARY_MILLIS, ChronoUnit.MILLIS);
 
         return Mono.just(new BoundaryDTO(startDate, endDate));
     }

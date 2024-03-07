@@ -55,6 +55,20 @@ public class SensorDataBucket {
         this.sensorDataList = sensorDataList;
     }
 
+    /**
+     * Method for creation new bucket for sensor data. <br/>
+     * @param dataFromSensor dto that contain core data for aggregation operation: <br/>
+     *                       - sensorName <br/>
+     *                       - unitOfMeasureName <br/>
+     *                       - unitOfMeasureShortcut <br/>
+     * @param sensorDataSheetDTO dto represents list of sensed parameter contained in sensorDataList wrapped by boundary
+     *                           start and end date. All sensed values must be summarized and contained in <i>summarizedValue</i>
+     *                           parameter. The count of summarized values must be stored inside <i>transactionCount</i> property
+     *                           to allow fast data processing. <br/>
+     *                           For example: <i>Average = summarizedValue / transactionsCount</i>
+     *
+     * @return Entity ready for save operation.
+     */
     public static SensorDataBucket createForSave(DataFromSensorDTO dataFromSensor, SensorDataSheetDTO sensorDataSheetDTO) {
         return new SensorDataBucket(
                 dataFromSensor.sensorName(), dataFromSensor.unitOfMeasureName(), dataFromSensor.unitOfMeasureShortcut(),

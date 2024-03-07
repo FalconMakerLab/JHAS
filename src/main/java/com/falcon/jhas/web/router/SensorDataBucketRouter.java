@@ -7,14 +7,14 @@ import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
-import static org.springframework.web.reactive.function.server.RequestPredicates.POST;
-
 @Configuration
 public class SensorDataBucketRouter {
 
     @Bean
     public RouterFunction<ServerResponse> sensorDataBucketRoutes(SensorDataBucketHandler sensorDataBucketHandler) {
-        return RouterFunctions
-                .route(POST("/api/sensor-data-bucket"), sensorDataBucketHandler::addData);
+        return RouterFunctions.route()
+                .POST("/api/sensor-data-bucket", sensorDataBucketHandler::addData)
+                .GET("/api/sensor-data-bucket", sensorDataBucketHandler::getDataForBoundary)
+                .build();
     }
 }
