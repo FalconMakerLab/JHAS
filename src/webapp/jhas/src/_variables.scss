@@ -1,0 +1,17 @@
+$electric-violet: oklch(53.18% 0.28 296.97);
+$dark-charcoal: rgb(51,51,51);
+$dark: rgb(18, 18, 18);
+$less-dark: rgb(24, 24, 24);
+$white-dark: rgb(64,64, 64);
+$forest-green: rgb(34, 139, 34);
+$castletion-green: rgb(0, 86 ,59);
+$depp-green: #056608;
+$green-gradient: linear-gradient(
+  180deg,
+  var(--forest-green) 0%,
+  var(--depp-green) 50%,
+  var(--castletion-green) 100%
+);
+$color-primary: #87ab63;
+$color-text: #cbd0da;
+$color-secondary: #525767;
