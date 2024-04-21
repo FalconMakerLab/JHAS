@@ -1,4 +1,3 @@
-$electric-violet: oklch(53.18% 0.28 296.97);
 $dark-charcoal: rgb(51,51,51);
 $dark: rgb(18, 18, 18);
 $less-dark: rgb(24, 24, 24);
@@ -6,14 +5,12 @@ $white-dark: rgb(64,64, 64);
 $forest-green: rgb(34, 139, 34);
 $castletion-green: rgb(0, 86 ,59);
 $depp-green: #056608;
-$green-gradient: linear-gradient(
-  180deg,
-  var(--forest-green) 0%,
-  var(--depp-green) 50%,
-  var(--castletion-green) 100%
-);
+
 $color-primary: #D8F3DC;
 $color-primary-hover: #74C69D;
 $color-text: white;
+$color-text-dark: #1B4332;
 $color-secondary: #1B4332;
 $color-shadow: #2D6A4F;
+$gradient-primary: linear-gradient(0deg, rgba(34,193,195,1) 0%, rgba(253,187,45,1) 100%);
+$gradient-secondary: linear-gradient(0deg, $color-primary 0%, $color-secondary 100%);

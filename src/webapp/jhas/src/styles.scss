@@ -1,4 +1,49 @@
 /* You can add global styles to this file, and also import other style files */
+@use './variables' as v;
+
+/* ELEMETS SECTION */
+
+/*
+* Use this style by wrapping your `a` element in div with `button-primary` class.
+*/
+.button-primary {
+    a {
+        padding: 2px;
+        margin: 2px;
+        text-decoration: inherit;
+        color: v.$color-primary;
+        padding-inline: 0.75rem;
+        padding-block: 0.375rem;
+        box-shadow: 0 4px 2px -2px v.$color-shadow;
+        // border-bottom: 2px solid v.$color-shadow;
+    }
+
+    a:hover {
+        background-color: v.$color-primary-hover;
+        border-radius: 10px;
+        color: v.$dark;
+        box-shadow: 0px 0px 6px 2px v.$color-shadow;
+        transition: box-shadow 0.2s ease-in-out;
+        transition: background-color 0.1s ease-in-out;
+    }
+}
+
 body {
     margin: 0%;
+    background: v.$gradient-primary;
+    background-attachment: fixed;
+    color: v.$color-text-dark;
+    font-family: Copperplate, Papyrus, fantasy;
+}
+
+main {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: row;
+    padding: 8px;
+}
+
+footer {
+    background: v.$gradient-secondary;
+    background-attachment: fixed;
 }
