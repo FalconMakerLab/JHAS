@@ -7,6 +7,9 @@ import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.service.SensorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
@@ -47,5 +50,16 @@ public class SensorServiceImpl implements SensorService {
             sensor.setLastSeen(Instant.now());
             return sensor;
         }).map(SensorForReturnDTO::from);
+    }
+
+    @Override
+    public Mono<Page<SensorForReturnDTO>> getAll(Pageable page) {
+        log.info("Request for getAll : {}", page);
+        return sensorRepo.findAllBy(page).collectList().zipWith(sensorRepo.count())
+                .map(returnedPage -> new PageImpl<>(
+                        returnedPage.getT1().stream().map(SensorForReturnDTO::from).toList(),
+                        page,
+                        returnedPage.getT2()
+                ));
     }
 }

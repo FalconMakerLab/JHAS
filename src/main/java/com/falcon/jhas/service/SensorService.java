@@ -2,6 +2,8 @@ package com.falcon.jhas.service;
 
 import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.dto.SensorForSaveDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import reactor.core.publisher.Mono;
 
 public interface SensorService {
@@ -11,5 +13,7 @@ public interface SensorService {
     Mono<Void> delete(SensorForSaveDTO sensorForSaveDTO);
 
     Mono<SensorForReturnDTO> updateLastSeenByCurrentTime(String name);
+
+    Mono<Page<SensorForReturnDTO>> getAll(Pageable page);
 
 }
