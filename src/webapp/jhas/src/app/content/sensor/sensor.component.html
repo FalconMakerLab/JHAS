@@ -1,3 +1,10 @@
 <div>
-    sensor
+    <div class="custom-card" *ngFor="let sensor of sensorsList">
+        <div>
+            {{sensor.name}}
+        </div>
+        <div>
+            action section
+        </div>
+    </div>
 </div>

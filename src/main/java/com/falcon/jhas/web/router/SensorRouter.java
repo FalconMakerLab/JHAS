@@ -11,7 +11,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 public class SensorRouter {
 
     @Bean
-    public RouterFunction<ServerResponse> sensorDataBucketRoutes(SensorHandler sensorHandler) {
+    public RouterFunction<ServerResponse> sensorRoutes(SensorHandler sensorHandler) {
         return RouterFunctions.route()
                 .GET("/api/sensors", sensorHandler::getSensorsPage)
                 .build();
