@@ -1,9 +1,8 @@
 package com.falcon.jhas.web.handler;
 
-import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.service.SensorService;
 import com.falcon.jhas.web.util.PaginationUtil;
-import org.springframework.http.MediaType;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
@@ -19,7 +18,10 @@ public class SensorHandler {
     }
 
     public Mono<ServerResponse> getSensorsPage(ServerRequest serverRequest) {
-        return ServerResponse.ok().contentType(MediaType.APPLICATION_JSON)
-                .body(sensorService.getAll(PaginationUtil.getPage(serverRequest)), SensorForReturnDTO.class);
+        return sensorService.getAll(PaginationUtil.getPage(serverRequest)).flatMap(page -> {
+            HttpHeaders headers = PaginationUtil.createPaginationHeaders(page);
+            return ServerResponse.ok().headers(httpHeaders -> httpHeaders.addAll(headers))
+                    .bodyValue(page.getContent());
+        });
     }
 }

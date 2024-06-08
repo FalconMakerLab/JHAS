@@ -5,15 +5,21 @@ import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.dto.SensorForSaveDTO;
 import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.service.SensorService;
+import com.falcon.jhas.util.SensorUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -212,4 +218,80 @@ class SensorServiceImplTest {
         StepVerifier.create(sensor)
                 .verifyError(RuntimeException.class);
     }
+
+    @Test
+    void getAll() {
+        // GIVEN
+        Long allSensorsCount = 3000L;
+        int sensorsForPageCount = 300;
+        int pageNumber = 0;
+
+        List<Sensor> sensorsListMock = SensorUtil.createMultiple(sensorsForPageCount);
+        Mockito.doReturn(Flux.fromIterable(sensorsListMock)).when(sensorRepoMock).findAllBy(any());
+        Mockito.doReturn(Mono.just(allSensorsCount)).when(sensorRepoMock).count();
+
+        // WHEN
+        Pageable page = PageRequest.of(pageNumber, sensorsForPageCount);
+        Mono<Page<SensorForReturnDTO>> sensors = sensorService.getAll(page);
+
+        // THEN
+        StepVerifier.create(sensors)
+                .assertNext(sensorsPage -> {
+                    assertThat(sensorsPage.getTotalElements()).isEqualTo(allSensorsCount);
+                    assertThat(sensorsPage.getNumberOfElements()).isEqualTo(sensorsForPageCount);
+                    assertThat(sensorsPage.getTotalPages()).isEqualTo(10);
+                    assertThat(sensorsPage.getContent().stream().map(SensorForReturnDTO::name).toList())
+                            .isEqualTo(sensorsListMock.stream().map(Sensor::getName).toList());
+                })
+                .verifyComplete();
+
+        Mockito.verify(sensorRepoMock, times(1)).findAllBy(page);
+        Mockito.verify(sensorRepoMock, times(1)).count();
+    }
+
+    @Test
+    void getAllWithErrorWhenFindBy() {
+        // GIVEN
+        Long allSensorsCount = 3000L;
+        int sensorsForPageCount = 300;
+        int pageNumber = 0;
+
+        Mockito.doReturn(Flux.error(new RuntimeException("error"))).when(sensorRepoMock).findAllBy(any());
+        Mockito.doReturn(Mono.just(allSensorsCount)).when(sensorRepoMock).count();
+
+        // WHEN
+        Pageable page = PageRequest.of(pageNumber, sensorsForPageCount);
+        Mono<Page<SensorForReturnDTO>> sensors = sensorService.getAll(page);
+
+        // THEN
+        StepVerifier.create(sensors)
+                .verifyError(RuntimeException.class);
+
+        Mockito.verify(sensorRepoMock, times(1)).findAllBy(page);
+        // Method was called even when T1 has an error
+        Mockito.verify(sensorRepoMock, times(1)).count();
+    }
+
+    @Test
+    void getAllWithErrorWhenCount() {
+        // GIVEN
+        int sensorsForPageCount = 300;
+        int pageNumber = 0;
+
+        List<Sensor> sensorsListMock = SensorUtil.createMultiple(sensorsForPageCount);
+        Mockito.doReturn(Flux.fromIterable(sensorsListMock)).when(sensorRepoMock).findAllBy(any());
+        Mockito.doReturn(Mono.error(new RuntimeException("Error"))).when(sensorRepoMock).count();
+
+        // WHEN
+        Pageable page = PageRequest.of(pageNumber, sensorsForPageCount);
+        Mono<Page<SensorForReturnDTO>> sensors = sensorService.getAll(page);
+
+        // THEN
+        StepVerifier.create(sensors)
+                .verifyError(RuntimeException.class);
+
+        Mockito.verify(sensorRepoMock, times(1)).findAllBy(page);
+        Mockito.verify(sensorRepoMock, times(1)).count();
+    }
+
 }
