@@ -4,7 +4,6 @@ import { SensorService } from "./sensor.service";
 import { HttpResponse } from "@angular/common/http";
 import { ISensor } from "./sensor.model";
 import { CommonModule } from "@angular/common";
-import { IPage } from "../../core/model/page-result";
 
 @Component({
     selector: 'app-sensor',
@@ -22,8 +21,8 @@ export class SensorComponent implements OnInit {
 
   ngOnInit(): void {
     this.sensorService.getSensors({page: 0,  size: 20})
-    .subscribe((res: HttpResponse<IPage>) => {
-      this.sensorsList = res.body?.content || [];
+    .subscribe((res: HttpResponse<ISensor[]>) => {
+      this.sensorsList = res.body || [];
     })
   }
     

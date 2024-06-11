@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams, HttpResponse } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
-import { IPage } from "../../core/model/page-result";
+import { ISensor } from "./sensor.model";
 
 @Injectable({
     providedIn: 'root'
@@ -13,10 +13,10 @@ export class SensorService {
 
     }
 
-    getSensors(reqParams: any): Observable<HttpResponse<IPage>> {
+    getSensors(reqParams: any): Observable<HttpResponse<ISensor[]>> {
         const httpParams: HttpParams = new HttpParams()
         .set('page', reqParams.page).set('size', reqParams.size);
 
-        return this.httpClient.get<IPage>(this.url, {params: httpParams, observe: 'response' });
+        return this.httpClient.get<ISensor[]>(this.url, {params: httpParams, observe: 'response' });
     }
 }

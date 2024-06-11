@@ -3,7 +3,8 @@
 .navbar-wrapper {
     display: flex;
     flex-direction: row;
-    height: 10vh;
+    min-height: 32px;
+    max-height: 32px;
     padding: 8px;
     background-color: v.$color-secondary;
     color: v.$color-text;
