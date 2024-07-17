@@ -47,3 +47,25 @@ footer {
     background: v.$gradient-secondary;
     background-attachment: fixed;
 }
+
+.page-header {
+    padding: 8px;
+    padding-bottom: 8px;
+}
+
+.custom-card {
+    box-shadow: 0 4px 8px 0 v.$color-shadow;
+    transition: 0.3s;
+    height: 20vh;
+    padding: 8px;
+    border-radius: 8%;
+}
+
+.custom-card:hover {
+    background-color: v.$color-primary-hover;
+    height: 20vh;
+    padding: 8px;
+    border-radius: 8%;
+    box-shadow: 0 4px 16px 0 v.$color-shadow;
+    cursor: pointer;
+}

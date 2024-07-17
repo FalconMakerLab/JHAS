@@ -13,6 +13,7 @@ public class SensorRouter {
     @Bean
     public RouterFunction<ServerResponse> sensorRoutes(SensorHandler sensorHandler) {
         return RouterFunctions.route()
+                .POST("/api/sensors", sensorHandler::createSensor)
                 .GET("/api/sensors", sensorHandler::getSensorsPage)
                 .build();
     }

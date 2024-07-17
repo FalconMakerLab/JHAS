@@ -1,10 +1,16 @@
 <div>
-    SENSOR
+    <div class="page-header">
+        SENSORS
+    </div>
+    
     <div class="custom-card" *ngFor="let sensor of sensorsList">
-        <div>
+        <div class="card-title">
             {{sensor.name}}
         </div>
-        <div>
+        <div class="card-info">
+            {{sensor.lastSeen}}
+        </div>
+        <div class="card-actions">
             action section
         </div>
     </div>
