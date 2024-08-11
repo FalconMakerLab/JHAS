@@ -41,4 +41,14 @@ public class SensorHandler {
                             .body(sensorService.save(dto), SensorForReturnDTO.class)
                 );
     }
+
+    public Mono<ServerResponse> updateSensor(ServerRequest serverRequest) {
+        Mono<SensorForSaveDTO> sensorForSave = serverRequest.body(BodyExtractors.toMono(SensorForSaveDTO.class));
+        return sensorForSave.log().flatMap(dto ->
+                ServerResponse.status(HttpStatus.OK)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(sensorService.save(dto), SensorForReturnDTO.class)
+        );
+    }
+
 }

@@ -14,6 +14,7 @@ public class SensorRouter {
     public RouterFunction<ServerResponse> sensorRoutes(SensorHandler sensorHandler) {
         return RouterFunctions.route()
                 .POST("/api/sensors", sensorHandler::createSensor)
+                .PUT("/api/sensors", sensorHandler::updateSensor)
                 .GET("/api/sensors", sensorHandler::getSensorsPage)
                 .build();
     }

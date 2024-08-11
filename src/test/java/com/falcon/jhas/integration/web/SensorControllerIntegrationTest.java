@@ -2,7 +2,9 @@ package com.falcon.jhas.integration.web;
 
 import com.falcon.jhas.domain.Sensor;
 import com.falcon.jhas.dto.SensorForReturnDTO;
+import com.falcon.jhas.dto.SensorForSaveDTO;
 import com.falcon.jhas.repository.SensorRepo;
+import com.falcon.jhas.util.InstantUtil;
 import com.falcon.jhas.util.SensorUtil;
 import com.falcon.jhas.web.util.PaginationUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,7 +15,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import reactor.core.publisher.Mono;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,6 +39,65 @@ public class SensorControllerIntegrationTest {
     @BeforeEach
     public void beforeEach() {
         sensorRepo.deleteAll().block();
+    }
+
+    @Test
+    void updateSensor() {
+        final Instant nowTime = Instant.now();
+        final Instant yesterday = nowTime.minus(1, ChronoUnit.DAYS);
+        final String name = "Temperature or Humidity";
+        final String description = "Basement";
+        final String updatedDescription = "Room";
+
+        Sensor sensorBeforeSave = new CustomSensor(name, description, yesterday, yesterday);
+        sensorRepo.save(sensorBeforeSave).block();
+
+        SensorForSaveDTO sensorForUpdate = new SensorForSaveDTO(name, updatedDescription);
+
+        webTestClient.put().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT).build())
+                .accept(MediaType.APPLICATION_JSON)
+                .body(Mono.just(sensorForUpdate), SensorForSaveDTO.class)
+                .exchange().expectStatus().isOk()
+                .expectBody(SensorForReturnDTO.class).value(sensor -> {
+                    assertThat(sensor.name()).isEqualTo(name);
+                    assertThat(sensor.description()).isEqualTo(updatedDescription);
+                    assertThat(InstantUtil.isEqualToTheMillis(sensor.creationDate(), yesterday)).isTrue();
+                    assertThat(InstantUtil.isEqualToTheMillis(sensor.lastSeen(), yesterday)).isTrue();
+                });
+
+        List<Sensor> sensorsList = sensorRepo.findAll().collectList().block();
+        assertThat(sensorsList != null).isTrue();
+        assertThat(sensorsList.size()).isEqualTo(1);
+        Sensor sensor = sensorsList.get(0);
+        assertThat(sensor.getName()).isEqualTo(name);
+        assertThat(sensor.getDescription()).isEqualTo(updatedDescription);
+        assertThat(InstantUtil.isEqualToTheMillis(sensor.getCreationDate(), yesterday)).isTrue();
+        assertThat(InstantUtil.isEqualToTheMillis(sensor.getLastSeen(), yesterday)).isTrue();
+    }
+
+    @Test
+    void createNewSensor() {
+        final String name = "Humidity";
+        final String description = "Room";
+        SensorForSaveDTO sensorForSaveDTO = new SensorForSaveDTO(name, description);
+
+        webTestClient.post().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT).build())
+                .accept(MediaType.APPLICATION_JSON)
+                .body(Mono.just(sensorForSaveDTO), SensorForSaveDTO.class)
+                .exchange().expectStatus().isCreated()
+                .expectBody(SensorForReturnDTO.class).value(sensor -> {
+                    assertThat(sensor.name()).isEqualTo(name);
+                    assertThat(sensor.description()).isEqualTo(description);
+                    assertThat(InstantUtil.isEqualToTheMinuteToNow(sensor.creationDate())).isTrue();
+                });
+
+        List<Sensor> sensorsList = sensorRepo.findAll().collectList().block();
+        assertThat(sensorsList != null).isTrue();
+        assertThat(sensorsList.size()).isEqualTo(1);
+        Sensor sensor = sensorsList.get(0);
+        assertThat(sensor.getName()).isEqualTo(name);
+        assertThat(sensor.getDescription()).isEqualTo(description);
+        assertThat(InstantUtil.isEqualToTheMinuteToNow(sensor.getCreationDate())).isTrue();
     }
 
     @Test
@@ -92,5 +156,13 @@ public class SensorControllerIntegrationTest {
                     assertThat(list.get(0).name()).isEqualTo(secondSensorName);
                     assertThat(list.get(0).description()).isEqualTo(secondSensorDesc);
                 });
+    }
+
+    private class CustomSensor extends Sensor {
+        private CustomSensor(
+                String name, String description, Instant creationDate, Instant lastSeen
+        ) {
+             super(name, description, creationDate, lastSeen);
+        }
     }
 }

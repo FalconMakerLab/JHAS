@@ -30,7 +30,7 @@ public class Sensor {
         this.name = name;
     }
 
-    private Sensor(String name, String description, Instant creationDate, Instant lastSeen) {
+    protected Sensor(String name, String description, Instant creationDate, Instant lastSeen) {
         this.name = name;
         this.description = description;
         this.creationDate = creationDate;
@@ -47,6 +47,10 @@ public class Sensor {
 
     public static Sensor from(SensorForSaveDTO sensorDTO) {
         return new Sensor(sensorDTO.name(), sensorDTO.description());
+    }
+
+    public static Sensor createUpdated(SensorForSaveDTO forSave, Sensor old) {
+        return new Sensor(old.getName(), forSave.description(), old.getCreationDate(), old.getLastSeen());
     }
 
     public static Sensor copy(Sensor old) {

@@ -81,14 +81,14 @@ class SensorServiceImplTest {
     @Test
     void saveForExistingEntity() {
         // GIVEN
-        Sensor expectedSensorForSave = Sensor.copy(defaultSensor);
-        expectedSensorForSave.setCreationDate(Instant.now());
+        String updatedDescription = "updated desc";
+        Sensor sensorReturnedAfterSave = Sensor.copy(defaultSensor);
 
         Mockito.doReturn(Mono.just(defaultSensor)).when(sensorRepoMock).findById(anyString());
-        Mockito.doReturn(Mono.just(expectedSensorForSave)).when(sensorRepoMock).save(any());
+        Mockito.doReturn(Mono.just(sensorReturnedAfterSave)).when(sensorRepoMock).save(any());
 
         // WHEN
-        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(new SensorForSaveDTO(NAME, DESCRIPTION));
+        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(new SensorForSaveDTO(NAME, updatedDescription));
 
         StepVerifier.create(sensorForReturnDTO)
                 .expectNext(SensorForReturnDTO.from(defaultSensor))
@@ -96,8 +96,12 @@ class SensorServiceImplTest {
 
         // THEN
         verify(sensorRepoMock, times(1)).findById(eq(NAME));
-        verify(sensorRepoMock, times(0)).save(any());
-    }
+        verify(sensorRepoMock, times(1)).save(sensorForSaveCaptor.capture());
+        Sensor sensorForSave = sensorForSaveCaptor.getValue();
+        assertThat(sensorForSave.getName()).isEqualTo(NAME);
+        assertThat(sensorForSave.getDescription()).isEqualTo(updatedDescription);
+        assertThat(sensorForSave.getLastSeen()).isNull();
+        assertThat(sensorForSave.getCreationDate()).isNull();    }
 
     @Test
     void saveWithError() {
@@ -292,6 +296,14 @@ class SensorServiceImplTest {
 
         Mockito.verify(sensorRepoMock, times(1)).findAllBy(page);
         Mockito.verify(sensorRepoMock, times(1)).count();
+    }
+
+    private class CustomSensor extends Sensor {
+        private CustomSensor(
+                String name, String description, Instant creationDate, Instant lastSeen
+        ) {
+            super(name, description, creationDate, lastSeen);
+        }
     }
 
 }

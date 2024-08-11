@@ -30,11 +30,14 @@ public class SensorServiceImpl implements SensorService {
     public Mono<SensorForReturnDTO> save(SensorForSaveDTO sensorDTO) {
         log.info("Request for save sensor: {}", sensorDTO);
         Instant currentTime = Instant.now();
-         return sensorRepo.findById(sensorDTO.name()).switchIfEmpty(Mono.defer(() -> {
-            Sensor sensorForSave = Sensor.from(sensorDTO);
-            sensorForSave.setCreationDate(currentTime);
-            return sensorRepo.save(sensorForSave);
-        })).map(SensorForReturnDTO::from);
+         return sensorRepo.findById(sensorDTO.name()).flatMap(foundSensor -> {
+             Sensor forSave = Sensor.createUpdated(sensorDTO, foundSensor);
+             return sensorRepo.save(forSave);
+         }).switchIfEmpty(Mono.defer(() -> {
+                    Sensor sensorForSave = Sensor.from(sensorDTO);
+                    sensorForSave.setCreationDate(currentTime);
+                    return sensorRepo.save(sensorForSave);
+                })).map(SensorForReturnDTO::from);
     }
 
     @Override
