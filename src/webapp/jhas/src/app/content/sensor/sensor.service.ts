@@ -19,4 +19,12 @@ export class SensorService {
 
         return this.httpClient.get<ISensor[]>(this.url, {params: httpParams, observe: 'response' });
     }
+
+    createSensor(sensor: ISensor): Observable<HttpResponse<ISensor>> {
+        return this.httpClient.post<ISensor>(this.url, sensor, {observe: 'response'});
+    }
+
+    updateSensor(sensor: ISensor): Observable<HttpResponse<ISensor>> {
+        return this.httpClient.put<ISensor>(this.url, sensor, {observe: 'response'});
+    }
 }
