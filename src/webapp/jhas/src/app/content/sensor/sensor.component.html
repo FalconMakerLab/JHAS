@@ -8,7 +8,7 @@
             <input type="text" placeholder="Search...">
         </div>
         <div class="page-action-wrapper">
-            <button class="button button-primary">Add</button>
+            <button class="button button-primary" (click)="openForm(sensorForm)">Add</button>
         </div>
     </div>
     
@@ -32,3 +32,9 @@
     </div>
 
 </div>
+
+<ng-template #sensorForm>
+    <div>
+        THIS IS MY FORM
+    </div>
+</ng-template>
