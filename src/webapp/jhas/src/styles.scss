@@ -123,6 +123,7 @@ footer {
 
 .custom-card {
     box-shadow: 0 4px 8px 0 v.$color-shadow;
+    background-color: v.$color-silver-light;
     transition: 0.3s;
     height: 20vh;
     padding: 8px;
@@ -171,4 +172,11 @@ footer {
 
 .page-action-wrapper {
     padding: 4px;
+}
+
+
+.custom-form-group {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
 }
