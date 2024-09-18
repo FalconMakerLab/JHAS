@@ -73,7 +73,7 @@ input[type=text] {
     padding: 0.5rem;
     border: 0;
     border-bottom: 2px solid v.$gray-border;
-    color: v.$gradient-secondary;
+    color: v.$color-text;
 }
 
 input:focus {
@@ -92,10 +92,10 @@ input:focus {
 
 body {
     margin: 0%;
-    // background: v.$gradient-primary;
     background: v.$dark-background;
     background-attachment: fixed;
-    color: v.$color-text-dark;
+    // color: v.$color-text-dark;
+    color: v.$color-text;
     font-family: Copperplate, Papyrus, fantasy;
 }
 

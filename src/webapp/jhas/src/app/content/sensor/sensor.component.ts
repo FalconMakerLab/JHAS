@@ -5,7 +5,7 @@ import { HttpResponse } from "@angular/common/http";
 import { ISensor } from "./sensor.model";
 import { CommonModule } from "@angular/common";
 import { ModalService } from "../../core/modal/modal.service";
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 
 @Component({
     selector: 'app-sensor',
@@ -17,7 +17,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angula
   })
 export class SensorComponent implements OnInit {
   sensorsList: ISensor[];
-  sensorFormGroup!: FormGroup;
+  customFormGroup!: FormGroup;
 
   constructor(private sensorService: SensorService, private modalService: ModalService,
     private fb: FormBuilder
@@ -30,23 +30,27 @@ export class SensorComponent implements OnInit {
     .subscribe((res: HttpResponse<ISensor[]>) => {
       this.sensorsList = res.body || [];
     })
+    this.createFormGroup();
   }
 
   createFormGroup(): void {
-    this.sensorFormGroup = this.fb.group({
-      name: ['', Validators.required],
-      description: [''],
-      type: ['', Validators.required]
+    this.customFormGroup = new FormGroup({
+      name: new FormControl('', [Validators.required]),
+      description: new FormControl(''),
+      type: new FormControl('')
     })
   }
 
   openForm(formTemplate: TemplateRef<any>): void {
-    this.modalService.open(formTemplate).subscribe((action) => console.log(action));
+    // TODO attach reactive form for submit button 
+    this.modalService.open(formTemplate, {size: 'md', title: 'Sensor Form', showSubmit: false}, this.customFormGroup)
+    .subscribe((action) => console.log(action));
   }
 
   onSubmiForm(): void {
-    if (this.sensorFormGroup.valid) {
-      console.log(this.sensorFormGroup.value);
+    debugger;
+    if (this.customFormGroup.valid) {
+      console.log(this.customFormGroup.value);
     } else {
       console.log('Form is invalid');
     }

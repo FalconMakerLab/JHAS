@@ -33,9 +33,32 @@
 
 </div>
 
+<form [formGroup]="customFormGroup" (ngSubmit)="onSubmiForm()">
+    <div class="custom-form-group">
+        <label for="sensor_type">Type</label>
+        <select name="" id="sensor_type">
+            <option value="read">READ</option>
+            <option value="action">ACTION</option>
+        </select>
+    </div>
+    <div class="custom-form-group">
+        <label for="sensor_name">Name</label>
+        <input id="sensor_name" type="text" formControlName="name" placeholder="name">
+    </div>
+    <div *ngIf="customFormGroup.get('name')?.invalid && customFormGroup.get('name')?.touched">
+        Please provide the name.
+    </div>
+
+    <div class="custom-form-group">
+        <label for="sensor_description">Description</label>
+        <textarea id="sensor_description" cols="30" rows="10" formControlName="description"></textarea>
+    </div>
+    <button class="button" type="submit">Submit</button>
+
+</form>
+
 <ng-template #sensorForm>
     <div>
-        <form [formGroup]="sensorFormGroup">
             <div class="custom-form-group">
                 <label for="sensor_type">Type</label>
                 <select name="" id="sensor_type">
@@ -47,10 +70,13 @@
                 <label for="sensor_name">Name</label>
                 <input id="sensor_name" type="text" formControlName="name" placeholder="name">
             </div>
+            <div *ngIf="customFormGroup.get('name')?.invalid && customFormGroup.get('name')?.touched">
+                Please provide the name.
+            </div>
+
             <div class="custom-form-group">
                 <label for="sensor_description">Description</label>
                 <textarea id="sensor_description" cols="30" rows="10" formControlName="description"></textarea>
             </div>
-        </form>
     </div>
 </ng-template>
