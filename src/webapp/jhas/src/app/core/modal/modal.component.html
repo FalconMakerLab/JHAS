@@ -4,15 +4,7 @@
       <span class="modal-close" (click)="close()">✕</span>
     </div>
     <div class="modal-content">
-      <div *ngIf="customFormGroup">
-        <form *ngIf="customFormGroup" [formGroup]="customFormGroup" (ngSubmit)="onSubmiForm()">
-          <ng-content></ng-content>
-          <button class="button" type="submit">Submit</button>
-        </form>
-      </div>
-      <div *ngif="customFormGroup === undefined">
-        <ng-content></ng-content>
-      </div>
+      <ng-content></ng-content>
     </div>
     <div class="modal-footer">
       <button *ngIf="showSubmit" class="button" type="submit" (click)="submit()">Submit</button>

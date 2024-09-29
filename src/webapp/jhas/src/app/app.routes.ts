@@ -3,6 +3,7 @@ import { HomeComponent } from './core/home/home.component';
 import { DataComponent } from './content/data/data.component';
 import { ActionComponent } from './content/action/action.component';
 import { SensorComponent } from './content/sensor/sensor.component';
+import { SensorFormComponent } from './content/sensor/form/sensor-form.component';
 
 export const routes: Routes = [
     {
@@ -24,5 +25,10 @@ export const routes: Routes = [
         path: 'sensor',
         component: SensorComponent,
         title: 'Sensor'
+    },
+    {
+        path: 'sensor-form',
+        component: SensorFormComponent,
+        title: 'Sensor Form'
     }
 ];

@@ -131,6 +131,7 @@ footer {
     margin: 8px;
     min-height: 110px;
     width: 40%;
+    color: v.$dark-background;
 }
 
 .custom-card:hover {
@@ -139,6 +140,7 @@ footer {
     border-radius: 8%;
     box-shadow: 0 4px 16px 0 v.$color-shadow;
     cursor: pointer;
+    color: v.$color-text;
 }
 
 .card-title {
@@ -163,6 +165,10 @@ footer {
     padding: 4px;
 }
 
+.danger-zone {
+    color: red;
+}
+
 .page-actions {
     display: flex;
     flex-direction: row;
@@ -179,4 +185,82 @@ footer {
     display: flex;
     flex-direction: column;
     padding: 8px;
+}
+
+.form-wrapper {
+    display: flex;
+    justify-content: center;
+    min-width: 100vw;
+}
+
+.form-object {
+    box-shadow: 0 4px 8px 0 v.$color-shadow;
+    background-color: v.$color-silver-light;
+    transition: 0.3s;
+    padding: 24px;
+    border-radius: 8%;
+    min-height: 110px;
+}
+
+.form-object input:focus {
+    outline: none;
+    box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.5);
+    border-radius: 0.5rem;
+    padding-bottom: 6px;  
+    font-weight: 700;
+    border-width: 3px;
+    border-image: linear-gradient(to right, v.$primary-border,v.$secondary-border);
+    border-image-slice: 1;
+    color: v.$color-text;
+    transition: border-image 0.2s ease-in-out;
+}
+
+.form-object input[type=text] {
+    background: transparent;
+    padding: 0.5rem;
+    border: 0;
+    border-bottom: 2px solid v.$gray-border;
+    color: v.$dark-background;
+}
+
+.form-object textarea {
+    background: transparent;
+    padding: 0.5rem;
+    border: 0;
+    border-bottom: 2px solid v.$gray-border;
+    color: v.$dark-background;
+}
+
+.form-object textarea:focus {
+    outline: none;
+    box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.5);
+    border-radius: 0.5rem;
+    padding-bottom: 6px;  
+    font-weight: 700;
+    border-width: 3px;
+    color: v.$dark-background;
+    transition: border-image 0.2s ease-in-out;
+}
+
+.form-object select {
+    background: transparent;
+    padding: 0.5rem;
+    border: 0;
+    border-bottom: 2px solid v.$gray-border;
+    color: v.$dark-background;
+}
+
+.form-object select:focus {
+    outline: none;
+    box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.5);
+    border-radius: 0.5rem;
+    padding-bottom: 6px;  
+    font-weight: 700;
+    border-width: 3px;
+    color: v.$dark-background;
+    transition: border-image 0.2s ease-in-out;
+}
+
+.form-object label {
+    color: v.$dark-background;
 }
