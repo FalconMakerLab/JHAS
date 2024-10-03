@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams, HttpResponse } from "@angular/common/http";
 import { Injectable } from "@angular/core";
-import { Observable } from "rxjs";
+import { BehaviorSubject, Observable } from "rxjs";
 import { ISensor } from "./sensor.model";
 
 @Injectable({
@@ -9,8 +9,12 @@ import { ISensor } from "./sensor.model";
 export class SensorService {
     url = 'http://localhost:8081/api/sensors';
 
-    constructor(protected httpClient: HttpClient) {
+    private sensorForUpdateSource: BehaviorSubject<ISensor | null>;
+    public sensorForUpdate$: Observable<ISensor | null>;
 
+    constructor(protected httpClient: HttpClient) {
+        this.sensorForUpdateSource = new BehaviorSubject<ISensor | null>(null);
+        this.sensorForUpdate$ = this.sensorForUpdateSource.asObservable();
     }
 
     getSensors(reqParams: any): Observable<HttpResponse<ISensor[]>> {
@@ -26,5 +30,9 @@ export class SensorService {
 
     updateSensor(sensor: ISensor): Observable<HttpResponse<ISensor>> {
         return this.httpClient.put<ISensor>(this.url, sensor, {observe: 'response'});
+    }
+
+    passSensorForUpdate(sensor: ISensor | null): void {
+        this.sensorForUpdateSource.next(sensor)
     }
 }

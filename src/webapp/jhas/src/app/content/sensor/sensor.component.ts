@@ -1,5 +1,5 @@
 import { Component, OnInit, TemplateRef } from "@angular/core";
-import { RouterLink, RouterOutlet } from "@angular/router";
+import { Router, RouterLink, RouterOutlet } from "@angular/router";
 import { SensorService } from "./sensor.service";
 import { HttpResponse } from "@angular/common/http";
 import { ISensor } from "./sensor.model";
@@ -17,7 +17,9 @@ import { ModalService } from "../../core/modal/modal.service";
 export class SensorComponent implements OnInit {
   sensorsList: ISensor[];
 
-  constructor(private sensorService: SensorService, private modalService: ModalService) {
+  constructor(private sensorService: SensorService, private modalService: ModalService,
+    private router: Router
+  ) {
     this.sensorsList = [];
   }
 
@@ -26,6 +28,11 @@ export class SensorComponent implements OnInit {
     .subscribe((res: HttpResponse<ISensor[]>) => {
       this.sensorsList = res.body || [];
     })
+  }
+
+  updateSensor(sensor: ISensor): void {
+    this.sensorService.passSensorForUpdate(sensor);
+    this.router.navigate(['/sensor-form'])
   }
     
 }
