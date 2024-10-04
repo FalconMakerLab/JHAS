@@ -18,6 +18,8 @@ public class Sensor {
 
     private Instant lastSeen;
 
+    private String lastData;
+
     public Sensor() {
     }
 
@@ -73,6 +75,10 @@ public class Sensor {
         return lastSeen;
     }
 
+    public String getLastData() {
+        return lastData;
+    }
+
     public void setCreationDate(Instant creationDate) {
         this.creationDate = creationDate;
     }
@@ -81,17 +87,21 @@ public class Sensor {
         this.lastSeen = lastSeen;
     }
 
+    public void setLastData(String lastData) {
+        this.lastData = lastData;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Sensor sensor = (Sensor) o;
-        return Objects.equals(name, sensor.name) && Objects.equals(description, sensor.description) && Objects.equals(creationDate, sensor.creationDate) && Objects.equals(lastSeen, sensor.lastSeen);
+        return Objects.equals(name, sensor.name) && Objects.equals(description, sensor.description) && Objects.equals(creationDate, sensor.creationDate) && Objects.equals(lastSeen, sensor.lastSeen) && Objects.equals(lastData, sensor.lastData);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, description, creationDate, lastSeen);
+        return Objects.hash(name, description, creationDate, lastSeen, lastData);
     }
 
     @Override
@@ -101,6 +111,7 @@ public class Sensor {
                 ", description='" + description + '\'' +
                 ", creationDate=" + creationDate +
                 ", lastSeen=" + lastSeen +
+                ", lastData='" + lastData + '\'' +
                 '}';
     }
 }

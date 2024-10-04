@@ -8,6 +8,7 @@ import com.falcon.jhas.dto.SensorDataBucketDTO;
 import com.falcon.jhas.dto.SensorDataSheetDTO;
 import com.falcon.jhas.repository.SensorDataBucketRepo;
 import com.falcon.jhas.service.SensorDataBucketService;
+import com.falcon.jhas.service.SensorService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -29,6 +30,8 @@ class SensorDataBucketServiceImplTest {
 
     private SensorDataBucketRepo sensorDataBucketRepoMock;
 
+    private SensorService sensorServiceMock;
+
     private SensorDataBucketService service;
 
     private final ArgumentCaptor<SensorDataBucket> sensorDataBucketCaptor = ArgumentCaptor.forClass(SensorDataBucket.class);
@@ -36,8 +39,9 @@ class SensorDataBucketServiceImplTest {
     @BeforeEach
     void setUp() {
         sensorDataBucketRepoMock = Mockito.mock(SensorDataBucketRepo.class);
+        sensorServiceMock = Mockito.mock(SensorService.class);
 
-        service = new SensorDataBucketServiceImpl(sensorDataBucketRepoMock);
+        service = new SensorDataBucketServiceImpl(sensorDataBucketRepoMock, sensorServiceMock);
 
         Mockito.clearInvocations(sensorDataBucketRepoMock);
     }

@@ -29,7 +29,7 @@ export class SensorFormComponent implements OnInit, OnDestroy {
         private router: Router,
         private modalService: ModalService
     ){}
-    
+
     ngOnDestroy(): void {
         if (this.sensorForUpdateSubscription) {
             this.sensorForUpdateSubscription.unsubscribe();

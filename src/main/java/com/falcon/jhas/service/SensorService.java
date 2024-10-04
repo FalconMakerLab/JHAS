@@ -16,4 +16,6 @@ public interface SensorService {
 
     Mono<Page<SensorForReturnDTO>> getAll(Pageable page);
 
+    Mono<SensorForReturnDTO> updateLastData(String sensorName, String lastData);
+
 }

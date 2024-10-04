@@ -34,5 +34,5 @@ export class SensorComponent implements OnInit {
     this.sensorService.passSensorForUpdate(sensor);
     this.router.navigate(['/sensor-form'])
   }
-    
+
 }
