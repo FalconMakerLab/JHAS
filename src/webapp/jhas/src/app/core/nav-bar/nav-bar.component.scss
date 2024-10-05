@@ -1,0 +1,23 @@
+@use '../../../_variables.scss' as v;
+
+.navbar-wrapper {
+    display: flex;
+    flex-direction: row;
+    min-height: 32px;
+    max-height: 32px;
+    padding: 8px;
+    background-color: v.$color-secondary;
+    color: v.$color-text;
+}
+
+.navbar-wrapper div:last-child {
+    margin-left: auto;
+}
+
+.navbar-wrapper div {
+    margin-top: 4px;
+}
+
+.navbar-navigation {
+    margin-right: 8px;
+}

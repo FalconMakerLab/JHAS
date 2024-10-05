@@ -8,11 +8,13 @@ import com.falcon.jhas.dto.SensorDataBucketDTO;
 import com.falcon.jhas.dto.SensorDataSheetDTO;
 import com.falcon.jhas.repository.SensorDataBucketRepo;
 import com.falcon.jhas.service.SensorDataBucketService;
+import com.falcon.jhas.service.SensorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -27,9 +29,11 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
     private static final long TIME_TO_END_BOUNDARY_MILLIS = 999;
 
     private final SensorDataBucketRepo sensorDataBucketRepo;
+    private final SensorService sensorService;
 
-    public SensorDataBucketServiceImpl(SensorDataBucketRepo sensorDataBucketRepo) {
+    public SensorDataBucketServiceImpl(SensorDataBucketRepo sensorDataBucketRepo, SensorService sensorService) {
         this.sensorDataBucketRepo = sensorDataBucketRepo;
+        this.sensorService = sensorService;
     }
 
     @Override
@@ -50,6 +54,11 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
                     SensorDataBucket sensorDataBucket = SensorDataBucket.createForSave(dataFromSensorDTO, sensorDataSheet);
                     return sensorDataBucketRepo.save(sensorDataBucket);
                 })).log()
+                .flatMap(savedData -> {
+                    sensorService.updateLastData(dataFromSensorDTO.sensorName(), dataFromSensorDTO.value().toString())
+                            .subscribeOn(Schedulers.boundedElastic()).subscribe();
+                    return Mono.just(savedData);
+                })
                 .map(SensorDataBucketDTO::from));
     }
 

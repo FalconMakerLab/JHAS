@@ -1,0 +1,39 @@
+<div>
+    <div class="page-header">
+        SENSORS
+    </div>
+
+    <div class="page-actions">
+        <div class="page-action-wrapper">
+            <input type="text" placeholder="Search...">
+        </div>
+        <div class="page-action-wrapper">
+            <button class="button button-primary" [routerLink]="['/sensor-form']">Add</button>
+        </div>
+    </div>
+    
+    <div class="cards-wrapper">
+        <div class="custom-card" *ngFor="let sensor of sensorsList">
+            <div class="card-title">
+                {{sensor.name}}
+            </div>
+            <div class="card-info">
+                <div>
+                    Last seen: {{sensor.lastSeen | date: 'medium'}}
+                </div>
+                <div>
+                    Last data: {{sensor.lastData}}
+                </div>
+            </div>
+            <div class="card-actions">
+                <div class="card-action">
+                    <button class="button button-primary button-small" (click)="updateSensor(sensor)">Update</button>
+                </div>
+                <div class="card-action">
+                    <button class="button button-danger button-small">Delete</button>
+                </div>
+            </div>
+        </div> 
+    </div>
+
+</div>

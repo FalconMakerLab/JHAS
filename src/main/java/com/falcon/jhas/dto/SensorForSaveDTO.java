@@ -1,4 +1,6 @@
 package com.falcon.jhas.dto;
 
-public record SensorForSaveDTO(String name, String description) {
+import com.falcon.jhas.domain.enumeration.SensorType;
+
+public record SensorForSaveDTO(String name, String description, SensorType sensorType) {
 }

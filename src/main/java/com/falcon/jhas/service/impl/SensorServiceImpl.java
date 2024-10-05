@@ -7,6 +7,9 @@ import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.service.SensorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
@@ -27,11 +30,14 @@ public class SensorServiceImpl implements SensorService {
     public Mono<SensorForReturnDTO> save(SensorForSaveDTO sensorDTO) {
         log.info("Request for save sensor: {}", sensorDTO);
         Instant currentTime = Instant.now();
-         return sensorRepo.findById(sensorDTO.name()).switchIfEmpty(Mono.defer(() -> {
-            Sensor sensorForSave = Sensor.from(sensorDTO);
-            sensorForSave.setCreationDate(currentTime);
-            return sensorRepo.save(sensorForSave);
-        })).map(SensorForReturnDTO::from);
+         return sensorRepo.findById(sensorDTO.name()).flatMap(foundSensor -> {
+             Sensor forSave = Sensor.createUpdated(sensorDTO, foundSensor);
+             return sensorRepo.save(forSave);
+         }).switchIfEmpty(Mono.defer(() -> {
+                    Sensor sensorForSave = Sensor.from(sensorDTO);
+                    sensorForSave.setCreationDate(currentTime);
+                    return sensorRepo.save(sensorForSave);
+                })).map(SensorForReturnDTO::from);
     }
 
     @Override
@@ -45,6 +51,26 @@ public class SensorServiceImpl implements SensorService {
         log.info("Request for update last seen date and time for sensor with name {}", name);
         return sensorRepo.findById(name).map(sensor -> {
             sensor.setLastSeen(Instant.now());
+            return sensor;
+        }).map(SensorForReturnDTO::from);
+    }
+
+    @Override
+    public Mono<Page<SensorForReturnDTO>> getAll(Pageable page) {
+        log.info("Request for getAll : {}", page);
+        return sensorRepo.findAllBy(page).collectList().zipWith(sensorRepo.count())
+                .map(returnedPage -> new PageImpl<>(
+                        returnedPage.getT1().stream().map(SensorForReturnDTO::from).toList(),
+                        page,
+                        returnedPage.getT2()
+                ));
+    }
+
+    @Override
+    public Mono<SensorForReturnDTO> updateLastData(String sensorName, String lastData) {
+        return sensorRepo.findById(sensorName).log().map(sensor -> {
+            sensor.setLastSeen(Instant.now());
+            sensor.setLastData(lastData);
             return sensor;
         }).map(SensorForReturnDTO::from);
     }

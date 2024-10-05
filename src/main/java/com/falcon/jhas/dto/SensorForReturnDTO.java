@@ -1,11 +1,14 @@
 package com.falcon.jhas.dto;
 
 import com.falcon.jhas.domain.Sensor;
+import com.falcon.jhas.domain.enumeration.SensorType;
 
 import java.time.Instant;
 
-public record SensorForReturnDTO(String name, String description, Instant creationDate, Instant lastSeen) {
+public record SensorForReturnDTO(String name, String description, Instant creationDate, Instant lastSeen,
+                                 SensorType sensorType, String lastData) {
     public static SensorForReturnDTO from(Sensor sensor) {
-        return new SensorForReturnDTO(sensor.getName(), sensor.getDescription(), sensor.getCreationDate(), sensor.getLastSeen());
+        return new SensorForReturnDTO(sensor.getName(), sensor.getDescription(), sensor.getCreationDate(),
+                sensor.getLastSeen(), sensor.getSensorType(), sensor.getLastData());
     }
 }
