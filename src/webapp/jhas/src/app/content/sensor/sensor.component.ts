@@ -3,7 +3,7 @@ import { Router, RouterLink, RouterOutlet } from "@angular/router";
 import { SensorService } from "./sensor.service";
 import { HttpResponse } from "@angular/common/http";
 import { ISensor } from "./sensor.model";
-import { CommonModule } from "@angular/common";
+import { CommonModule, DatePipe } from "@angular/common";
 import { ModalService } from "../../core/modal/modal.service";
 
 @Component({
@@ -12,7 +12,7 @@ import { ModalService } from "../../core/modal/modal.service";
     imports: [RouterOutlet, RouterLink, CommonModule],
     templateUrl: './sensor.component.html',
     styleUrl: './sensor.component.scss',
-    providers: [ModalService]
+    providers: [ModalService, DatePipe]
   })
 export class SensorComponent implements OnInit {
   sensorsList: ISensor[];

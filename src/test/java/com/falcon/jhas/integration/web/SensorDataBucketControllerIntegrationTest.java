@@ -7,6 +7,7 @@ import com.falcon.jhas.dto.DataFromSensorDTO;
 import com.falcon.jhas.dto.SensorDataBucketDTO;
 import com.falcon.jhas.dto.SensorDataSheetDTO;
 import com.falcon.jhas.repository.SensorDataBucketRepo;
+import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.web.handler.SensorDataBucketHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,9 +45,13 @@ class SensorDataBucketControllerIntegrationTest {
     @Autowired
     private SensorDataBucketRepo sensorDataBucketRepo;
 
+    @Autowired
+    private SensorRepo sensorRepo;
+
     @BeforeEach
     public void beforeEach() {
         sensorDataBucketRepo.deleteAll().block();
+        sensorRepo.deleteAll().block();
     }
 
     @Test
@@ -174,7 +179,7 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(firstDataFromList.getReadingDate()).isEqualTo(readingDateForSecondEntry);
                 });
 
-        verifyThatSensorDataBucketHasTwoEntry();
+        verifyThatSensorDataBucketHasTwoEntries();
     }
 
     @Test
@@ -222,7 +227,7 @@ class SensorDataBucketControllerIntegrationTest {
 
                 });
 
-        verifyThatSensorDataBucketHasTwoEntry();
+        verifyThatSensorDataBucketHasTwoEntries();
     }
 
     @Test
@@ -271,7 +276,7 @@ class SensorDataBucketControllerIntegrationTest {
 
                 });
 
-        verifyThatSensorDataBucketHasTwoEntry();
+        verifyThatSensorDataBucketHasTwoEntries();
     }
 
     @Test
@@ -510,7 +515,7 @@ class SensorDataBucketControllerIntegrationTest {
                 });
     }
 
-    private void verifyThatSensorDataBucketHasTwoEntry() {
+    private void verifyThatSensorDataBucketHasTwoEntries() {
         List<SensorDataBucket> sensorDataBuckets = sensorDataBucketRepo.findAll().collectList().block();
         assertThat(sensorDataBuckets).isNotNull();
         assertThat(sensorDataBuckets.size()).isEqualTo(2);

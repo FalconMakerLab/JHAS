@@ -1,5 +1,6 @@
 package com.falcon.jhas.domain;
 
+import com.falcon.jhas.domain.enumeration.SensorType;
 import com.falcon.jhas.dto.SensorForSaveDTO;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -20,27 +21,31 @@ public class Sensor {
 
     private String lastData;
 
+    private SensorType sensorType;
+
     public Sensor() {
     }
 
-    private Sensor(String name, String description) {
+    private Sensor(String name, String description, SensorType sensorType) {
         this.name = name;
         this.description = description;
+        this.sensorType = sensorType;
     }
 
     private Sensor(String name) {
         this.name = name;
     }
 
-    protected Sensor(String name, String description, Instant creationDate, Instant lastSeen) {
+    protected Sensor(String name, String description, Instant creationDate, Instant lastSeen, SensorType sensorType) {
         this.name = name;
         this.description = description;
         this.creationDate = creationDate;
         this.lastSeen = lastSeen;
+        this.sensorType = sensorType;
     }
 
-    public static Sensor create(String name, String description) {
-        return new Sensor(name, description);
+    public static Sensor create(String name, String description, SensorType sensorType) {
+        return new Sensor(name, description, sensorType);
     }
 
     public static Sensor create(String name) {
@@ -48,15 +53,15 @@ public class Sensor {
     }
 
     public static Sensor from(SensorForSaveDTO sensorDTO) {
-        return new Sensor(sensorDTO.name(), sensorDTO.description());
+        return new Sensor(sensorDTO.name(), sensorDTO.description(), sensorDTO.sensorType());
     }
 
     public static Sensor createUpdated(SensorForSaveDTO forSave, Sensor old) {
-        return new Sensor(old.getName(), forSave.description(), old.getCreationDate(), old.getLastSeen());
+        return new Sensor(old.getName(), forSave.description(), old.getCreationDate(), old.getLastSeen(), forSave.sensorType());
     }
 
     public static Sensor copy(Sensor old) {
-        return new Sensor(old.name, old.description, old.creationDate, old.lastSeen);
+        return new Sensor(old.name, old.description, old.creationDate, old.lastSeen, old.sensorType);
     }
 
     public String getName() {
@@ -77,6 +82,10 @@ public class Sensor {
 
     public String getLastData() {
         return lastData;
+    }
+
+    public SensorType getSensorType() {
+        return sensorType;
     }
 
     public void setCreationDate(Instant creationDate) {

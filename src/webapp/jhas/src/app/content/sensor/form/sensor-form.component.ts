@@ -46,7 +46,7 @@ export class SensorFormComponent implements OnInit, OnDestroy {
         this.customFormGroup = new FormGroup({
           name: new FormControl('', [Validators.required]),
           description: new FormControl(''),
-          type: new FormControl('')
+          sensorType: new FormControl('')
         })
     }
 
@@ -56,7 +56,7 @@ export class SensorFormComponent implements OnInit, OnDestroy {
                 this.customFormGroup.patchValue({
                     name: sensor.name,
                     description: sensor.description,
-                    type: sensor.type
+                    sensorType: sensor.sensorType
                 });
                 this.isUpdate = true;
                 this.service.passSensorForUpdate(null);
@@ -92,7 +92,7 @@ export class SensorFormComponent implements OnInit, OnDestroy {
         return {
             name: this.customFormGroup.get('name')?.value,
             description: this.customFormGroup.get('description')?.value,
-            type: this.customFormGroup.get('type')?.value
+            sensorType: this.customFormGroup.get('sensorType')?.value
         }
     }
 

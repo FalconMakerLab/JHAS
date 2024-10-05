@@ -1,6 +1,7 @@
 package com.falcon.jhas.integration.web;
 
 import com.falcon.jhas.domain.Sensor;
+import com.falcon.jhas.domain.enumeration.SensorType;
 import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.dto.SensorForSaveDTO;
 import com.falcon.jhas.repository.SensorRepo;
@@ -48,11 +49,12 @@ public class SensorControllerIntegrationTest {
         final String name = "Temperature or Humidity";
         final String description = "Basement";
         final String updatedDescription = "Room";
+        final SensorType sensorType = SensorType.READ;
 
-        Sensor sensorBeforeSave = new CustomSensor(name, description, yesterday, yesterday);
+        Sensor sensorBeforeSave = new CustomSensor(name, description, yesterday, yesterday, sensorType);
         sensorRepo.save(sensorBeforeSave).block();
 
-        SensorForSaveDTO sensorForUpdate = new SensorForSaveDTO(name, updatedDescription);
+        SensorForSaveDTO sensorForUpdate = new SensorForSaveDTO(name, updatedDescription, sensorType);
 
         webTestClient.put().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT).build())
                 .accept(MediaType.APPLICATION_JSON)
@@ -61,6 +63,7 @@ public class SensorControllerIntegrationTest {
                 .expectBody(SensorForReturnDTO.class).value(sensor -> {
                     assertThat(sensor.name()).isEqualTo(name);
                     assertThat(sensor.description()).isEqualTo(updatedDescription);
+                    assertThat(sensor.sensorType()).isEqualTo(sensorType);
                     assertThat(InstantUtil.isEqualToTheMillis(sensor.creationDate(), yesterday)).isTrue();
                     assertThat(InstantUtil.isEqualToTheMillis(sensor.lastSeen(), yesterday)).isTrue();
                 });
@@ -79,7 +82,8 @@ public class SensorControllerIntegrationTest {
     void createNewSensor() {
         final String name = "Humidity";
         final String description = "Room";
-        SensorForSaveDTO sensorForSaveDTO = new SensorForSaveDTO(name, description);
+        final SensorType sensorType = SensorType.READ;
+        SensorForSaveDTO sensorForSaveDTO = new SensorForSaveDTO(name, description, sensorType);
 
         webTestClient.post().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT).build())
                 .accept(MediaType.APPLICATION_JSON)
@@ -88,6 +92,7 @@ public class SensorControllerIntegrationTest {
                 .expectBody(SensorForReturnDTO.class).value(sensor -> {
                     assertThat(sensor.name()).isEqualTo(name);
                     assertThat(sensor.description()).isEqualTo(description);
+                    assertThat(sensor.sensorType()).isEqualTo(sensorType);
                     assertThat(InstantUtil.isEqualToTheMinuteToNow(sensor.creationDate())).isTrue();
                 });
 
@@ -104,7 +109,8 @@ public class SensorControllerIntegrationTest {
     void getFirstSensorsPage() {
         final String firstSensorName = "First Sensor";
         final String firstSensorDesc = "First sensorDescription";
-        Sensor firstSensor = Sensor.create(firstSensorName, firstSensorDesc);
+        final SensorType firstSensorType = SensorType.READ;
+        Sensor firstSensor = Sensor.create(firstSensorName, firstSensorDesc, firstSensorType);
         List<Sensor> sensorsForSave = new ArrayList<>();
         sensorsForSave.add(firstSensor);
         sensorsForSave.addAll(SensorUtil.createMultiple(299));
@@ -124,6 +130,7 @@ public class SensorControllerIntegrationTest {
                     assertThat(list.size()).isEqualTo(30);
                     assertThat(list.get(0).name()).isEqualTo(firstSensorName);
                     assertThat(list.get(0).description()).isEqualTo(firstSensorDesc);
+                    assertThat(list.get(0).sensorType()).isEqualTo(firstSensorType);
                 });
     }
 
@@ -131,12 +138,20 @@ public class SensorControllerIntegrationTest {
     void getSecondSensorsPage() {
         final String firstSensorName = "First Sensor";
         final String firstSensorDesc = "First sensorDescription";
-        Sensor firstSensor = Sensor.create(firstSensorName, firstSensorDesc);
-
+        final SensorType firstSensorType = SensorType.READ;
+        final Instant lastSeen = Instant.now();
+        final String firstSensorLastData = "12.123";
+        Sensor firstSensor = Sensor.create(firstSensorName, firstSensorDesc, firstSensorType);
+        firstSensor.setLastData(firstSensorLastData);
+        firstSensor.setLastSeen(lastSeen);
 
         final String secondSensorName = "Second Sensor";
         final String secondSensorDesc = "Second sensorDescription";
-        Sensor secondSensor = Sensor.create(secondSensorName, secondSensorDesc);
+        final SensorType secondSensorType = SensorType.ACTION;
+        final String secondSensorLastData = "ON";
+        Sensor secondSensor = Sensor.create(secondSensorName, secondSensorDesc, secondSensorType);
+        secondSensor.setLastData(secondSensorLastData);
+        secondSensor.setLastSeen(lastSeen);
 
         List.of(firstSensor, secondSensor).forEach(sensor -> sensorRepo.save(sensor).block());
 
@@ -155,14 +170,18 @@ public class SensorControllerIntegrationTest {
                     assertThat(list.size()).isEqualTo(1);
                     assertThat(list.get(0).name()).isEqualTo(secondSensorName);
                     assertThat(list.get(0).description()).isEqualTo(secondSensorDesc);
+                    assertThat(list.get(0).sensorType()).isEqualTo(secondSensorType);
+                    InstantUtil.isEqualToTheMillis(list.get(0).lastSeen(), lastSeen);
+                    assertThat(list.get(0).lastData()).isEqualTo(secondSensorLastData);
                 });
     }
 
     private class CustomSensor extends Sensor {
         private CustomSensor(
-                String name, String description, Instant creationDate, Instant lastSeen
+                String name, String description, Instant creationDate, Instant lastSeen,
+                SensorType sensorType
         ) {
-             super(name, description, creationDate, lastSeen);
+             super(name, description, creationDate, lastSeen, sensorType);
         }
     }
 }

@@ -18,7 +18,12 @@
                 {{sensor.name}}
             </div>
             <div class="card-info">
-                Last seen: {{sensor.lastSeen}}. Last data: 20 % Hum
+                <div>
+                    Last seen: {{sensor.lastSeen | date: 'medium'}}
+                </div>
+                <div>
+                    Last data: {{sensor.lastData}}
+                </div>
             </div>
             <div class="card-actions">
                 <div class="card-action">
