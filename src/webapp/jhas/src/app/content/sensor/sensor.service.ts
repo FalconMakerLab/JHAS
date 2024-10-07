@@ -2,12 +2,13 @@ import { HttpClient, HttpParams, HttpResponse } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { BehaviorSubject, Observable } from "rxjs";
 import { ISensor } from "./sensor.model";
+import { environment } from "../../../environments/environment";
 
 @Injectable({
     providedIn: 'root'
 })
 export class SensorService {
-    url = 'http://localhost:8081/api/sensors';
+    url = `${environment.API_URL}/sensors`;
 
     private sensorForUpdateSource: BehaviorSubject<ISensor | null>;
     public sensorForUpdate$: Observable<ISensor | null>;

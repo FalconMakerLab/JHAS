@@ -1,6 +1,7 @@
 package com.falcon.jhas.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.codec.ServerCodecConfigurer;
 import org.springframework.http.codec.json.Jackson2JsonDecoder;
@@ -13,6 +14,9 @@ import org.springframework.web.reactive.config.WebFluxConfigurer;
 @EnableWebFlux
 public class WebConfig implements WebFluxConfigurer {
 
+    @Value("${allowed_origins}")
+    private String[] arrayOfOrigins;
+
     private final ObjectMapper objectMapper;
 
     public WebConfig(ObjectMapper objectMapper) {
@@ -22,7 +26,7 @@ public class WebConfig implements WebFluxConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOrigins("http://localhost:4200") // Add the Angular app URL
+                .allowedOrigins(arrayOfOrigins)
                 .allowedMethods("*")
                 .allowedHeaders("*")
                 .allowCredentials(true);
