@@ -68,10 +68,10 @@ public class SensorServiceImpl implements SensorService {
 
     @Override
     public Mono<SensorForReturnDTO> updateLastData(String sensorName, String lastData) {
-        return sensorRepo.findById(sensorName).log().map(sensor -> {
+        return sensorRepo.findById(sensorName).log().flatMap(sensor -> {
             sensor.setLastSeen(Instant.now());
             sensor.setLastData(lastData);
-            return sensor;
+            return sensorRepo.save(sensor);
         }).map(SensorForReturnDTO::from);
     }
 }

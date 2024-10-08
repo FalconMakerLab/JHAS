@@ -1,13 +1,16 @@
 package com.falcon.jhas.integration.web;
 
+import com.falcon.jhas.domain.Sensor;
 import com.falcon.jhas.domain.SensorData;
 import com.falcon.jhas.domain.SensorDataBucket;
+import com.falcon.jhas.domain.enumeration.SensorType;
 import com.falcon.jhas.dto.BoundaryDTO;
 import com.falcon.jhas.dto.DataFromSensorDTO;
 import com.falcon.jhas.dto.SensorDataBucketDTO;
 import com.falcon.jhas.dto.SensorDataSheetDTO;
 import com.falcon.jhas.repository.SensorDataBucketRepo;
 import com.falcon.jhas.repository.SensorRepo;
+import com.falcon.jhas.util.InstantUtil;
 import com.falcon.jhas.web.handler.SensorDataBucketHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -60,6 +63,9 @@ class SensorDataBucketControllerIntegrationTest {
                 SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, READING_DATE, VALUE
         );
 
+        Sensor sensor = Sensor.create(SENOR_NAME, null, SensorType.READ);
+        sensorRepo.save(sensor).block();
+
         webTestClient
                 .post().uri(API_ENDPOINT)
                 .accept(MediaType.APPLICATION_JSON)
@@ -82,6 +88,11 @@ class SensorDataBucketControllerIntegrationTest {
                             .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
                     assertThat(firstDataFromList.getReadingDate()).isEqualTo(READING_DATE);
                 });
+
+        Sensor updatedSensor = sensorRepo.findById(SENOR_NAME).block();
+        assertThat(updatedSensor).isNotNull();
+        assertThat(updatedSensor.getLastData()).isEqualTo(VALUE.toString());
+        InstantUtil.isEqualToTheMinuteToNow(updatedSensor.getLastSeen());
     }
 
     @Test
@@ -90,6 +101,9 @@ class SensorDataBucketControllerIntegrationTest {
         DataFromSensorDTO dataFromSensorToPersist = new DataFromSensorDTO(
                 SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, READING_DATE, VALUE
         );
+
+        Sensor sensor = Sensor.create(SENOR_NAME, null, SensorType.READ);
+        sensorRepo.save(sensor).block();
 
         BoundaryDTO boundaryDTO = new BoundaryDTO(BOUNDARY_START_DATE, BOUNDARY_END_DATE);
         SensorDataSheetDTO sensorDataSheet = SensorDataSheetDTO.createForSave(boundaryDTO, dataFromSensorToPersist);
@@ -132,6 +146,11 @@ class SensorDataBucketControllerIntegrationTest {
                             .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
                     assertThat(secondDataFromList.getReadingDate()).isEqualTo(readingDateForSecondEntry);
                 });
+
+        Sensor updatedSensor = sensorRepo.findById(SENOR_NAME).block();
+        assertThat(updatedSensor).isNotNull();
+        assertThat(updatedSensor.getLastData()).isEqualTo(valueForSecondEntry.toString());
+        InstantUtil.isEqualToTheMinuteToNow(updatedSensor.getLastSeen());
     }
 
     @Test
