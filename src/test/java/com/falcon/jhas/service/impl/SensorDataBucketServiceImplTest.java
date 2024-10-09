@@ -92,7 +92,7 @@ class SensorDataBucketServiceImplTest {
         verify(sensorDataBucketRepoMock, times(1))
                 .save(sensorDataBucketCaptor.capture());
         verify(sensorServiceMock, times(1))
-                .updateLastData(sensorName, readingValue.toString());
+                .updateLastData(sensorName, readingValue + " " + unitOfMeasureName);
 
         SensorDataBucket sensorDataBucket = sensorDataBucketCaptor.getValue();
         assertThat(sensorDataBucket.getSensorName()).isEqualTo(sensorName);
@@ -160,7 +160,7 @@ class SensorDataBucketServiceImplTest {
         verify(sensorDataBucketRepoMock, times(1))
                 .save(sensorDataBucketCaptor.capture());
         verify(sensorServiceMock, times(1))
-                .updateLastData(sensorName, readingValue.toString());
+                .updateLastData(sensorName, readingValue + " " + unitOfMeasureName);
 
         SensorDataBucket sensorDataBucket = sensorDataBucketCaptor.getValue();
         assertThat(sensorDataBucket.getSensorName()).isEqualTo(sensorName);

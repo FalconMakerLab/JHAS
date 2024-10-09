@@ -21,11 +21,13 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Objects;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
@@ -52,7 +54,7 @@ class SensorDataBucketControllerIntegrationTest {
     private SensorRepo sensorRepo;
 
     @BeforeEach
-    public void beforeEach() {
+    public void beforeEach() throws InterruptedException {
         sensorDataBucketRepo.deleteAll().block();
         sensorRepo.deleteAll().block();
     }
@@ -89,10 +91,13 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(firstDataFromList.getReadingDate()).isEqualTo(READING_DATE);
                 });
 
-        Sensor updatedSensor = sensorRepo.findById(SENOR_NAME).block();
-        assertThat(updatedSensor).isNotNull();
-        assertThat(updatedSensor.getLastData()).isEqualTo(VALUE.toString());
-        InstantUtil.isEqualToTheMinuteToNow(updatedSensor.getLastSeen());
+        Mono<Sensor> updatedSensor = sensorRepo.findById(SENOR_NAME);
+        StepVerifier.create(updatedSensor)
+                        .expectNextMatches(returnedSensor ->
+                                                Objects.equals(returnedSensor.getName(), SENOR_NAME) &&
+                                                Objects.equals(returnedSensor.getLastData(), VALUE.toString()) &&
+                                                InstantUtil.isEqualToTheMinuteToNow(returnedSensor.getLastSeen())
+                                ).verifyComplete();
     }
 
     @Test
@@ -147,10 +152,13 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(secondDataFromList.getReadingDate()).isEqualTo(readingDateForSecondEntry);
                 });
 
-        Sensor updatedSensor = sensorRepo.findById(SENOR_NAME).block();
-        assertThat(updatedSensor).isNotNull();
-        assertThat(updatedSensor.getLastData()).isEqualTo(valueForSecondEntry.toString());
-        InstantUtil.isEqualToTheMinuteToNow(updatedSensor.getLastSeen());
+        Mono<Sensor> updatedSensor = sensorRepo.findById(SENOR_NAME);
+        StepVerifier.create(updatedSensor)
+                .expectNextMatches(returnedSensor ->
+                        Objects.equals(returnedSensor.getName(), SENOR_NAME) &&
+                                Objects.equals(returnedSensor.getLastData(), valueForSecondEntry.toString()) &&
+                                InstantUtil.isEqualToTheMinuteToNow(returnedSensor.getLastSeen())
+                ).verifyComplete();
     }
 
     @Test

@@ -55,7 +55,8 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
                     return sensorDataBucketRepo.save(sensorDataBucket);
                 })).log()
                 .flatMap(savedData -> {
-                    sensorService.updateLastData(dataFromSensorDTO.sensorName(), dataFromSensorDTO.value().toString())
+                    String lastValue = dataFromSensorDTO.value().toString() + " " + dataFromSensorDTO.unitOfMeasureName();
+                    sensorService.updateLastData(dataFromSensorDTO.sensorName(), lastValue)
                             .subscribeOn(Schedulers.boundedElastic()).subscribe();
                     return Mono.just(savedData);
                 })
