@@ -14,7 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -45,20 +44,22 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
                         dataFromSensorDTO.sensorName(), dataFromSensorDTO.unitOfMeasureName()
                 ).log()
                 .flatMap(sensorDataBucket -> {
+                    log.debug("Bucket found preparing update {}", sensorDataBucket);
                     SensorDataSheetDTO sensorDataSheetDTO = createSensorDataSheetForUpdate(dataFromSensorDTO, sensorDataBucket);
                     SensorDataBucket bucketForUpdate = SensorDataBucket.createForUpdate(sensorDataBucket, sensorDataSheetDTO);
                     return sensorDataBucketRepo.save(bucketForUpdate);
                 }).log()
                 .switchIfEmpty(Mono.defer(() -> {
+                    log.debug("Bucket does not meet the requirements or doesn't exists. Creating new bucket");
                     SensorDataSheetDTO sensorDataSheet = SensorDataSheetDTO.createForSave(boundary, dataFromSensorDTO);
                     SensorDataBucket sensorDataBucket = SensorDataBucket.createForSave(dataFromSensorDTO, sensorDataSheet);
                     return sensorDataBucketRepo.save(sensorDataBucket);
                 })).log()
                 .flatMap(savedData -> {
-                    String lastValue = dataFromSensorDTO.value().toString() + " " + dataFromSensorDTO.unitOfMeasureName();
-                    sensorService.updateLastData(dataFromSensorDTO.sensorName(), lastValue)
-                            .subscribeOn(Schedulers.boundedElastic()).subscribe();
-                    return Mono.just(savedData);
+                    log.debug("Saved sensor {}", savedData);
+                    String lastValue = dataFromSensorDTO.value().toString() + " " + dataFromSensorDTO.unitOfMeasureShortcut();
+                    return sensorService.updateLastData(dataFromSensorDTO.sensorName(), lastValue)
+                            .thenReturn(savedData);
                 })
                 .map(SensorDataBucketDTO::from));
     }

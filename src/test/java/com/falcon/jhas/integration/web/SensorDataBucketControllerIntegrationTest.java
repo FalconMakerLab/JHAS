@@ -54,7 +54,7 @@ class SensorDataBucketControllerIntegrationTest {
     private SensorRepo sensorRepo;
 
     @BeforeEach
-    public void beforeEach() throws InterruptedException {
+    public void beforeEach() {
         sensorDataBucketRepo.deleteAll().block();
         sensorRepo.deleteAll().block();
     }
@@ -95,7 +95,7 @@ class SensorDataBucketControllerIntegrationTest {
         StepVerifier.create(updatedSensor)
                         .expectNextMatches(returnedSensor ->
                                                 Objects.equals(returnedSensor.getName(), SENOR_NAME) &&
-                                                Objects.equals(returnedSensor.getLastData(), VALUE.toString()) &&
+                                                Objects.equals(returnedSensor.getLastData(), VALUE + " " + UNIT_OF_MEASURE_SHORTCUT) &&
                                                 InstantUtil.isEqualToTheMinuteToNow(returnedSensor.getLastSeen())
                                 ).verifyComplete();
     }
@@ -156,7 +156,7 @@ class SensorDataBucketControllerIntegrationTest {
         StepVerifier.create(updatedSensor)
                 .expectNextMatches(returnedSensor ->
                         Objects.equals(returnedSensor.getName(), SENOR_NAME) &&
-                                Objects.equals(returnedSensor.getLastData(), valueForSecondEntry.toString()) &&
+                                Objects.equals(returnedSensor.getLastData(), valueForSecondEntry + " " + UNIT_OF_MEASURE_SHORTCUT) &&
                                 InstantUtil.isEqualToTheMinuteToNow(returnedSensor.getLastSeen())
                 ).verifyComplete();
     }

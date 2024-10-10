@@ -68,7 +68,9 @@ public class SensorServiceImpl implements SensorService {
 
     @Override
     public Mono<SensorForReturnDTO> updateLastData(String sensorName, String lastData) {
+        log.debug("Request for update last data: {}, {}", sensorName, lastData);
         return sensorRepo.findById(sensorName).log().flatMap(sensor -> {
+            log.debug("Sensor found: {}", sensor);
             sensor.setLastSeen(Instant.now());
             sensor.setLastData(lastData);
             return sensorRepo.save(sensor);
