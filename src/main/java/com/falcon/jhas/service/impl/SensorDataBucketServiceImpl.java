@@ -65,9 +65,9 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
     }
 
     @Override
-    public Flux<SensorDataBucketDTO> getData(Instant startDate, Instant endDate) {
+    public Flux<SensorDataBucketDTO> getData(String sensorName, String uomShort, Instant startDate, Instant endDate) {
         log.info("Request for get data from {}, to {}", startDate, endDate);
-        return sensorDataBucketRepo.findByStartDateBetweenOrEqual(startDate, endDate)
+        return sensorDataBucketRepo.findByStartDateBetweenOrEqual(sensorName, uomShort, startDate, endDate)
                 .sort(Comparator.comparing(SensorDataBucket::getStartDate).reversed())
                 .map(SensorDataBucketDTO::from);
     }
