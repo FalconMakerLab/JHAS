@@ -1,3 +1,49 @@
 <div>
-    data
+    <div class="page-header">
+        DATA
+    </div>
+
+    <div class="page-actions">
+        <div class="page-action-wrapper">
+            <input type="datetime" placeholder="Search...">
+        </div>
+        <div class="page-action-wrapper">
+            <input type="datetime" placeholder="Search...">
+        </div>
+        <div class="page-action-wrapper" *ngIf="sensor">
+            {{sensor.name}}
+        </div>
+    </div>
+
+    <div class="table-wrapper" *ngIf="sensorDataBucket">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Reads</th>
+                <th>Value</th>
+                <th>Summarized Value</th>
+                <th>Unit Of Measurement</th>
+            </tr>
+            <tr *ngFor="let bucket of sensorDataBucket">
+                <td>{{bucket.id}}</td>
+                <td>
+                    {{bucket.startDate | date: 'short'}} - 
+                    {{bucket.endDate | date: 'short'}}
+                </td>
+                <td>
+                    {{bucket.transactionsCount}}
+                </td>
+                <td>
+                    {{calculateValue(bucket)}}
+                </td>
+                <td>
+                    {{bucket.summarizedValue}}
+                </td>
+                <td>
+                    {{bucket.unitOfMeasureShortcut}}
+                </td>
+            </tr>
+        </table>
+    </div>
 </div>

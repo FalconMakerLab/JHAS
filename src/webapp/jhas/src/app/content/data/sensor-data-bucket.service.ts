@@ -15,8 +15,9 @@ export class SensorDataBucketService {
 
     getSensorDataBucket(reqParams: any | undefined): Observable<HttpResponse<ISensorDataBucket[]>> {
         const httpParams: HttpParams = new HttpParams()
-        .set('page', reqParams?.page)
-        .set('size', reqParams?.size);
+        .set('sensorName', reqParams?.sensorName)
+        // .set('dateFrom', reqParams?.dateFrom)
+        // .set('dateTo', reqParams?.dateTo);
         return this.httpClient.get<ISensorDataBucket[]>(this.url, {params: httpParams, observe: 'response'});
     }
 }

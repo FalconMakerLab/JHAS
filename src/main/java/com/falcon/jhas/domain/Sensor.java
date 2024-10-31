@@ -21,6 +21,8 @@ public class Sensor {
 
     private String lastData;
 
+    private String uomForLastData;
+
     private SensorType sensorType;
 
     public Sensor() {
@@ -100,17 +102,25 @@ public class Sensor {
         this.lastData = lastData;
     }
 
+    public String getUomForLastData() {
+        return uomForLastData;
+    }
+
+    public void setUomForLastData(String uomForLastData) {
+        this.uomForLastData = uomForLastData;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Sensor sensor = (Sensor) o;
-        return Objects.equals(name, sensor.name) && Objects.equals(description, sensor.description) && Objects.equals(creationDate, sensor.creationDate) && Objects.equals(lastSeen, sensor.lastSeen) && Objects.equals(lastData, sensor.lastData);
+        return Objects.equals(name, sensor.name) && Objects.equals(description, sensor.description) && Objects.equals(creationDate, sensor.creationDate) && Objects.equals(lastSeen, sensor.lastSeen) && Objects.equals(lastData, sensor.lastData) && Objects.equals(uomForLastData, sensor.uomForLastData) && sensorType == sensor.sensorType;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, description, creationDate, lastSeen, lastData);
+        return Objects.hash(name, description, creationDate, lastSeen, lastData, uomForLastData, sensorType);
     }
 
     @Override
@@ -121,6 +131,8 @@ public class Sensor {
                 ", creationDate=" + creationDate +
                 ", lastSeen=" + lastSeen +
                 ", lastData='" + lastData + '\'' +
+                ", uomForLastData='" + uomForLastData + '\'' +
+                ", sensorType=" + sensorType +
                 '}';
     }
 }

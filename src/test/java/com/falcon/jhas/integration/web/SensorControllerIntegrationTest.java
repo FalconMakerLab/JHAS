@@ -149,9 +149,11 @@ public class SensorControllerIntegrationTest {
         final String secondSensorDesc = "Second sensorDescription";
         final SensorType secondSensorType = SensorType.ACTION;
         final String secondSensorLastData = "ON";
+        final String secondSensorLastDataUom = null;
         Sensor secondSensor = Sensor.create(secondSensorName, secondSensorDesc, secondSensorType);
         secondSensor.setLastData(secondSensorLastData);
         secondSensor.setLastSeen(lastSeen);
+        secondSensor.setUomForLastData(secondSensorLastDataUom);
 
         List.of(firstSensor, secondSensor).forEach(sensor -> sensorRepo.save(sensor).block());
 

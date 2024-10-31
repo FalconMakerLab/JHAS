@@ -57,17 +57,18 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
                 })).log()
                 .flatMap(savedData -> {
                     log.debug("Saved sensor {}", savedData);
-                    String lastValue = dataFromSensorDTO.value().toString() + " " + dataFromSensorDTO.unitOfMeasureShortcut();
-                    return sensorService.updateLastData(dataFromSensorDTO.sensorName(), lastValue)
+                    String lastValue = dataFromSensorDTO.value().toString();
+                    String uomForLastValue = dataFromSensorDTO.unitOfMeasureShortcut();
+                    return sensorService.updateLastData(dataFromSensorDTO.sensorName(), lastValue, uomForLastValue)
                             .thenReturn(savedData);
                 })
                 .map(SensorDataBucketDTO::from));
     }
 
     @Override
-    public Flux<SensorDataBucketDTO> getData(String sensorName, String uomShort, Instant startDate, Instant endDate) {
+    public Flux<SensorDataBucketDTO> getData(String sensorName, Instant startDate, Instant endDate) {
         log.info("Request for get data from {}, to {}", startDate, endDate);
-        return sensorDataBucketRepo.findByStartDateBetweenOrEqual(sensorName, uomShort, startDate, endDate)
+        return sensorDataBucketRepo.findByStartDateBetweenOrEqual(sensorName, startDate, endDate)
                 .sort(Comparator.comparing(SensorDataBucket::getStartDate).reversed())
                 .map(SensorDataBucketDTO::from);
     }

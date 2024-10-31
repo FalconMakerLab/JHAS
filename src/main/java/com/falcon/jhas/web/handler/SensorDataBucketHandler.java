@@ -19,7 +19,6 @@ import java.time.temporal.ChronoUnit;
 public class SensorDataBucketHandler {
 
     public static final String SENSOR_NAME = "sensorName";
-    public static final String UOM_SHORTCUT = "uomShortcut";
     public static final String DATE_FROM_PARAM = "dateFrom";
     public static final String DATE_TO_PARAM = "dateTo";
     private final SensorDataBucketService sensorDataBucketService;
@@ -43,13 +42,11 @@ public class SensorDataBucketHandler {
         Instant currentInstant = Instant.now();
         String sensorName = serverRequest.queryParam(SENSOR_NAME)
                 .orElseThrow(() ->  new RuntimeException(SENSOR_NAME + "required"));
-        String uomShort = serverRequest.queryParam(UOM_SHORTCUT)
-                .orElseThrow(() ->  new RuntimeException(UOM_SHORTCUT + " required"));
         Instant dateFrom = Instant.parse(serverRequest.queryParam(DATE_FROM_PARAM)
                 .orElse(currentInstant.minus(1, ChronoUnit.DAYS).toString()));
         Instant dateTo = Instant.parse(serverRequest.queryParam(DATE_TO_PARAM)
                 .orElse(currentInstant.toString()));
         return ServerResponse.ok().contentType(MediaType.APPLICATION_JSON)
-                .body(sensorDataBucketService.getData(sensorName, uomShort, dateFrom, dateTo), SensorDataBucketDTO.class);
+                .body(sensorDataBucketService.getData(sensorName, dateFrom, dateTo), SensorDataBucketDTO.class);
     }
 }

@@ -95,7 +95,8 @@ class SensorDataBucketControllerIntegrationTest {
         StepVerifier.create(updatedSensor)
                         .expectNextMatches(returnedSensor ->
                                                 Objects.equals(returnedSensor.getName(), SENOR_NAME) &&
-                                                Objects.equals(returnedSensor.getLastData(), VALUE + " " + UNIT_OF_MEASURE_SHORTCUT) &&
+                                                Objects.equals(returnedSensor.getLastData(), VALUE.toString()) &&
+                                                Objects.equals(returnedSensor.getUomForLastData(), UNIT_OF_MEASURE_SHORTCUT) &&
                                                 InstantUtil.isEqualToTheMinuteToNow(returnedSensor.getLastSeen())
                                 ).verifyComplete();
     }
@@ -156,7 +157,8 @@ class SensorDataBucketControllerIntegrationTest {
         StepVerifier.create(updatedSensor)
                 .expectNextMatches(returnedSensor ->
                         Objects.equals(returnedSensor.getName(), SENOR_NAME) &&
-                                Objects.equals(returnedSensor.getLastData(), valueForSecondEntry + " " + UNIT_OF_MEASURE_SHORTCUT) &&
+                                Objects.equals(returnedSensor.getLastData(), valueForSecondEntry.toString()) &&
+                                Objects.equals(returnedSensor.getUomForLastData(), UNIT_OF_MEASURE_SHORTCUT) &&
                                 InstantUtil.isEqualToTheMinuteToNow(returnedSensor.getLastSeen())
                 ).verifyComplete();
     }
@@ -346,24 +348,6 @@ class SensorDataBucketControllerIntegrationTest {
 
         sensorDataBucketRepo.save(persistedBucketSecondSensor).block();
 
-        // FIRST BUCKET DEFAULT SENSOR, OTHER UOM SHORT
-        DataFromSensorDTO dataFromSensorToPersistFirstReadOtherUom = new DataFromSensorDTO(
-                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT + " ", READING_DATE, VALUE
-        );
-
-        DataFromSensorDTO dataFromSensorToPersistSecondReadOtherUom = new DataFromSensorDTO(
-                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT + " ",
-                readingDateForSecondRead, valueForSecondRead
-        );
-
-        BoundaryDTO boundaryDTOOtherUom = new BoundaryDTO(BOUNDARY_START_DATE, BOUNDARY_END_DATE);
-        SensorDataSheetDTO sensorDataSheetForOtherUom = SensorDataSheetDTO
-                .createForSave(boundaryDTOOtherUom, List.of(dataFromSensorToPersistFirstReadOtherUom, dataFromSensorToPersistSecondReadOtherUom));
-
-        SensorDataBucket persistedOtherUom = SensorDataBucket.createForSave(dataFromSensorToPersistFirstReadOtherUom, sensorDataSheetForOtherUom);
-
-        sensorDataBucketRepo.save(persistedOtherUom).block();
-
         // SECOND BUCKET
         Instant readingDateForLatestBucket = READING_DATE.plus(1, ChronoUnit.HOURS);
         DataFromSensorDTO dataFromSensorToPersistInOtherBucket = new DataFromSensorDTO(
@@ -381,7 +365,6 @@ class SensorDataBucketControllerIntegrationTest {
         webTestClient
                 .get().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT)
                         .queryParam(SensorDataBucketHandler.SENSOR_NAME, SENOR_NAME)
-                        .queryParam(SensorDataBucketHandler.UOM_SHORTCUT, UNIT_OF_MEASURE_SHORTCUT)
                         .queryParam(SensorDataBucketHandler.DATE_FROM_PARAM, BOUNDARY_START_DATE)
                         .queryParam(SensorDataBucketHandler.DATE_TO_PARAM, boundaryStartDateForLatestBucket).build())
                 .accept(MediaType.APPLICATION_JSON)
@@ -476,7 +459,6 @@ class SensorDataBucketControllerIntegrationTest {
         webTestClient
                 .get().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT)
                         .queryParam(SensorDataBucketHandler.SENSOR_NAME, SENOR_NAME)
-                        .queryParam(SensorDataBucketHandler.UOM_SHORTCUT, UNIT_OF_MEASURE_SHORTCUT)
                         .queryParam(SensorDataBucketHandler.DATE_FROM_PARAM, BOUNDARY_START_DATE)
                         .queryParam(
                                 SensorDataBucketHandler.DATE_TO_PARAM,
@@ -555,7 +537,6 @@ class SensorDataBucketControllerIntegrationTest {
         webTestClient
                 .get().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT)
                         .queryParam(SensorDataBucketHandler.SENSOR_NAME, SENOR_NAME)
-                        .queryParam(SensorDataBucketHandler.UOM_SHORTCUT, UNIT_OF_MEASURE_SHORTCUT)
                         .queryParam(SensorDataBucketHandler.DATE_FROM_PARAM, boundaryStartDateForLatestBucket)
                         .queryParam(SensorDataBucketHandler.DATE_TO_PARAM, boundaryStartDateForLatestBucket).build())
                 .accept(MediaType.APPLICATION_JSON)

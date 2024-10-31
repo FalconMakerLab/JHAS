@@ -35,4 +35,9 @@ export class SensorComponent implements OnInit {
     this.router.navigate(['/sensor-form'])
   }
 
+  showSensorData(sensor: ISensor): void {
+    this.sensorService.passSensorForData(sensor);
+    this.router.navigate(['/data']);
+  }
+
 }

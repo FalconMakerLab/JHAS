@@ -14,8 +14,8 @@ public interface SensorDataBucketRepo extends ReactiveMongoRepository<SensorData
             Instant startDate, Instant endDate, String sensorName, String unitOfMeasureName
     );
 
-    @Query("{'sensorName': ?0, 'unitOfMeasureShortcut':  ?1, 'startDate': {$gte: ?2, $lte:?3 }}")
+    @Query("{'sensorName': ?0, 'startDate': {$gte: ?1, $lte:?2 }}")
     Flux<SensorDataBucket> findByStartDateBetweenOrEqual(
-            String sensorName, String uomShort, Instant startDateFrom, Instant startDateTo
+            String sensorName, Instant startDateFrom, Instant startDateTo
     );
 }
