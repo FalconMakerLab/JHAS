@@ -17,6 +17,11 @@ export const routes: Routes = [
         title: 'Data'
     },
     {
+        path: 'data/:sensorName',
+        component: DataComponent,
+        title: 'Data'
+    },
+    {
         path: 'action',
         component: ActionComponent,
         title: 'Action'

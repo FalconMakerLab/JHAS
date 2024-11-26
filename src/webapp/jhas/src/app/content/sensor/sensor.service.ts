@@ -13,15 +13,9 @@ export class SensorService {
     private sensorForUpdateSource: BehaviorSubject<ISensor | null>;
     public sensorForUpdate$: Observable<ISensor | null>;
 
-    private sensorForDataSource: BehaviorSubject<ISensor | null>;
-    public sensorForData$: Observable<ISensor | null>;
-
     constructor(protected httpClient: HttpClient) {
         this.sensorForUpdateSource = new BehaviorSubject<ISensor | null>(null);
         this.sensorForUpdate$ = this.sensorForUpdateSource.asObservable();
-
-        this.sensorForDataSource = new BehaviorSubject<ISensor | null>(null);
-        this.sensorForData$ = this.sensorForDataSource.asObservable();
     }
 
     getSensors(reqParams: any): Observable<HttpResponse<ISensor[]>> {
@@ -43,7 +37,4 @@ export class SensorService {
         this.sensorForUpdateSource.next(sensor)
     }
 
-    passSensorForData(sensor: ISensor | null): void {
-        this.sensorForDataSource.next(sensor);
-    }
 }

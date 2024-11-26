@@ -264,3 +264,15 @@ footer {
 .form-object label {
     color: v.$dark-background;
 }
+
+th {
+    border-bottom: 1px solid v.$primary-border;
+}
+
+th:not(:last-child) {
+    border-right: 1px solid v.$primary-border;
+}
+
+tr:nth-child(even) {
+    background-color: v.$primary-border;
+  }
