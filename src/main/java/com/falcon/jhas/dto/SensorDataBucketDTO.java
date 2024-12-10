@@ -9,7 +9,8 @@ import java.util.List;
 
 public record SensorDataBucketDTO(
         String id, String sensorName, String unitOfMeasureName, String unitOfMeasureShortcut, Instant startDate,
-        Instant endDate, Integer transactionsCount, BigDecimal summarizedValue, List<SensorData> sensorDataList
+        Instant endDate, Integer transactionsCount, BigDecimal summarizedValue, BigDecimal averageOfReadings,
+        List<SensorData> sensorDataList
 ) {
 
     public static SensorDataBucketDTO from(SensorDataBucket sensorDataBucket) {
@@ -17,7 +18,8 @@ public record SensorDataBucketDTO(
                 sensorDataBucket.getId(), sensorDataBucket.getSensorName(), sensorDataBucket.getUnitOfMeasureName(),
                 sensorDataBucket.getUnitOfMeasureShortcut(), sensorDataBucket.getStartDate(),
                 sensorDataBucket.getEndDate(), sensorDataBucket.getTransactionsCount(),
-                sensorDataBucket.getSummarizedValue(), sensorDataBucket.getSensorDataList()
+                sensorDataBucket.getSummarizedValue(), sensorDataBucket.getAverageOfReadings(),
+                sensorDataBucket.getSensorDataList()
         );
     }
 }

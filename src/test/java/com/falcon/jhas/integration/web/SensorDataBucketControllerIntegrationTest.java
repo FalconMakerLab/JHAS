@@ -1,5 +1,6 @@
 package com.falcon.jhas.integration.web;
 
+import com.falcon.jhas.config.Constants;
 import com.falcon.jhas.domain.Sensor;
 import com.falcon.jhas.domain.SensorData;
 import com.falcon.jhas.domain.SensorDataBucket;
@@ -82,6 +83,7 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(data.endDate()).isEqualTo(BOUNDARY_END_DATE);
                     assertThat(data.transactionsCount()).isEqualTo(1);
                     assertThat(data.summarizedValue()).isEqualTo(VALUE);
+                    assertThat(data.averageOfReadings()).isEqualTo(VALUE);
 
                     List<SensorData> dataList = data.sensorDataList();
                     SensorData firstDataFromList = dataList.get(0);
@@ -135,7 +137,12 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(data.startDate()).isEqualTo(BOUNDARY_START_DATE);
                     assertThat(data.endDate()).isEqualTo(BOUNDARY_END_DATE);
                     assertThat(data.transactionsCount()).isEqualTo(2);
-                    assertThat(data.summarizedValue()).isEqualTo(VALUE.add(valueForSecondEntry));
+                    BigDecimal summarizedValueExpected = VALUE.add(valueForSecondEntry);
+                    assertThat(data.summarizedValue()).isEqualTo(summarizedValueExpected);
+                    BigDecimal averageOfReadingsExpected = summarizedValueExpected
+                            .divide(BigDecimal.valueOf(data.transactionsCount()), Constants.ROUNDING_MODE)
+                                    .setScale(Constants.BIG_DEC_SCALE, Constants.ROUNDING_MODE);
+                    assertThat(data.averageOfReadings()).isEqualTo(averageOfReadingsExpected);
 
                     List<SensorData> dataList = data.sensorDataList();
                     assertThat(dataList.size()).isEqualTo(2);
@@ -197,6 +204,7 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(data.endDate()).isEqualTo(boundaryEndDateNextBucket);
                     assertThat(data.transactionsCount()).isEqualTo(1);
                     assertThat(data.summarizedValue()).isEqualTo(valueForSecondEntry);
+                    assertThat(data.averageOfReadings()).isEqualTo(valueForSecondEntry);
 
                     List<SensorData> dataList = data.sensorDataList();
                     assertThat(dataList.size()).isEqualTo(1);
@@ -244,6 +252,7 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(data.endDate()).isEqualTo(BOUNDARY_END_DATE);
                     assertThat(data.transactionsCount()).isEqualTo(1);
                     assertThat(data.summarizedValue()).isEqualTo(valueForSecondEntry);
+                    assertThat(data.averageOfReadings()).isEqualTo(valueForSecondEntry);
 
                     List<SensorData> dataList = data.sensorDataList();
                     assertThat(dataList.size()).isEqualTo(1);
@@ -293,6 +302,7 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(data.endDate()).isEqualTo(BOUNDARY_END_DATE);
                     assertThat(data.transactionsCount()).isEqualTo(1);
                     assertThat(data.summarizedValue()).isEqualTo(valueForSecondEntry);
+                    assertThat(data.averageOfReadings()).isEqualTo(valueForSecondEntry);
 
                     List<SensorData> dataList = data.sensorDataList();
                     assertThat(dataList.size()).isEqualTo(1);
