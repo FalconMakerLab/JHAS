@@ -14,8 +14,8 @@ import java.time.temporal.ChronoUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
-class SensorServiceImplIntegrationTest {
+
+class SensorServiceImplIntegrationTest extends AbstractMongoContainerTest {
 
     private static final String SENSOR_NAME = "Sensor1";
 

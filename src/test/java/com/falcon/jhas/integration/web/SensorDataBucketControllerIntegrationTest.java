@@ -9,6 +9,7 @@ import com.falcon.jhas.dto.BoundaryDTO;
 import com.falcon.jhas.dto.DataFromSensorDTO;
 import com.falcon.jhas.dto.SensorDataBucketDTO;
 import com.falcon.jhas.dto.SensorDataSheetDTO;
+import com.falcon.jhas.integration.AbstractMongoContainerTest;
 import com.falcon.jhas.repository.SensorDataBucketRepo;
 import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.util.InstantUtil;
@@ -34,7 +35,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class SensorDataBucketControllerIntegrationTest {
+class SensorDataBucketControllerIntegrationTest extends AbstractMongoContainerTest {
 
     public static final String SENOR_NAME = "custom sensor";
     public static final String UNIT_OF_MEASURE_NAME = "Celsius";

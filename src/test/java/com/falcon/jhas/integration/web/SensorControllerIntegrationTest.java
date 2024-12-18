@@ -4,6 +4,7 @@ import com.falcon.jhas.domain.Sensor;
 import com.falcon.jhas.domain.enumeration.SensorType;
 import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.dto.SensorForSaveDTO;
+import com.falcon.jhas.integration.AbstractMongoContainerTest;
 import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.util.InstantUtil;
 import com.falcon.jhas.util.SensorUtil;
@@ -27,7 +28,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-public class SensorControllerIntegrationTest {
+public class SensorControllerIntegrationTest extends AbstractMongoContainerTest {
 
     private static final String API_ENDPOINT = "/api/sensors";
 
