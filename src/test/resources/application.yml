@@ -1,0 +1,3 @@
+database.name: jhas
+
+allowed_origins: http://localhost:8080
