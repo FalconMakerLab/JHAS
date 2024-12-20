@@ -39,6 +39,7 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
     public Mono<SensorDataBucketDTO> saveToBucket(DataFromSensorDTO dataFromSensorDTO) {
         log.info("Request to save to bucket {}", dataFromSensorDTO);
         return calculateBoundary(dataFromSensorDTO).log().flatMap(boundary -> sensorDataBucketRepo
+                // TODO returns non unique result for DataInitializer: .publishOn(Schedulers.boundedElastic()), upsert or findAndModify
                 .findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(
                         boundary.startDate(), boundary.endDate(),
                         dataFromSensorDTO.sensorName(), dataFromSensorDTO.unitOfMeasureName()
