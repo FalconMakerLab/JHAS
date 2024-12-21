@@ -9,7 +9,9 @@ spring:
   application:
     name: JHAS
 
-  data.mongodb.uri: mongodb://${DB_USER}:${DB_PASSWORD}@${DB_ADDRESS}:${DB_PORT}/${DB_NAME}
+  data.mongodb:
+    uri: mongodb://${DB_USER}:${DB_PASSWORD}@${DB_ADDRESS}:${DB_PORT}/${DB_NAME}
+    auto-index-creation: true
 
   profiles:
     default: dev

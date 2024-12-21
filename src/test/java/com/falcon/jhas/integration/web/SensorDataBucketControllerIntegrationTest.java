@@ -22,14 +22,17 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
@@ -102,6 +105,87 @@ class SensorDataBucketControllerIntegrationTest extends AbstractMongoContainerTe
                                                 Objects.equals(returnedSensor.getUomForLastData(), UNIT_OF_MEASURE_SHORTCUT) &&
                                                 InstantUtil.isEqualToTheMinuteToNow(returnedSensor.getLastSeen())
                                 ).verifyComplete();
+    }
+
+    @Test
+    void shouldHandleParallelSaveNewBucketRequest() {
+        Sensor sensor = Sensor.create(SENOR_NAME, null, SensorType.READ);
+        sensorRepo.save(sensor).block();
+
+        var firstDataFromSensor= new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, READING_DATE, VALUE
+        );
+
+        var secondDataFromSensor = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT,
+                READING_DATE.plus(1, ChronoUnit.SECONDS),
+                VALUE.add(BigDecimal.valueOf(0.2))
+        );
+
+        CompletableFuture<WebTestClient.ResponseSpec> request1 = CompletableFuture.supplyAsync(() ->
+                        webTestClient
+                                .post().uri(API_ENDPOINT)
+                                .accept(MediaType.APPLICATION_JSON)
+                                .body(Mono.just(firstDataFromSensor), DataFromSensorDTO.class)
+                                .exchange()
+                );
+
+        CompletableFuture<WebTestClient.ResponseSpec> request2 = CompletableFuture.supplyAsync(() ->
+                webTestClient
+                        .post().uri(API_ENDPOINT)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .body(Mono.just(secondDataFromSensor), DataFromSensorDTO.class)
+                        .exchange()
+        );
+
+        CompletableFuture.allOf(request1, request2).join();
+
+        var response1 = request1.join();
+        var response2 = request2.join();
+
+        response1.expectStatus().isCreated();
+        response2.expectStatus().isCreated();
+
+        Flux<SensorDataBucket> sensorDataBucket = sensorDataBucketRepo.findAll();
+        StepVerifier.create(sensorDataBucket)
+                .expectNextMatches(bucket -> {
+                    assertThat(bucket.getSensorName()).isEqualTo(SENOR_NAME);
+                    assertThat(bucket.getUnitOfMeasureName()).isEqualTo(UNIT_OF_MEASURE_NAME);
+                    assertThat(bucket.getUnitOfMeasureShortcut()).isEqualTo(UNIT_OF_MEASURE_SHORTCUT);
+                    assertThat(bucket.getStartDate()).isEqualTo(BOUNDARY_START_DATE);
+                    assertThat(bucket.getEndDate()).isEqualTo(BOUNDARY_END_DATE);
+                    assertThat(bucket.getTransactionsCount()).isEqualTo(2);
+
+                    BigDecimal summarizedValueExpected = firstDataFromSensor.value().add(secondDataFromSensor.value());
+                    assertThat(bucket.getSummarizedValue()).isEqualTo(
+                            summarizedValueExpected
+                    );
+
+                    BigDecimal averageOfReadings = summarizedValueExpected
+                            .divide(BigDecimal.valueOf(bucket.getTransactionsCount()), Constants.ROUNDING_MODE)
+                            .setScale(Constants.BIG_DEC_SCALE, Constants.ROUNDING_MODE);
+                    assertThat(bucket.getAverageOfReadings()).isEqualTo(averageOfReadings);
+
+                    List<SensorData> dataList = bucket.getSensorDataList().stream()
+                            .sorted(Comparator.comparing(SensorData::getReadingDate)).toList();
+
+                    SensorData firstDataFromList = dataList.get(0);
+                    assertThat(firstDataFromList.getValue()).isEqualTo(VALUE);
+                    assertThat(firstDataFromList.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
+                            .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
+                    assertThat(firstDataFromList.getReadingDate()).isEqualTo(READING_DATE);
+
+                    SensorData secondDataFromList = dataList.get(1);
+                    assertThat(secondDataFromList.getValue()).isEqualTo(VALUE.add(BigDecimal.valueOf(0.2)));
+                    assertThat(secondDataFromList.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
+                            .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
+                    assertThat(secondDataFromList.getReadingDate())
+                            .isEqualTo(READING_DATE.plus(1, ChronoUnit.SECONDS).truncatedTo(ChronoUnit.MINUTES));
+                    return true;
+                })
+                // Flux completes after one element
+                .expectComplete()
+                .verify();
     }
 
     @Test

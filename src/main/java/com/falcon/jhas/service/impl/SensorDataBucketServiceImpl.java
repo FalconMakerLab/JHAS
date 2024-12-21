@@ -9,8 +9,12 @@ import com.falcon.jhas.dto.SensorDataSheetDTO;
 import com.falcon.jhas.repository.SensorDataBucketRepo;
 import com.falcon.jhas.service.SensorDataBucketService;
 import com.falcon.jhas.service.SensorService;
+import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
+import org.springframework.data.mongodb.core.index.Index;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -29,16 +33,32 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
 
     private final SensorDataBucketRepo sensorDataBucketRepo;
     private final SensorService sensorService;
+    private final ReactiveMongoTemplate reactiveMongoTemplate;
 
-    public SensorDataBucketServiceImpl(SensorDataBucketRepo sensorDataBucketRepo, SensorService sensorService) {
+
+    public SensorDataBucketServiceImpl(SensorDataBucketRepo sensorDataBucketRepo, SensorService sensorService,
+                                       ReactiveMongoTemplate reactiveMongoTemplate) {
         this.sensorDataBucketRepo = sensorDataBucketRepo;
         this.sensorService = sensorService;
+        this.reactiveMongoTemplate = reactiveMongoTemplate;
+    }
+
+    @PostConstruct
+    public void ensureIndexCreation() {
+        reactiveMongoTemplate.indexOps(SensorDataBucket.class)
+                .ensureIndex(new Index().named("search_create_update_idx")
+                        .on("startDate", Sort.Direction.ASC)
+                        .on("endDate", Sort.Direction.DESC)
+                        .on("sensorName", Sort.Direction.ASC)
+                        .on("unitOfMeasureName",  Sort.Direction.ASC)
+                        .unique()).block();
     }
 
     @Override
     public Mono<SensorDataBucketDTO> saveToBucket(DataFromSensorDTO dataFromSensorDTO) {
         log.info("Request to save to bucket {}", dataFromSensorDTO);
-        return calculateBoundary(dataFromSensorDTO).log().flatMap(boundary -> sensorDataBucketRepo
+        return calculateBoundary(dataFromSensorDTO).log()
+                .flatMap(boundary -> sensorDataBucketRepo
                 // TODO returns non unique result for DataInitializer: .publishOn(Schedulers.boundedElastic()), upsert or findAndModify
                 .findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(
                         boundary.startDate(), boundary.endDate(),

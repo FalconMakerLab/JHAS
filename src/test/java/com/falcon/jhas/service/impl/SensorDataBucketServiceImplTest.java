@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
@@ -32,6 +33,8 @@ class SensorDataBucketServiceImplTest {
 
     private SensorDataBucketService service;
 
+    private ReactiveMongoTemplate reactiveMongoTemplateMock;
+
     private SensorForReturnDTO sensorForReturnMock;
 
     private final ArgumentCaptor<SensorDataBucket> sensorDataBucketCaptor = ArgumentCaptor.forClass(SensorDataBucket.class);
@@ -40,8 +43,9 @@ class SensorDataBucketServiceImplTest {
     void setUp() {
         sensorDataBucketRepoMock = Mockito.mock(SensorDataBucketRepo.class);
         sensorServiceMock = Mockito.mock(SensorService.class);
+        reactiveMongoTemplateMock = Mockito.mock(ReactiveMongoTemplate.class);
 
-        service = new SensorDataBucketServiceImpl(sensorDataBucketRepoMock, sensorServiceMock);
+        service = new SensorDataBucketServiceImpl(sensorDataBucketRepoMock, sensorServiceMock, reactiveMongoTemplateMock);
 
         if (sensorForReturnMock == null)
             sensorForReturnMock = new SensorForReturnDTO("name", "desc", Instant.now(),
