@@ -12,14 +12,17 @@ import com.falcon.jhas.service.SensorService;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.index.Index;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
@@ -83,7 +86,13 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
                     return sensorService.updateLastData(dataFromSensorDTO.sensorName(), lastValue, uomForLastValue)
                             .thenReturn(savedData);
                 })
-                .map(SensorDataBucketDTO::from));
+                .map(SensorDataBucketDTO::from))
+                .retryWhen(
+                        Retry.backoff(3, Duration.ofSeconds(2))
+                                .filter(throwable -> throwable instanceof DuplicateKeyException)
+                                .doBeforeRetry(retrySignal ->
+                                        log.warn("Retrying due to DuplicateKeyException... Attempt number: {}", retrySignal.totalRetries()))
+                );
     }
 
     @Override

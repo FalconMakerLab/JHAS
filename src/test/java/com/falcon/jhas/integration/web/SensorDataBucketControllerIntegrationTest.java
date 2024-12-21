@@ -180,7 +180,7 @@ class SensorDataBucketControllerIntegrationTest extends AbstractMongoContainerTe
                     assertThat(secondDataFromList.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
                             .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
                     assertThat(secondDataFromList.getReadingDate())
-                            .isEqualTo(READING_DATE.plus(1, ChronoUnit.SECONDS).truncatedTo(ChronoUnit.MINUTES));
+                            .isEqualTo(READING_DATE.plus(1, ChronoUnit.SECONDS).truncatedTo(ChronoUnit.SECONDS));
                     return true;
                 })
                 // Flux completes after one element
