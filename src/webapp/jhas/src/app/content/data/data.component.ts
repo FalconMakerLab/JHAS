@@ -35,9 +35,4 @@ export class DataComponent {
     })
   }
 
-  // TODO move to API
-  calculateValue(bucket: ISensorDataBucket): number {
-    return (bucket.summarizedValue || 0) / (bucket.transactionsCount || 1);
-  }
-
 }

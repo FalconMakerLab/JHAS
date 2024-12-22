@@ -1,53 +1,67 @@
 <div>
     <div class="page-header">
-        DATA
-    </div>
-
-    <div class="page-actions">
-        <div class="page-action-wrapper">
-            <input type="datetime" placeholder="Search...">
-        </div>
-        <div class="page-action-wrapper">
-            <input type="datetime" placeholder="Search...">
-        </div>
-        <div class="page-action-wrapper" *ngIf="sensor">
-            {{sensor.name}}
+        <div>
+            Data from <span *ngIf="sensor">{{sensor.name}}</span>
         </div>
     </div>
 
-    <div class="table-wrapper" *ngIf="sensorDataBucket">
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Date</th>
-                    <th>Reads</th>
-                    <th>Value</th>
-                    <th>Summarized Value</th>
-                    <th>Unit Of Measurement</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let bucket of sensorDataBucket">
-                    <td>{{bucket.id}}</td>
-                    <td>
-                        {{bucket.startDate | date: 'short'}} - 
-                        {{bucket.endDate | date: 'short'}}
-                    </td>
-                    <td>
-                        {{bucket.transactionsCount}}
-                    </td>
-                    <td>
-                        {{calculateValue(bucket)}}
-                    </td>
-                    <td>
-                        {{bucket.summarizedValue}}
-                    </td>
-                    <td>
-                        {{bucket.unitOfMeasureShortcut}}
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+    <div class="page-actions flex-center">
+        <div class="custom-form-group">
+            <label for="dateFrom">Date From</label>
+            <input type="date" id="dateFrom" placeholder="Search...">
+        </div>
+        <div class="custom-form-group">
+            <label for="dateTo">Date To</label>
+            <input type="date" id="dateTo" placeholder="Search...">
+        </div>
+        <div class="custom-form-group">
+            <label for="timeFrom">Time From</label>
+            <input type="time" id="timeFrom" placeholder="Search...">
+        </div>
+        <div class="custom-form-group">
+            <label for="timeTo">Date To</label>
+            <input type="time" id="timeTo" placeholder="Search...">
+        </div>
     </div>
+
+    <hr class="full-width-separator"/>
+
+    <div class="flex flex-row flex-center">
+        <div class="table-wrapper" *ngIf="sensorDataBucket">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Reads</th>
+                        <th>Summarized Value</th>
+                        <th>Value</th>
+                        <th>Unit Of Measurement</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let bucket of sensorDataBucket">
+                        <td>{{bucket.id}}</td>
+                        <td>
+                            {{bucket.startDate | date: 'short'}} - 
+                            {{bucket.endDate | date: 'short'}}
+                        </td>
+                        <td>
+                            {{bucket.transactionsCount}}
+                        </td>
+                        <td>
+                            {{bucket.summarizedValue}}
+                        </td>
+                        <td>
+                            {{bucket.averageOfReadings}}
+                        </td>
+                        <td>
+                            {{bucket.unitOfMeasureShortcut}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 </div>

@@ -7,4 +7,5 @@ export interface ISensorDataBucket {
     endDate?: Date;
     transactionsCount?: number;
     summarizedValue?: number;
+    averageOfReadings?: number;
 }

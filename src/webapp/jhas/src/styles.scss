@@ -95,8 +95,10 @@ body {
     background: v.$dark-background;
     background-attachment: fixed;
     // color: v.$color-text-dark;
-    color: v.$color-text;
+    // color: v.$color-text;
+    color: v.$soft-light-grey;
     font-family: Copperplate, Papyrus, fantasy;
+    letter-spacing: 0.02em;
 }
 
 main {
@@ -114,6 +116,9 @@ footer {
 .page-header {
     padding: 8px;
     padding-bottom: 8px;
+    display: flex;
+    flex-direction: row;
+    gap: 0.02em;
 }
 
 .cards-wrapper {
@@ -179,6 +184,35 @@ footer {
 .page-action-wrapper {
     padding: 4px;
 }
+
+.flex {
+    display: flex;
+    padding: 8px;
+}
+
+.flex-row {
+    flex-direction: row;
+}
+
+.flex-center {
+    justify-content: center!important;
+}
+
+.table-wrapper {
+    display: flex;
+    flex-direction: row;
+}
+
+.full-width-separator {
+    border: 0; 
+    height: 1px; 
+    background-color: #ddd; 
+    width: 100vw; 
+    margin: 0; 
+    position: relative; 
+    left: 50%; 
+    transform: translateX(-50%); 
+  }
 
 
 .custom-form-group {
