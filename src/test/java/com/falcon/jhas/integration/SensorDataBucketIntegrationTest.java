@@ -8,7 +8,6 @@ import com.falcon.jhas.repository.SensorDataBucketRepo;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
-import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -18,10 +17,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class SensorDataBucketIntegrationTest extends AbstractMongoContainerTest {
-
-
-    @Autowired
-    private ReactiveMongoTemplate reactiveMongoTemplate;
 
     @Autowired
     private SensorDataBucketRepo sensorDataBucketRepo;

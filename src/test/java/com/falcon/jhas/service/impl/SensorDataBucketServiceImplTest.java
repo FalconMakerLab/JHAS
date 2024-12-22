@@ -5,13 +5,13 @@ import com.falcon.jhas.domain.SensorDataBucket;
 import com.falcon.jhas.domain.enumeration.SensorType;
 import com.falcon.jhas.dto.*;
 import com.falcon.jhas.repository.SensorDataBucketRepo;
+import com.falcon.jhas.service.MongoIndexCreatorService;
 import com.falcon.jhas.service.SensorDataBucketService;
 import com.falcon.jhas.service.SensorService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
-import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
@@ -33,7 +33,7 @@ class SensorDataBucketServiceImplTest {
 
     private SensorDataBucketService service;
 
-    private ReactiveMongoTemplate reactiveMongoTemplateMock;
+    private MongoIndexCreatorService mongoIndexCreatorServiceMock;
 
     private SensorForReturnDTO sensorForReturnMock;
 
@@ -43,9 +43,9 @@ class SensorDataBucketServiceImplTest {
     void setUp() {
         sensorDataBucketRepoMock = Mockito.mock(SensorDataBucketRepo.class);
         sensorServiceMock = Mockito.mock(SensorService.class);
-        reactiveMongoTemplateMock = Mockito.mock(ReactiveMongoTemplate.class);
+        mongoIndexCreatorServiceMock = Mockito.mock(MongoIndexCreatorService.class);
 
-        service = new SensorDataBucketServiceImpl(sensorDataBucketRepoMock, sensorServiceMock, reactiveMongoTemplateMock);
+        service = new SensorDataBucketServiceImpl(sensorDataBucketRepoMock, sensorServiceMock, mongoIndexCreatorServiceMock);
 
         if (sensorForReturnMock == null)
             sensorForReturnMock = new SensorForReturnDTO("name", "desc", Instant.now(),
