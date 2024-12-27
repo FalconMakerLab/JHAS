@@ -36,4 +36,5 @@ export class SensorService {
     passSensorForUpdate(sensor: ISensor | null): void {
         this.sensorForUpdateSource.next(sensor)
     }
+
 }

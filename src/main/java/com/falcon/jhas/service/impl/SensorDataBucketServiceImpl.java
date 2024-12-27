@@ -7,15 +7,20 @@ import com.falcon.jhas.dto.DataFromSensorDTO;
 import com.falcon.jhas.dto.SensorDataBucketDTO;
 import com.falcon.jhas.dto.SensorDataSheetDTO;
 import com.falcon.jhas.repository.SensorDataBucketRepo;
+import com.falcon.jhas.service.MongoIndexCreatorService;
 import com.falcon.jhas.service.SensorDataBucketService;
 import com.falcon.jhas.service.SensorService;
+import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
@@ -30,15 +35,26 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
     private final SensorDataBucketRepo sensorDataBucketRepo;
     private final SensorService sensorService;
 
-    public SensorDataBucketServiceImpl(SensorDataBucketRepo sensorDataBucketRepo, SensorService sensorService) {
+    private final MongoIndexCreatorService mongoIndexCreatorService;
+
+
+    public SensorDataBucketServiceImpl(SensorDataBucketRepo sensorDataBucketRepo, SensorService sensorService,
+                                       MongoIndexCreatorService mongoIndexCreatorService) {
         this.sensorDataBucketRepo = sensorDataBucketRepo;
         this.sensorService = sensorService;
+        this.mongoIndexCreatorService = mongoIndexCreatorService;
+    }
+
+    @PostConstruct
+    public void ensureIndexCreation() {
+        mongoIndexCreatorService.ensureIndexCreation().block();
     }
 
     @Override
     public Mono<SensorDataBucketDTO> saveToBucket(DataFromSensorDTO dataFromSensorDTO) {
         log.info("Request to save to bucket {}", dataFromSensorDTO);
-        return calculateBoundary(dataFromSensorDTO).log().flatMap(boundary -> sensorDataBucketRepo
+        return calculateBoundary(dataFromSensorDTO).log()
+                .flatMap(boundary -> sensorDataBucketRepo
                 .findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(
                         boundary.startDate(), boundary.endDate(),
                         dataFromSensorDTO.sensorName(), dataFromSensorDTO.unitOfMeasureName()
@@ -57,17 +73,24 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
                 })).log()
                 .flatMap(savedData -> {
                     log.debug("Saved sensor {}", savedData);
-                    String lastValue = dataFromSensorDTO.value().toString() + " " + dataFromSensorDTO.unitOfMeasureShortcut();
-                    return sensorService.updateLastData(dataFromSensorDTO.sensorName(), lastValue)
+                    String lastValue = dataFromSensorDTO.value().toString();
+                    String uomForLastValue = dataFromSensorDTO.unitOfMeasureShortcut();
+                    return sensorService.updateLastData(dataFromSensorDTO.sensorName(), lastValue, uomForLastValue)
                             .thenReturn(savedData);
                 })
-                .map(SensorDataBucketDTO::from));
+                .map(SensorDataBucketDTO::from))
+                .retryWhen(
+                        Retry.backoff(3, Duration.ofSeconds(2))
+                                .filter(throwable -> throwable instanceof DuplicateKeyException)
+                                .doBeforeRetry(retrySignal ->
+                                        log.warn("Retrying due to DuplicateKeyException... Attempt number: {}", retrySignal.totalRetries()))
+                );
     }
 
     @Override
-    public Flux<SensorDataBucketDTO> getData(Instant startDate, Instant endDate) {
+    public Flux<SensorDataBucketDTO> getData(String sensorName, Instant startDate, Instant endDate) {
         log.info("Request for get data from {}, to {}", startDate, endDate);
-        return sensorDataBucketRepo.findByStartDateBetweenOrEqual(startDate, endDate)
+        return sensorDataBucketRepo.findByStartDateBetweenOrEqual(sensorName, startDate, endDate)
                 .sort(Comparator.comparing(SensorDataBucket::getStartDate).reversed())
                 .map(SensorDataBucketDTO::from);
     }
@@ -95,4 +118,5 @@ public class SensorDataBucketServiceImpl implements SensorDataBucketService {
 
         return Mono.just(new BoundaryDTO(startDate, endDate));
     }
+
 }

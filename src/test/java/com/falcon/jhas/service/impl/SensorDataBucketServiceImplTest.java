@@ -5,6 +5,7 @@ import com.falcon.jhas.domain.SensorDataBucket;
 import com.falcon.jhas.domain.enumeration.SensorType;
 import com.falcon.jhas.dto.*;
 import com.falcon.jhas.repository.SensorDataBucketRepo;
+import com.falcon.jhas.service.MongoIndexCreatorService;
 import com.falcon.jhas.service.SensorDataBucketService;
 import com.falcon.jhas.service.SensorService;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +33,8 @@ class SensorDataBucketServiceImplTest {
 
     private SensorDataBucketService service;
 
+    private MongoIndexCreatorService mongoIndexCreatorServiceMock;
+
     private SensorForReturnDTO sensorForReturnMock;
 
     private final ArgumentCaptor<SensorDataBucket> sensorDataBucketCaptor = ArgumentCaptor.forClass(SensorDataBucket.class);
@@ -40,12 +43,13 @@ class SensorDataBucketServiceImplTest {
     void setUp() {
         sensorDataBucketRepoMock = Mockito.mock(SensorDataBucketRepo.class);
         sensorServiceMock = Mockito.mock(SensorService.class);
+        mongoIndexCreatorServiceMock = Mockito.mock(MongoIndexCreatorService.class);
 
-        service = new SensorDataBucketServiceImpl(sensorDataBucketRepoMock, sensorServiceMock);
+        service = new SensorDataBucketServiceImpl(sensorDataBucketRepoMock, sensorServiceMock, mongoIndexCreatorServiceMock);
 
         if (sensorForReturnMock == null)
             sensorForReturnMock = new SensorForReturnDTO("name", "desc", Instant.now(),
-                    Instant.now(), SensorType.READ, "123.23 C");
+                    Instant.now(), SensorType.READ, "123.23", "C");
 
         Mockito.clearInvocations(sensorDataBucketRepoMock);
     }
@@ -75,7 +79,7 @@ class SensorDataBucketServiceImplTest {
         Mockito.doReturn(Mono.empty()).when(sensorDataBucketRepoMock)
                 .findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(any(), any(), any(), any());
         Mockito.doReturn(Mono.just(dataAfterSaveMock)).when(sensorDataBucketRepoMock).save(any());
-        Mockito.doReturn(Mono.just(sensorForReturnMock)).when(sensorServiceMock).updateLastData(any(String.class), any(String.class));
+        Mockito.doReturn(Mono.just(sensorForReturnMock)).when(sensorServiceMock).updateLastData(any(String.class), any(String.class), any(String.class));
 
         Mono<SensorDataBucketDTO> result = service.saveToBucket(dataFromSensorDTO);
 
@@ -92,7 +96,7 @@ class SensorDataBucketServiceImplTest {
         verify(sensorDataBucketRepoMock, times(1))
                 .save(sensorDataBucketCaptor.capture());
         verify(sensorServiceMock, times(1))
-                .updateLastData(sensorName, readingValue + " " + unitOfMeasureShortcut);
+                .updateLastData(sensorName, readingValue.toString() ,unitOfMeasureShortcut);
 
         SensorDataBucket sensorDataBucket = sensorDataBucketCaptor.getValue();
         assertThat(sensorDataBucket.getSensorName()).isEqualTo(sensorName);
@@ -143,7 +147,7 @@ class SensorDataBucketServiceImplTest {
         Mockito.doReturn(Mono.just(bucketBeforeSave)).when(sensorDataBucketRepoMock)
                 .findByStartDateAndEndDateAndSensorNameAndUnitOfMeasureName(any(), any(), any(), any());
         Mockito.doReturn(Mono.just(bucketAfterSaveMock)).when(sensorDataBucketRepoMock).save(any());
-        Mockito.doReturn(Mono.just(sensorForReturnMock)).when(sensorServiceMock).updateLastData(any(String.class), any(String.class));
+        Mockito.doReturn(Mono.just(sensorForReturnMock)).when(sensorServiceMock).updateLastData(any(String.class), any(String.class), any(String.class));
 
         Mono<SensorDataBucketDTO> result = service.saveToBucket(dataFromSensorDTO);
 
@@ -160,7 +164,7 @@ class SensorDataBucketServiceImplTest {
         verify(sensorDataBucketRepoMock, times(1))
                 .save(sensorDataBucketCaptor.capture());
         verify(sensorServiceMock, times(1))
-                .updateLastData(sensorName, readingValue + " " + unitOfMeasureShortcut);
+                .updateLastData(sensorName, readingValue.toString() ,unitOfMeasureShortcut);
 
         SensorDataBucket sensorDataBucket = sensorDataBucketCaptor.getValue();
         assertThat(sensorDataBucket.getSensorName()).isEqualTo(sensorName);

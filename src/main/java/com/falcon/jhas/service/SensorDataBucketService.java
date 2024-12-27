@@ -22,12 +22,14 @@ public interface SensorDataBucketService {
 
     /**
      * Method will search for buckets by specified start and end dates.
-     * @param startDate represents start range from search query. All buckets with startDate greater than or equal to
-     *                  this property will be returned.
-     * @param endDate represents end range from search query. All buckets with startDate less than or equal to
-     *                this property will be returned.
+     *
+     * @param sensorName represents name of the sensor..
+     * @param startDate  represents start range from search query. All buckets with startDate greater than or equal to
+     *                   this property will be returned.
+     * @param endDate    represents end range from search query. All buckets with startDate less than or equal to
+     *                   this property will be returned.
      * @return List of buckets sorted by startDate in descending order (from latest to oldest).
      */
-    Flux<SensorDataBucketDTO> getData(Instant startDate, Instant endDate);
+    Flux<SensorDataBucketDTO> getData(String sensorName, Instant startDate, Instant endDate);
 
 }

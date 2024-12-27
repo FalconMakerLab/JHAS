@@ -1,0 +1,26 @@
+#logging:
+#  level:
+#  root: debug
+#  org.springframework.web: debug
+#  org.hibernate: error
+
+
+spring:
+  application:
+    name: JHAS
+
+  data.mongodb:
+    uri: mongodb://${DB_USER}:${DB_PASSWORD}@${DB_ADDRESS}:${DB_PORT}/${DB_NAME}
+    auto-index-creation: true
+
+  profiles:
+    default: dev
+    active: @spring.profiles.active@
+database:
+  name: ${DB_NAME}
+
+server:
+  port: 8081
+
+allowed_origins: ${ALLOWED_ORIGINS}
+

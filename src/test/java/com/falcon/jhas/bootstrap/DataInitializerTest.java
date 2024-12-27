@@ -1,6 +1,7 @@
 package com.falcon.jhas.bootstrap;
 
 import com.falcon.jhas.domain.UnitOfMeasure;
+import com.falcon.jhas.service.SensorDataBucketService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -15,11 +16,13 @@ class DataInitializerTest {
 
     private ReactiveMongoTemplate reactiveMongoTemplateMock;
     private DataInitializer dataInitializer;
+    private SensorDataBucketService sensorDataBucketServiceMock;
 
     @BeforeEach
     public void setUp() {
         reactiveMongoTemplateMock = Mockito.mock(ReactiveMongoTemplate.class);
-        dataInitializer = new DataInitializer(reactiveMongoTemplateMock);
+        sensorDataBucketServiceMock = Mockito.mock(SensorDataBucketService.class);
+        dataInitializer = new DataInitializer(reactiveMongoTemplateMock, sensorDataBucketServiceMock);
 
         Mockito.clearInvocations(reactiveMongoTemplateMock);
     }

@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from "@angular/core";
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { Router, RouterLink, RouterOutlet } from "@angular/router";
 import { SensorService } from "../sensor.service";
 import { ISensor } from "../sensor.model";
@@ -24,7 +24,6 @@ export class SensorFormComponent implements OnInit, OnDestroy {
     sensorForUpdateSubscription?: Subscription;
 
     constructor(
-        private fb: FormBuilder,
         private service: SensorService,
         private router: Router,
         private modalService: ModalService

@@ -4,6 +4,7 @@ import com.falcon.jhas.domain.Sensor;
 import com.falcon.jhas.domain.enumeration.SensorType;
 import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.dto.SensorForSaveDTO;
+import com.falcon.jhas.integration.AbstractMongoContainerTest;
 import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.util.InstantUtil;
 import com.falcon.jhas.util.SensorUtil;
@@ -27,7 +28,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-public class SensorControllerIntegrationTest {
+public class SensorControllerIntegrationTest extends AbstractMongoContainerTest {
 
     private static final String API_ENDPOINT = "/api/sensors";
 
@@ -149,9 +150,11 @@ public class SensorControllerIntegrationTest {
         final String secondSensorDesc = "Second sensorDescription";
         final SensorType secondSensorType = SensorType.ACTION;
         final String secondSensorLastData = "ON";
+        final String secondSensorLastDataUom = null;
         Sensor secondSensor = Sensor.create(secondSensorName, secondSensorDesc, secondSensorType);
         secondSensor.setLastData(secondSensorLastData);
         secondSensor.setLastSeen(lastSeen);
+        secondSensor.setUomForLastData(secondSensorLastDataUom);
 
         List.of(firstSensor, secondSensor).forEach(sensor -> sensorRepo.save(sensor).block());
 

@@ -1,5 +1,6 @@
 package com.falcon.jhas.integration.web;
 
+import com.falcon.jhas.config.Constants;
 import com.falcon.jhas.domain.Sensor;
 import com.falcon.jhas.domain.SensorData;
 import com.falcon.jhas.domain.SensorDataBucket;
@@ -8,6 +9,7 @@ import com.falcon.jhas.dto.BoundaryDTO;
 import com.falcon.jhas.dto.DataFromSensorDTO;
 import com.falcon.jhas.dto.SensorDataBucketDTO;
 import com.falcon.jhas.dto.SensorDataSheetDTO;
+import com.falcon.jhas.integration.AbstractMongoContainerTest;
 import com.falcon.jhas.repository.SensorDataBucketRepo;
 import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.util.InstantUtil;
@@ -20,20 +22,23 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class SensorDataBucketControllerIntegrationTest {
+class SensorDataBucketControllerIntegrationTest extends AbstractMongoContainerTest {
 
     public static final String SENOR_NAME = "custom sensor";
     public static final String UNIT_OF_MEASURE_NAME = "Celsius";
@@ -82,6 +87,7 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(data.endDate()).isEqualTo(BOUNDARY_END_DATE);
                     assertThat(data.transactionsCount()).isEqualTo(1);
                     assertThat(data.summarizedValue()).isEqualTo(VALUE);
+                    assertThat(data.averageOfReadings()).isEqualTo(VALUE);
 
                     List<SensorData> dataList = data.sensorDataList();
                     SensorData firstDataFromList = dataList.get(0);
@@ -95,9 +101,91 @@ class SensorDataBucketControllerIntegrationTest {
         StepVerifier.create(updatedSensor)
                         .expectNextMatches(returnedSensor ->
                                                 Objects.equals(returnedSensor.getName(), SENOR_NAME) &&
-                                                Objects.equals(returnedSensor.getLastData(), VALUE + " " + UNIT_OF_MEASURE_SHORTCUT) &&
+                                                Objects.equals(returnedSensor.getLastData(), VALUE.toString()) &&
+                                                Objects.equals(returnedSensor.getUomForLastData(), UNIT_OF_MEASURE_SHORTCUT) &&
                                                 InstantUtil.isEqualToTheMinuteToNow(returnedSensor.getLastSeen())
                                 ).verifyComplete();
+    }
+
+    @Test
+    void shouldHandleParallelSaveNewBucketRequest() {
+        Sensor sensor = Sensor.create(SENOR_NAME, null, SensorType.READ);
+        sensorRepo.save(sensor).block();
+
+        var firstDataFromSensor= new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, READING_DATE, VALUE
+        );
+
+        var secondDataFromSensor = new DataFromSensorDTO(
+                SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT,
+                READING_DATE.plus(1, ChronoUnit.SECONDS),
+                VALUE.add(BigDecimal.valueOf(0.2))
+        );
+
+        CompletableFuture<WebTestClient.ResponseSpec> request1 = CompletableFuture.supplyAsync(() ->
+                        webTestClient
+                                .post().uri(API_ENDPOINT)
+                                .accept(MediaType.APPLICATION_JSON)
+                                .body(Mono.just(firstDataFromSensor), DataFromSensorDTO.class)
+                                .exchange()
+                );
+
+        CompletableFuture<WebTestClient.ResponseSpec> request2 = CompletableFuture.supplyAsync(() ->
+                webTestClient
+                        .post().uri(API_ENDPOINT)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .body(Mono.just(secondDataFromSensor), DataFromSensorDTO.class)
+                        .exchange()
+        );
+
+        CompletableFuture.allOf(request1, request2).join();
+
+        var response1 = request1.join();
+        var response2 = request2.join();
+
+        response1.expectStatus().isCreated();
+        response2.expectStatus().isCreated();
+
+        Flux<SensorDataBucket> sensorDataBucket = sensorDataBucketRepo.findAll();
+        StepVerifier.create(sensorDataBucket)
+                .expectNextMatches(bucket -> {
+                    assertThat(bucket.getSensorName()).isEqualTo(SENOR_NAME);
+                    assertThat(bucket.getUnitOfMeasureName()).isEqualTo(UNIT_OF_MEASURE_NAME);
+                    assertThat(bucket.getUnitOfMeasureShortcut()).isEqualTo(UNIT_OF_MEASURE_SHORTCUT);
+                    assertThat(bucket.getStartDate()).isEqualTo(BOUNDARY_START_DATE);
+                    assertThat(bucket.getEndDate()).isEqualTo(BOUNDARY_END_DATE);
+                    assertThat(bucket.getTransactionsCount()).isEqualTo(2);
+
+                    BigDecimal summarizedValueExpected = firstDataFromSensor.value().add(secondDataFromSensor.value());
+                    assertThat(bucket.getSummarizedValue()).isEqualTo(
+                            summarizedValueExpected
+                    );
+
+                    BigDecimal averageOfReadings = summarizedValueExpected
+                            .divide(BigDecimal.valueOf(bucket.getTransactionsCount()), Constants.ROUNDING_MODE)
+                            .setScale(Constants.BIG_DEC_SCALE, Constants.ROUNDING_MODE);
+                    assertThat(bucket.getAverageOfReadings()).isEqualTo(averageOfReadings);
+
+                    List<SensorData> dataList = bucket.getSensorDataList().stream()
+                            .sorted(Comparator.comparing(SensorData::getReadingDate)).toList();
+
+                    SensorData firstDataFromList = dataList.get(0);
+                    assertThat(firstDataFromList.getValue()).isEqualTo(VALUE);
+                    assertThat(firstDataFromList.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
+                            .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
+                    assertThat(firstDataFromList.getReadingDate()).isEqualTo(READING_DATE);
+
+                    SensorData secondDataFromList = dataList.get(1);
+                    assertThat(secondDataFromList.getValue()).isEqualTo(VALUE.add(BigDecimal.valueOf(0.2)));
+                    assertThat(secondDataFromList.getDateOfSave().truncatedTo(ChronoUnit.MINUTES))
+                            .isEqualTo(Instant.now().truncatedTo(ChronoUnit.MINUTES));
+                    assertThat(secondDataFromList.getReadingDate())
+                            .isEqualTo(READING_DATE.plus(1, ChronoUnit.SECONDS).truncatedTo(ChronoUnit.SECONDS));
+                    return true;
+                })
+                // Flux completes after one element
+                .expectComplete()
+                .verify();
     }
 
     @Test
@@ -134,7 +222,12 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(data.startDate()).isEqualTo(BOUNDARY_START_DATE);
                     assertThat(data.endDate()).isEqualTo(BOUNDARY_END_DATE);
                     assertThat(data.transactionsCount()).isEqualTo(2);
-                    assertThat(data.summarizedValue()).isEqualTo(VALUE.add(valueForSecondEntry));
+                    BigDecimal summarizedValueExpected = VALUE.add(valueForSecondEntry);
+                    assertThat(data.summarizedValue()).isEqualTo(summarizedValueExpected);
+                    BigDecimal averageOfReadingsExpected = summarizedValueExpected
+                            .divide(BigDecimal.valueOf(data.transactionsCount()), Constants.ROUNDING_MODE)
+                                    .setScale(Constants.BIG_DEC_SCALE, Constants.ROUNDING_MODE);
+                    assertThat(data.averageOfReadings()).isEqualTo(averageOfReadingsExpected);
 
                     List<SensorData> dataList = data.sensorDataList();
                     assertThat(dataList.size()).isEqualTo(2);
@@ -156,7 +249,8 @@ class SensorDataBucketControllerIntegrationTest {
         StepVerifier.create(updatedSensor)
                 .expectNextMatches(returnedSensor ->
                         Objects.equals(returnedSensor.getName(), SENOR_NAME) &&
-                                Objects.equals(returnedSensor.getLastData(), valueForSecondEntry + " " + UNIT_OF_MEASURE_SHORTCUT) &&
+                                Objects.equals(returnedSensor.getLastData(), valueForSecondEntry.toString()) &&
+                                Objects.equals(returnedSensor.getUomForLastData(), UNIT_OF_MEASURE_SHORTCUT) &&
                                 InstantUtil.isEqualToTheMinuteToNow(returnedSensor.getLastSeen())
                 ).verifyComplete();
     }
@@ -195,6 +289,7 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(data.endDate()).isEqualTo(boundaryEndDateNextBucket);
                     assertThat(data.transactionsCount()).isEqualTo(1);
                     assertThat(data.summarizedValue()).isEqualTo(valueForSecondEntry);
+                    assertThat(data.averageOfReadings()).isEqualTo(valueForSecondEntry);
 
                     List<SensorData> dataList = data.sensorDataList();
                     assertThat(dataList.size()).isEqualTo(1);
@@ -242,6 +337,7 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(data.endDate()).isEqualTo(BOUNDARY_END_DATE);
                     assertThat(data.transactionsCount()).isEqualTo(1);
                     assertThat(data.summarizedValue()).isEqualTo(valueForSecondEntry);
+                    assertThat(data.averageOfReadings()).isEqualTo(valueForSecondEntry);
 
                     List<SensorData> dataList = data.sensorDataList();
                     assertThat(dataList.size()).isEqualTo(1);
@@ -291,6 +387,7 @@ class SensorDataBucketControllerIntegrationTest {
                     assertThat(data.endDate()).isEqualTo(BOUNDARY_END_DATE);
                     assertThat(data.transactionsCount()).isEqualTo(1);
                     assertThat(data.summarizedValue()).isEqualTo(valueForSecondEntry);
+                    assertThat(data.averageOfReadings()).isEqualTo(valueForSecondEntry);
 
                     List<SensorData> dataList = data.sensorDataList();
                     assertThat(dataList.size()).isEqualTo(1);
@@ -328,6 +425,24 @@ class SensorDataBucketControllerIntegrationTest {
 
         sensorDataBucketRepo.save(persistedBucket).block();
 
+        // FIRST BUCKET SECOND SENSOR FOR SKIP
+        DataFromSensorDTO dataFromSensorToPersistFirstReadSecondSensor = new DataFromSensorDTO(
+                SENOR_NAME + " ", UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, READING_DATE, VALUE
+        );
+
+        DataFromSensorDTO dataFromSensorToPersistSecondReadSecondSensor = new DataFromSensorDTO(
+                SENOR_NAME + " ", UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT,
+                readingDateForSecondRead, valueForSecondRead
+        );
+
+        BoundaryDTO boundaryDTOSecondSensor = new BoundaryDTO(BOUNDARY_START_DATE, BOUNDARY_END_DATE);
+        SensorDataSheetDTO sensorDataSheetForSecondSensor = SensorDataSheetDTO
+                .createForSave(boundaryDTOSecondSensor, List.of(dataFromSensorToPersistFirstReadSecondSensor, dataFromSensorToPersistSecondReadSecondSensor));
+
+        SensorDataBucket persistedBucketSecondSensor = SensorDataBucket.createForSave(dataFromSensorToPersistFirstReadSecondSensor, sensorDataSheetForSecondSensor);
+
+        sensorDataBucketRepo.save(persistedBucketSecondSensor).block();
+
         // SECOND BUCKET
         Instant readingDateForLatestBucket = READING_DATE.plus(1, ChronoUnit.HOURS);
         DataFromSensorDTO dataFromSensorToPersistInOtherBucket = new DataFromSensorDTO(
@@ -344,6 +459,7 @@ class SensorDataBucketControllerIntegrationTest {
 
         webTestClient
                 .get().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT)
+                        .queryParam(SensorDataBucketHandler.SENSOR_NAME, SENOR_NAME)
                         .queryParam(SensorDataBucketHandler.DATE_FROM_PARAM, BOUNDARY_START_DATE)
                         .queryParam(SensorDataBucketHandler.DATE_TO_PARAM, boundaryStartDateForLatestBucket).build())
                 .accept(MediaType.APPLICATION_JSON)
@@ -437,6 +553,7 @@ class SensorDataBucketControllerIntegrationTest {
 
         webTestClient
                 .get().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT)
+                        .queryParam(SensorDataBucketHandler.SENSOR_NAME, SENOR_NAME)
                         .queryParam(SensorDataBucketHandler.DATE_FROM_PARAM, BOUNDARY_START_DATE)
                         .queryParam(
                                 SensorDataBucketHandler.DATE_TO_PARAM,
@@ -514,6 +631,7 @@ class SensorDataBucketControllerIntegrationTest {
 
         webTestClient
                 .get().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT)
+                        .queryParam(SensorDataBucketHandler.SENSOR_NAME, SENOR_NAME)
                         .queryParam(SensorDataBucketHandler.DATE_FROM_PARAM, boundaryStartDateForLatestBucket)
                         .queryParam(SensorDataBucketHandler.DATE_TO_PARAM, boundaryStartDateForLatestBucket).build())
                 .accept(MediaType.APPLICATION_JSON)

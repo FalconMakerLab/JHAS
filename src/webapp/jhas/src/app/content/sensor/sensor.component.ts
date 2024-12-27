@@ -1,4 +1,4 @@
-import { Component, OnInit, TemplateRef } from "@angular/core";
+import { Component, OnInit } from "@angular/core";
 import { Router, RouterLink, RouterOutlet } from "@angular/router";
 import { SensorService } from "./sensor.service";
 import { HttpResponse } from "@angular/common/http";
@@ -33,6 +33,10 @@ export class SensorComponent implements OnInit {
   updateSensor(sensor: ISensor): void {
     this.sensorService.passSensorForUpdate(sensor);
     this.router.navigate(['/sensor-form'])
+  }
+
+  showSensorData(sensor: ISensor): void {
+    this.router.navigate(['/data', sensor.name]);
   }
 
 }
