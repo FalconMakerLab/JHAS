@@ -68,7 +68,17 @@
     color: v.$color-primary;
 }
 
-input[type=text] {
+.button-bottom {
+    margin-top: auto;
+}
+
+input {
+    height: 3vh;
+}
+
+input[type=text],
+input[type=date],
+input[type=time]{
     background: transparent;
     padding: 0.5rem;
     border: 0;

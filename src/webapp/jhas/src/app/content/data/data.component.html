@@ -5,24 +5,33 @@
         </div>
     </div>
 
-    <div class="page-actions flex-center">
-        <div class="custom-form-group">
-            <label for="dateFrom">Date From</label>
-            <input type="date" id="dateFrom" placeholder="Search...">
+    <form [formGroup]="filtersForm" (ngSubmit)="filterData()">
+        <div class="page-actions flex-center">
+            <div class="custom-form-group">
+                <label for="dateFrom">Date From</label>
+                <input type="date" id="dateFrom" formControlName="dateFrom" placeholder="Search...">
+            </div>
+            <div class="custom-form-group">
+                <label for="timeFrom">Time From</label>
+                <input type="time" id="timeFrom" formControlName="timeFrom" placeholder="Search...">
+            </div>
+            <div class="custom-form-group">
+                <label for="dateTo">Date To</label>
+                <input type="date" id="dateTo" formControlName="dateTo" placeholder="Search...">
+            </div>
+            <div class="custom-form-group">
+                <label for="timeTo">Time To</label>
+                <input type="time" id="timeTo" formControlName="timeTo" placeholder="Search...">
+            </div>
+            <div class="custom-form-group">
+                <button class="button button-bottom" type="submit">Filter</button>
+            </div>
+            <div class="custom-form-group">
+                <button class="button button-danger button-bottom" (click)="clearFilters()"type="button">Clear</button>
+            </div>
         </div>
-        <div class="custom-form-group">
-            <label for="dateTo">Date To</label>
-            <input type="date" id="dateTo" placeholder="Search...">
-        </div>
-        <div class="custom-form-group">
-            <label for="timeFrom">Time From</label>
-            <input type="time" id="timeFrom" placeholder="Search...">
-        </div>
-        <div class="custom-form-group">
-            <label for="timeTo">Date To</label>
-            <input type="time" id="timeTo" placeholder="Search...">
-        </div>
-    </div>
+    </form>
+
 
     <hr class="full-width-separator"/>
 
