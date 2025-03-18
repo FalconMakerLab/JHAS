@@ -1,7 +1,7 @@
 package com.falcon.jhas.dto;
 
 public record SensorActionFromClientDTO(
-        Long id,
+        String id,
 
         String sensorName,
 

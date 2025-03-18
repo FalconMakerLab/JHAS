@@ -8,6 +8,7 @@ import java.util.Objects;
 
 @Document("sensor_action")
 public class SensorAction {
+
     @Id
     private String id;
 

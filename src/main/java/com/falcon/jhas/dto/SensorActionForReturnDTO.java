@@ -1,7 +1,9 @@
 package com.falcon.jhas.dto;
 
+import com.falcon.jhas.domain.SensorAction;
+
 public record SensorActionForReturnDTO(
-        Long id,
+        String id,
 
         String sensorName,
 
@@ -9,4 +11,9 @@ public record SensorActionForReturnDTO(
 
         String query
 ) {
+    public static SensorActionForReturnDTO from(SensorAction sensorAction) {
+        return new SensorActionForReturnDTO(
+                sensorAction.getId(), sensorAction.getSensorName(), sensorAction.getAction(), sensorAction.getQuery()
+        );
+    }
 }
