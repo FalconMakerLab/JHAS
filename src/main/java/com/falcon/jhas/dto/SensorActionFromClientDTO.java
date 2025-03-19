@@ -1,5 +1,7 @@
 package com.falcon.jhas.dto;
 
+import com.falcon.jhas.domain.enumeration.RequestType;
+
 public record SensorActionFromClientDTO(
         String id,
 
@@ -7,6 +9,8 @@ public record SensorActionFromClientDTO(
 
         String action,
 
-        String query
+        String query,
+
+        RequestType requestType
 ) {
 }

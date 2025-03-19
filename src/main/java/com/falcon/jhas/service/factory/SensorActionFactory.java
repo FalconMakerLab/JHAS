@@ -10,6 +10,7 @@ public class SensorActionFactory {
                 .id(dto.id())
                 .action(dto.action())
                 .sensorName(dto.sensorName())
-                .query(dto.query()).build();
+                .query(dto.query())
+                .requestType(dto.requestType()).build();
     }
 }

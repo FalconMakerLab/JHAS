@@ -37,8 +37,7 @@ public class SensorActionHandler {
     }
 
     public Mono<ServerResponse> getSensorActions(ServerRequest serverRequest) {
-        String sensorName = serverRequest.queryParam("sensorName")
-                .orElseThrow(() -> new RuntimeException("sensorName is required"));
+        String sensorName = serverRequest.pathVariable("sensorName");
         return ServerResponse.ok().contentType(MediaType.APPLICATION_JSON)
                 .body(sensorActionService.getSensorActions(sensorName), SensorActionForReturnDTO.class);
     }
