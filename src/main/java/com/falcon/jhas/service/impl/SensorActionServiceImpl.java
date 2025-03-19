@@ -30,9 +30,9 @@ public class SensorActionServiceImpl implements SensorActionService {
     }
 
     @Override
-    public Mono<Void> delete(SensorActionFromClientDTO dto) {
-        log.info("delete sensor action: {}", dto);
-        return sensorActionRepo.deleteById(dto.id());
+    public Mono<Void> delete(String id) {
+        log.info("delete sensor action: {}", id);
+        return sensorActionRepo.deleteById(id);
     }
 
     @Override

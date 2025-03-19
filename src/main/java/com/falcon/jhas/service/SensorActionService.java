@@ -9,7 +9,7 @@ public interface SensorActionService {
 
     Mono<SensorActionForReturnDTO> save(SensorActionFromClientDTO dto);
 
-    Mono<Void> delete(SensorActionFromClientDTO dto);
+    Mono<Void> delete(String actionId);
 
     Flux<SensorActionForReturnDTO> getSensorActions(String sensorName);
 }
