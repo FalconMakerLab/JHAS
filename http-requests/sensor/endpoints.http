@@ -1,0 +1,19 @@
+### CREATE SENSOR FOR ACTION
+POST http://localhost:8081/api/sensors
+Content-Type: application/json
+
+{
+  "name": "POND LIGHTS",
+  "description": "Pond lights",
+  "sensorType": "ACTION"
+}
+
+### CREATE SENSOR FOR READ
+POST http://localhost:8081/api/sensors
+Content-Type: application/json
+
+{
+  "name": "Temperature Room",
+  "description": "Temperature",
+  "sensorType": "READ"
+}

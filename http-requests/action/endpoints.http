@@ -1,0 +1,53 @@
+### CREATE ACTION FOR ENABLE LIGHT
+POST http://localhost:8081/api/sensor-action
+Content-Type: application/json
+
+{
+  "id": null,
+  "sensorName": "POND LIGHTS",
+  "action": "Enable lights",
+  "query": "http://192.168.0.13:80/switch-one/on",
+  "headers": [
+    {
+      "headerName": "X-RESPONSE-TYPE",
+      "headerValues": [
+        "1"
+      ]
+    }
+  ],
+  "requestType": "GET"
+}
+
+### CREATE ACTION FOR DISABLE LIGHT
+POST http://localhost:8081/api/sensor-action
+Content-Type: application/json
+
+{
+  "id": null,
+  "sensorName": "POND LIGHTS",
+  "action": "DISABLE lights",
+  "query": "http://192.168.0.13:80/switch-one/off",
+  "headers": [
+    {
+      "headerName": "X-RESPONSE-TYPE",
+      "headerValues": [
+        "1"
+      ]
+    }
+  ],
+  "requestType": "GET"
+}
+
+### CHECK AVAILABLE ACTIONS FOR SENSOR
+GET http://localhost:8081/api/sensor-action/POND LIGHTS
+
+
+### EXECUTE ENABLE, ID IS KNOWN FROM PREVIOUS REQUEST
+PUT http://localhost:8081/api/sensor-action/execute/67df03b900016839ff127c94
+
+
+### EXECUTE DISABLE, ID IS KNOWN FROM PREVIOUS REQUEST
+PUT http://localhost:8081/api/sensor-action/execute/67df03bc00016839ff127c95
+
+### DELETE ACTION
+DELETE http://localhost:8081/api/sensor-action/67defd6e00016839ff127c93

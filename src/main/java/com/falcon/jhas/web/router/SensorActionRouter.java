@@ -17,6 +17,7 @@ public class SensorActionRouter {
                 .POST("/api/sensor-action", sensorActionHandler::createSensorAction)
                 .PUT("/api/sensor-action", sensorActionHandler::updateSensorAction)
                 .DELETE("/api/sensor-action/{actionId}", sensorActionHandler::deleteSensorAction)
+                .PUT("/api/sensor-action/execute/{actionId}", sensorActionHandler::executeSensorAction)
                 .build();
     }
 }

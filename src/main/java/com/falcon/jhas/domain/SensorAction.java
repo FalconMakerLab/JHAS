@@ -5,6 +5,7 @@ import com.falcon.jhas.domain.enumeration.RequestType;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.util.List;
 import java.util.Objects;
 
 @Document("sensor_action")
@@ -18,7 +19,13 @@ public class SensorAction {
     private String action;
 
     // For support GET http://192.168.0.12:80/switch-one/on
+    /**
+     * Full url to execute by {@link org.springframework.web.reactive.function.client.WebClient}
+     * http://192.168.0.12:80/switch-one/on
+     */
     private String query;
+
+    private List<ActionHeader> headers;
 
     private RequestType requestType;
 
@@ -32,6 +39,7 @@ public class SensorAction {
                 .sensorName(original.getSensorName())
                 .action(original.getAction())
                 .query(original.getQuery())
+                .headers(original.getHeaders())
                 .requestType(original.getRequestType());
     }
 
@@ -55,6 +63,10 @@ public class SensorAction {
         return requestType;
     }
 
+    public List<ActionHeader> getHeaders() {
+        return headers;
+    }
+
     protected SensorAction() {
     }
 
@@ -62,12 +74,12 @@ public class SensorAction {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         SensorAction that = (SensorAction) o;
-        return Objects.equals(id, that.id) && Objects.equals(sensorName, that.sensorName) && Objects.equals(action, that.action) && Objects.equals(query, that.query) && requestType == that.requestType;
+        return Objects.equals(id, that.id) && Objects.equals(sensorName, that.sensorName) && Objects.equals(action, that.action) && Objects.equals(query, that.query) && Objects.equals(headers, that.headers) && requestType == that.requestType;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, sensorName, action, query, requestType);
+        return Objects.hash(id, sensorName, action, query, headers, requestType);
     }
 
     @Override
@@ -77,6 +89,7 @@ public class SensorAction {
                 ", sensorName='" + sensorName + '\'' +
                 ", action='" + action + '\'' +
                 ", query='" + query + '\'' +
+                ", headers=" + headers +
                 ", requestType=" + requestType +
                 '}';
     }
@@ -87,6 +100,7 @@ public class SensorAction {
         this.action = builder.action;
         this.query = builder.query;
         this.requestType = builder.requestType;
+        this.headers = builder.headers;
     }
 
     public static class Builder {
@@ -94,6 +108,7 @@ public class SensorAction {
         private String sensorName;
         private String action;
         private String query;
+        private List<ActionHeader> headers;
         private RequestType requestType;
 
         public Builder id(String id) {
@@ -113,6 +128,11 @@ public class SensorAction {
 
         public Builder query(String query) {
             this.query = query;
+            return this;
+        }
+
+        public Builder headers(List<ActionHeader> headers) {
+            this.headers = headers;
             return this;
         }
 

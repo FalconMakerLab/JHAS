@@ -11,6 +11,7 @@ public class SensorActionFactory {
                 .action(dto.action())
                 .sensorName(dto.sensorName())
                 .query(dto.query())
+                .headers(dto.headers())
                 .requestType(dto.requestType()).build();
     }
 }

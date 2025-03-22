@@ -1,7 +1,10 @@
 package com.falcon.jhas.dto;
 
+import com.falcon.jhas.domain.ActionHeader;
 import com.falcon.jhas.domain.SensorAction;
 import com.falcon.jhas.domain.enumeration.RequestType;
+
+import java.util.List;
 
 public record SensorActionForReturnDTO(
         String id,
@@ -12,12 +15,14 @@ public record SensorActionForReturnDTO(
 
         String query,
 
+        List<ActionHeader> headers,
+
         RequestType requestType
 ) {
     public static SensorActionForReturnDTO from(SensorAction sensorAction) {
         return new SensorActionForReturnDTO(
                 sensorAction.getId(), sensorAction.getSensorName(), sensorAction.getAction(), sensorAction.getQuery(),
-                sensorAction.getRequestType()
+                sensorAction.getHeaders(), sensorAction.getRequestType()
         );
     }
 }

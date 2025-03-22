@@ -3,6 +3,7 @@ package com.falcon.jhas.web.handler;
 import com.falcon.jhas.dto.SensorActionForReturnDTO;
 import com.falcon.jhas.dto.SensorActionFromClientDTO;
 import com.falcon.jhas.service.SensorActionService;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -45,5 +46,11 @@ public class SensorActionHandler {
     public Mono<ServerResponse> deleteSensorAction(ServerRequest serverRequest) {
         String actionId = serverRequest.pathVariable("actionId");
         return ServerResponse.noContent().build(sensorActionService.delete(actionId));
+    }
+
+    public Mono<ServerResponse> executeSensorAction(ServerRequest serverRequest) {
+        String actionId = serverRequest.pathVariable("actionId");
+        return ServerResponse.ok().body(sensorActionService.executeRequest(actionId), new ParameterizedTypeReference<>() {
+        });
     }
 }
