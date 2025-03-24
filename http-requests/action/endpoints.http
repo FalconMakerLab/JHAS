@@ -43,11 +43,11 @@ GET http://localhost:8081/api/sensor-action/POND LIGHTS
 
 
 ### EXECUTE ENABLE, ID IS KNOWN FROM PREVIOUS REQUEST
-PUT http://localhost:8081/api/sensor-action/execute/67df03b900016839ff127c94
+PUT http://localhost:8081/api/sensor-action/execute/67e1b14e46d6f31befa85afc
 
 
 ### EXECUTE DISABLE, ID IS KNOWN FROM PREVIOUS REQUEST
-PUT http://localhost:8081/api/sensor-action/execute/67df03bc00016839ff127c95
+PUT http://localhost:8081/api/sensor-action/execute/67e1b15546d6f31befa85afd
 
 ### DELETE ACTION
-DELETE http://localhost:8081/api/sensor-action/67defd6e00016839ff127c93
+DELETE http://localhost:8081/api/sensor-action/67df03bc00016839ff127c95
