@@ -5,6 +5,7 @@ import com.falcon.jhas.dto.SensorActionFromClientDTO;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
 import java.util.Map;
 
 public interface SensorActionService {
@@ -18,4 +19,6 @@ public interface SensorActionService {
     Mono<SensorActionForReturnDTO> getById(String actionId);
 
     Mono<Map<String, Object>> executeRequest(String actionId);
+
+    Mono<Map<String, List<SensorActionForReturnDTO>>> getActionsForSensors(List<String> sensorNames);
 }

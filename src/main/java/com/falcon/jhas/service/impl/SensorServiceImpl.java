@@ -1,9 +1,12 @@
 package com.falcon.jhas.service.impl;
 
 import com.falcon.jhas.domain.Sensor;
+import com.falcon.jhas.domain.enumeration.SensorType;
+import com.falcon.jhas.dto.SensorActionForReturnDTO;
 import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.dto.SensorForSaveDTO;
 import com.falcon.jhas.repository.SensorRepo;
+import com.falcon.jhas.service.SensorActionService;
 import com.falcon.jhas.service.SensorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,6 +17,8 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
 
 @Service
 public class SensorServiceImpl implements SensorService {
@@ -21,23 +26,25 @@ public class SensorServiceImpl implements SensorService {
     private final Logger log = LoggerFactory.getLogger(SensorServiceImpl.class);
 
     private final SensorRepo sensorRepo;
+    private final SensorActionService sensorActionService;
 
-    public SensorServiceImpl(SensorRepo sensorRepo) {
+    public SensorServiceImpl(SensorRepo sensorRepo, SensorActionService sensorActionService) {
         this.sensorRepo = sensorRepo;
+        this.sensorActionService = sensorActionService;
     }
 
     @Override
     public Mono<SensorForReturnDTO> save(SensorForSaveDTO sensorDTO) {
         log.info("Request for save sensor: {}", sensorDTO);
         Instant currentTime = Instant.now();
-         return sensorRepo.findById(sensorDTO.name()).flatMap(foundSensor -> {
-             Sensor forSave = Sensor.createUpdated(sensorDTO, foundSensor);
-             return sensorRepo.save(forSave);
-         }).switchIfEmpty(Mono.defer(() -> {
-                    Sensor sensorForSave = Sensor.from(sensorDTO);
-                    sensorForSave.setCreationDate(currentTime);
-                    return sensorRepo.save(sensorForSave);
-                })).map(SensorForReturnDTO::from);
+        return sensorRepo.findById(sensorDTO.name()).flatMap(foundSensor -> {
+            Sensor forSave = Sensor.createUpdated(sensorDTO, foundSensor);
+            return sensorRepo.save(forSave);
+        }).switchIfEmpty(Mono.defer(() -> {
+            Sensor sensorForSave = Sensor.from(sensorDTO);
+            sensorForSave.setCreationDate(currentTime);
+            return sensorRepo.save(sensorForSave);
+        })).map(SensorForReturnDTO::from);
     }
 
     @Override
@@ -55,14 +62,31 @@ public class SensorServiceImpl implements SensorService {
         }).map(SensorForReturnDTO::from);
     }
 
+
     @Override
     public Mono<Page<SensorForReturnDTO>> getAll(Pageable page) {
         log.info("Request for getAll : {}", page);
-        return sensorRepo.findAllBy(page).collectList().zipWith(sensorRepo.count())
-                .map(returnedPage -> new PageImpl<>(
-                        returnedPage.getT1().stream().map(SensorForReturnDTO::from).toList(),
+        return sensorRepo.findAllBy(page).collectList()
+                .flatMap(sensors -> {
+                    List<String> sensorActionNames = sensors.stream()
+                            .filter(sensor -> Objects.equals(sensor.getSensorType(), SensorType.ACTION))
+                            .map(Sensor::getName).toList();
+
+                    return sensorActionService.getActionsForSensors(sensorActionNames)
+                            .map(sensorActionMap -> sensors.stream()
+                                    .map(sensor -> {
+                                        List<SensorActionForReturnDTO> actions = sensorActionMap.getOrDefault(sensor.getName(), List.of());
+                                        return SensorForReturnDTO.from(sensor, actions);
+                                    })
+                                    .toList()
+                            );
+
+                })
+                .zipWith(sensorRepo.count())
+                .map(result  -> new PageImpl<>(
+                        result .getT1(),
                         page,
-                        returnedPage.getT2()
+                        result .getT2()
                 ));
     }
 
