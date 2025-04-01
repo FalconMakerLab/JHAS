@@ -6,6 +6,7 @@ import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.dto.SensorForSaveDTO;
 import com.falcon.jhas.integration.AbstractMongoContainerTest;
 import com.falcon.jhas.repository.SensorRepo;
+import com.falcon.jhas.service.factory.SensorFactory;
 import com.falcon.jhas.util.InstantUtil;
 import com.falcon.jhas.util.SensorUtil;
 import com.falcon.jhas.web.util.PaginationUtil;
@@ -52,7 +53,8 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
         final String updatedDescription = "Room";
         final SensorType sensorType = SensorType.READ;
 
-        Sensor sensorBeforeSave = new CustomSensor(name, description, yesterday, yesterday, sensorType);
+        Sensor sensorBeforeSave = Sensor.builder().name(name).description(description).creationDate(yesterday)
+                .lastSeen(yesterday).sensorType(sensorType).build();
         sensorRepo.save(sensorBeforeSave).block();
 
         SensorForSaveDTO sensorForUpdate = new SensorForSaveDTO(name, updatedDescription, sensorType);
@@ -111,7 +113,7 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
         final String firstSensorName = "First Sensor";
         final String firstSensorDesc = "First sensorDescription";
         final SensorType firstSensorType = SensorType.READ;
-        Sensor firstSensor = Sensor.create(firstSensorName, firstSensorDesc, firstSensorType);
+        Sensor firstSensor = SensorFactory.create(firstSensorName, firstSensorDesc, firstSensorType);
         List<Sensor> sensorsForSave = new ArrayList<>();
         sensorsForSave.add(firstSensor);
         sensorsForSave.addAll(SensorUtil.createMultiple(299));
@@ -142,19 +144,17 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
         final SensorType firstSensorType = SensorType.READ;
         final Instant lastSeen = Instant.now();
         final String firstSensorLastData = "12.123";
-        Sensor firstSensor = Sensor.create(firstSensorName, firstSensorDesc, firstSensorType);
-        firstSensor.setLastData(firstSensorLastData);
-        firstSensor.setLastSeen(lastSeen);
+        Sensor firstSensor = Sensor.builder().name(firstSensorName).description(firstSensorDesc)
+                .sensorType(firstSensorType).lastSeen(lastSeen).lastData(firstSensorLastData)
+                .build();
 
         final String secondSensorName = "Second Sensor";
         final String secondSensorDesc = "Second sensorDescription";
         final SensorType secondSensorType = SensorType.ACTION;
         final String secondSensorLastData = "ON";
-        final String secondSensorLastDataUom = null;
-        Sensor secondSensor = Sensor.create(secondSensorName, secondSensorDesc, secondSensorType);
-        secondSensor.setLastData(secondSensorLastData);
-        secondSensor.setLastSeen(lastSeen);
-        secondSensor.setUomForLastData(secondSensorLastDataUom);
+        Sensor secondSensor = Sensor.builder().name(secondSensorName).description(secondSensorDesc)
+                .sensorType(secondSensorType).lastSeen(lastSeen).lastData(secondSensorLastData)
+                .build();
 
         List.of(firstSensor, secondSensor).forEach(sensor -> sensorRepo.save(sensor).block());
 
@@ -177,14 +177,5 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
                     InstantUtil.isEqualToTheMillis(list.get(0).lastSeen(), lastSeen);
                     assertThat(list.get(0).lastData()).isEqualTo(secondSensorLastData);
                 });
-    }
-
-    private class CustomSensor extends Sensor {
-        private CustomSensor(
-                String name, String description, Instant creationDate, Instant lastSeen,
-                SensorType sensorType
-        ) {
-             super(name, description, creationDate, lastSeen, sensorType);
-        }
     }
 }

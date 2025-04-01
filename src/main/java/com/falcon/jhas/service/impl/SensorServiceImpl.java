@@ -8,6 +8,7 @@ import com.falcon.jhas.dto.SensorForSaveDTO;
 import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.service.SensorActionService;
 import com.falcon.jhas.service.SensorService;
+import com.falcon.jhas.service.factory.SensorFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -38,11 +39,10 @@ public class SensorServiceImpl implements SensorService {
         log.info("Request for save sensor: {}", sensorDTO);
         Instant currentTime = Instant.now();
         return sensorRepo.findById(sensorDTO.name()).flatMap(foundSensor -> {
-            Sensor forSave = Sensor.createUpdated(sensorDTO, foundSensor);
+            Sensor forSave = SensorFactory.createUpdated(sensorDTO, foundSensor);
             return sensorRepo.save(forSave);
         }).switchIfEmpty(Mono.defer(() -> {
-            Sensor sensorForSave = Sensor.from(sensorDTO);
-            sensorForSave.setCreationDate(currentTime);
+            Sensor sensorForSave = SensorFactory.createForSave(sensorDTO, currentTime);
             return sensorRepo.save(sensorForSave);
         })).map(SensorForReturnDTO::from);
     }
@@ -50,15 +50,15 @@ public class SensorServiceImpl implements SensorService {
     @Override
     public Mono<Void> delete(SensorForSaveDTO sensorDTO) {
         log.info("Request for delete sensor: {}", sensorDTO);
-        return sensorRepo.delete(Sensor.from(sensorDTO));
+        return sensorRepo.deleteById(sensorDTO.name());
     }
 
     @Override
     public Mono<SensorForReturnDTO> updateLastSeenByCurrentTime(String name) {
         log.info("Request for update last seen date and time for sensor with name {}", name);
-        return sensorRepo.findById(name).map(sensor -> {
-            sensor.setLastSeen(Instant.now());
-            return sensor;
+        return sensorRepo.findById(name).flatMap(sensor -> {
+            Sensor sensorForUpdate = sensor.copy().lastSeen(Instant.now()).build();
+            return sensorRepo.save(sensorForUpdate);
         }).map(SensorForReturnDTO::from);
     }
 
@@ -95,10 +95,9 @@ public class SensorServiceImpl implements SensorService {
         log.debug("Request for update last data: {}, {}", sensorName, lastData);
         return sensorRepo.findById(sensorName).log().flatMap(sensor -> {
             log.debug("Sensor found: {}", sensor);
-            sensor.setLastSeen(Instant.now());
-            sensor.setLastData(lastData);
-            sensor.setUomForLastData(uomForLastData);
-            return sensorRepo.save(sensor);
+            Sensor sensorForSave = sensor.copy().lastData(lastData).uomForLastData(uomForLastData)
+                    .lastSeen(Instant.now()).build();
+            return sensorRepo.save(sensorForSave);
         }).map(SensorForReturnDTO::from);
     }
 }

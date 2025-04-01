@@ -4,10 +4,10 @@ import com.falcon.jhas.domain.Sensor;
 import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.service.SensorService;
+import com.falcon.jhas.service.factory.SensorFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -32,7 +32,7 @@ class SensorServiceImplIntegrationTest extends AbstractMongoContainerTest {
 
     @Test
     void updateLastSeenByCurrentTime() {
-        Sensor sensor = Sensor.create(SENSOR_NAME);
+        Sensor sensor = SensorFactory.create(SENSOR_NAME);
         // block will hold main thread until publisher completes, subscribe will do this asynchronously
         sensorRepo.save(sensor).block();
         assertThat(sensor.getLastSeen()).isNull();

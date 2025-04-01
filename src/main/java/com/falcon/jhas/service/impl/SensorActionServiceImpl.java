@@ -73,8 +73,10 @@ public class SensorActionServiceImpl implements SensorActionService {
     public Mono<Map<String, List<SensorActionForReturnDTO>>> getActionsForSensors(List<String> sensorNames) {
         log.debug("Het sensor actions for the list of sensors: {}", sensorNames);
         return sensorActionRepo.findBySensorNameIn(sensorNames)
+                .log()
                 .map(SensorActionForReturnDTO::from)
                 .collectMultimap(SensorActionForReturnDTO::sensorName)
+                .log()
                 .map(map -> Collections.unmodifiableMap(
                         map.entrySet().stream().collect(Collectors.toMap(
                                 Map.Entry::getKey,

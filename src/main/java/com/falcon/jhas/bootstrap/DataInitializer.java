@@ -8,6 +8,7 @@ import com.falcon.jhas.domain.UnitOfMeasure;
 import com.falcon.jhas.dto.DataFromSensorDTO;
 import com.falcon.jhas.dto.SensorDataBucketDTO;
 import com.falcon.jhas.service.SensorDataBucketService;
+import com.falcon.jhas.service.factory.SensorFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationListener;
@@ -145,8 +146,8 @@ public class DataInitializer implements ApplicationListener<ContextRefreshedEven
 
     public static List<Sensor> getBaseSensors() {
         return List.of(
-                Sensor.create("Temperature"),
-                Sensor.create("Humidity")
+                SensorFactory.create("Temperature"),
+                SensorFactory.create("Humidity")
         );
     }
 }

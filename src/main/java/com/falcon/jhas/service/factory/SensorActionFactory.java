@@ -3,7 +3,7 @@ package com.falcon.jhas.service.factory;
 import com.falcon.jhas.domain.SensorAction;
 import com.falcon.jhas.dto.SensorActionFromClientDTO;
 
-public class SensorActionFactory {
+public final class SensorActionFactory {
 
     public static SensorAction from(SensorActionFromClientDTO dto) {
         return SensorAction.builder()

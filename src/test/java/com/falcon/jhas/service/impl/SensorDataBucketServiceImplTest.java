@@ -33,8 +33,6 @@ class SensorDataBucketServiceImplTest {
 
     private SensorDataBucketService service;
 
-    private MongoIndexCreatorService mongoIndexCreatorServiceMock;
-
     private SensorForReturnDTO sensorForReturnMock;
 
     private final ArgumentCaptor<SensorDataBucket> sensorDataBucketCaptor = ArgumentCaptor.forClass(SensorDataBucket.class);
@@ -43,13 +41,13 @@ class SensorDataBucketServiceImplTest {
     void setUp() {
         sensorDataBucketRepoMock = Mockito.mock(SensorDataBucketRepo.class);
         sensorServiceMock = Mockito.mock(SensorService.class);
-        mongoIndexCreatorServiceMock = Mockito.mock(MongoIndexCreatorService.class);
+        MongoIndexCreatorService mongoIndexCreatorServiceMock = Mockito.mock(MongoIndexCreatorService.class);
 
         service = new SensorDataBucketServiceImpl(sensorDataBucketRepoMock, sensorServiceMock, mongoIndexCreatorServiceMock);
 
         if (sensorForReturnMock == null)
             sensorForReturnMock = new SensorForReturnDTO("name", "desc", Instant.now(),
-                    Instant.now(), SensorType.READ, "123.23", "C");
+                    Instant.now(), SensorType.READ, "123.23", "C", null);
 
         Mockito.clearInvocations(sensorDataBucketRepoMock);
     }
