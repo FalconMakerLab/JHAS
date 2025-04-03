@@ -9,8 +9,8 @@ Content-Type: application/json
   "query": "http://192.168.0.13:80/switch-one/on",
   "headers": [
     {
-      "headerName": "X-RESPONSE-TYPE",
-      "headerValues": [
+      "name": "X-RESPONSE-TYPE",
+      "values": [
         "1"
       ]
     }
@@ -29,8 +29,8 @@ Content-Type: application/json
   "query": "http://192.168.0.13:80/switch-one/off",
   "headers": [
     {
-      "headerName": "X-RESPONSE-TYPE",
-      "headerValues": [
+      "name": "X-RESPONSE-TYPE",
+      "values": [
         "1"
       ]
     }

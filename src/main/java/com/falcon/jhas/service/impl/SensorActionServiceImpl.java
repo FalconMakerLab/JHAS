@@ -104,8 +104,8 @@ public class SensorActionServiceImpl implements SensorActionService {
         WebClient.Builder builder = WebClient.builder().baseUrl(action.getQuery());
         if (action.getHeaders() != null && !action.getHeaders().isEmpty()) {
             builder.defaultHeaders(httpHeaders -> action.getHeaders().stream()
-                    .filter(h -> h.getHeaderName() != null && h.getHeaderValues() != null)
-                    .forEach(h -> h.getHeaderValues().forEach(v -> httpHeaders.add(h.getHeaderName(), v)))
+                    .filter(h -> h.getName() != null && h.getValues() != null)
+                    .forEach(h -> h.getValues().forEach(v -> httpHeaders.add(h.getName(), v)))
             );
         }
         return builder.build();

@@ -1,10 +1,13 @@
 package com.falcon.jhas.integration.web;
 
 import com.falcon.jhas.domain.Sensor;
+import com.falcon.jhas.domain.SensorAction;
 import com.falcon.jhas.domain.enumeration.SensorType;
+import com.falcon.jhas.dto.SensorActionForReturnDTO;
 import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.dto.SensorForSaveDTO;
 import com.falcon.jhas.integration.AbstractMongoContainerTest;
+import com.falcon.jhas.repository.SensorActionRepo;
 import com.falcon.jhas.repository.SensorRepo;
 import com.falcon.jhas.service.factory.SensorFactory;
 import com.falcon.jhas.util.InstantUtil;
@@ -39,6 +42,9 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
     @Autowired
     private SensorRepo sensorRepo;
 
+    @Autowired
+    private SensorActionRepo sensorActionRepo;
+
     @BeforeEach
     public void beforeEach() {
         sensorRepo.deleteAll().block();
@@ -72,7 +78,7 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
                 });
 
         List<Sensor> sensorsList = sensorRepo.findAll().collectList().block();
-        assertThat(sensorsList != null).isTrue();
+        assert sensorsList != null;
         assertThat(sensorsList.size()).isEqualTo(1);
         Sensor sensor = sensorsList.get(0);
         assertThat(sensor.getName()).isEqualTo(name);
@@ -100,7 +106,7 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
                 });
 
         List<Sensor> sensorsList = sensorRepo.findAll().collectList().block();
-        assertThat(sensorsList != null).isTrue();
+        assert sensorsList != null;
         assertThat(sensorsList.size()).isEqualTo(1);
         Sensor sensor = sensorsList.get(0);
         assertThat(sensor.getName()).isEqualTo(name);
@@ -158,6 +164,8 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
 
         List.of(firstSensor, secondSensor).forEach(sensor -> sensorRepo.save(sensor).block());
 
+        SensorAction action = SensorActionControllerIntegrationTest
+                .createSensorAction(secondSensorName, sensorActionRepo);
 
         webTestClient
                 .get().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT)
@@ -171,11 +179,22 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
                 .expectHeader().valueEquals(PaginationUtil.TOTAL_SIZE_HEADER, 2)
                 .expectBodyList(SensorForReturnDTO.class).value(list -> {
                     assertThat(list.size()).isEqualTo(1);
-                    assertThat(list.get(0).name()).isEqualTo(secondSensorName);
-                    assertThat(list.get(0).description()).isEqualTo(secondSensorDesc);
-                    assertThat(list.get(0).sensorType()).isEqualTo(secondSensorType);
-                    InstantUtil.isEqualToTheMillis(list.get(0).lastSeen(), lastSeen);
-                    assertThat(list.get(0).lastData()).isEqualTo(secondSensorLastData);
+                    SensorForReturnDTO sensorForReturnDTO = list.get(0);
+                    assertThat(sensorForReturnDTO.name()).isEqualTo(secondSensorName);
+                    assertThat(sensorForReturnDTO.description()).isEqualTo(secondSensorDesc);
+                    assertThat(sensorForReturnDTO.sensorType()).isEqualTo(secondSensorType);
+                    InstantUtil.isEqualToTheMillis(sensorForReturnDTO.lastSeen(), lastSeen);
+                    assertThat(sensorForReturnDTO.lastData()).isEqualTo(secondSensorLastData);
+
+                    List<SensorActionForReturnDTO> actions = sensorForReturnDTO.sensorActions();
+                    assertThat(actions.size()).isEqualTo(1);
+                    SensorActionForReturnDTO actionForReturnDTO = actions.get(0);
+                    assertThat(actionForReturnDTO.sensorName()).isEqualTo(secondSensorName);
+                    assertThat(actionForReturnDTO.action()).isEqualTo(action.getAction());
+                    assertThat(actionForReturnDTO.id()).isEqualTo(action.getId());
+                    assertThat(actionForReturnDTO.requestType()).isEqualTo(action.getRequestType());
+                    assertThat(actionForReturnDTO.headers()).isEqualTo(action.getHeaders());
+                    assertThat(actionForReturnDTO.query()).isEqualTo(action.getQuery());
                 });
     }
 }

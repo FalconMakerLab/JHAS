@@ -4,43 +4,43 @@ import java.util.List;
 import java.util.Objects;
 
 public class ActionHeader {
-    private final String headerName;
-    private final List<String> headerValues;
+    private final String name;
+    private final List<String> values;
 
-    public String getHeaderName() {
-        return headerName;
+    public String getName() {
+        return name;
     }
 
-    public List<String> getHeaderValues() {
-        return headerValues;
+    public List<String> getValues() {
+        return values;
     }
 
     public static ActionHeader create(String headerName, List<String> headerValues) {
         return new ActionHeader(headerName, headerValues);
     }
 
-    private ActionHeader(String headerName, List<String> headerValues) {
-        this.headerName = headerName;
-        this.headerValues = headerValues;
+    private ActionHeader(String name, List<String> values) {
+        this.name = name;
+        this.values = values;
     }
 
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         ActionHeader that = (ActionHeader) o;
-        return Objects.equals(headerName, that.headerName) && Objects.equals(headerValues, that.headerValues);
+        return Objects.equals(name, that.name) && Objects.equals(values, that.values);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(headerName, headerValues);
+        return Objects.hash(name, values);
     }
 
     @Override
     public String toString() {
         return "ActionHeader{" +
-                "headerName='" + headerName + '\'' +
-                ", headerValues=" + headerValues +
+                "headerName='" + name + '\'' +
+                ", headerValues=" + values +
                 '}';
     }
 }
