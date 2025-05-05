@@ -1,17 +1,18 @@
-import { CommonModule } from "@angular/common";
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from "@angular/core";
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { Router, RouterLink, RouterOutlet } from "@angular/router";
-import { SensorService } from "../sensor.service";
-import { ISensor } from "../sensor.model";
-import { HttpResponse } from "@angular/common/http";
-import { ModalService } from "../../../core/modal/modal.service";
-import { Observable, Subscription } from "rxjs";
+import {CommonModule} from "@angular/common";
+import {Component, OnDestroy, OnInit, TemplateRef, ViewChild} from "@angular/core";
+import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import {Router} from "@angular/router";
+import {SensorService} from "../sensor.service";
+import {ISensor, SensorType} from "../sensor.model";
+import {HttpResponse} from "@angular/common/http";
+import {ModalService} from "../../../core/modal/modal.service";
+import {Observable, Subscription} from "rxjs";
+import {SensorActionFormComponent} from "../../action/form/sensor-action-form.component";
 
 @Component({
     selector: 'sensor-form',
     standalone: true,
-    imports: [RouterOutlet, RouterLink, CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, SensorActionFormComponent],
     templateUrl: './sensor-form.component.html',
     styleUrl: './sensor-form.component.scss',
     providers: [ModalService]
@@ -22,6 +23,8 @@ export class SensorFormComponent implements OnInit, OnDestroy {
 
     isUpdate!: boolean;
     sensorForUpdateSubscription?: Subscription;
+    sensorType = SensorType;
+    selectedSensorType: SensorType = SensorType.READ;
 
     constructor(
         private service: SensorService,
@@ -38,6 +41,7 @@ export class SensorFormComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.isUpdate = false;
         this.createFormGroup();
+        this.observerFormChanges();
         this.observeFormUpdate();
     }
 
@@ -47,6 +51,13 @@ export class SensorFormComponent implements OnInit, OnDestroy {
           description: new FormControl(''),
           sensorType: new FormControl('')
         })
+        this.customFormGroup.get('sensorType')?.setValue(this.selectedSensorType);
+    }
+
+    observerFormChanges(): void {
+        this.customFormGroup.get('sensorType')?.valueChanges.subscribe(value => {
+            this.selectedSensorType = value;
+        });
     }
 
     observeFormUpdate(): void {

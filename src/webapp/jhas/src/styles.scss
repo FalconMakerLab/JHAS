@@ -32,7 +32,7 @@
     border-radius: 8px;
     border-style: none;
     box-sizing: border-box;
-    letter-spacing: 0,5px;
+    letter-spacing: 0, 5px;
     cursor: pointer;
     flex-shrink: 0;
     font-size: 16px;
@@ -56,7 +56,7 @@
 .button:hover {
     box-shadow: v.$button-hover-color-shadow;
     transition-duration: 0.7s;
-  }
+}
 
 .button-success {
     background-image: v.$gradient-button-success;
@@ -78,7 +78,7 @@ input {
 
 input[type=text],
 input[type=date],
-input[type=time]{
+input[type=time] {
     background: transparent;
     padding: 0.5rem;
     border: 0;
@@ -90,15 +90,15 @@ input:focus {
     outline: none;
     box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.5);
     border-radius: 0.5rem;
-    padding-bottom: 6px;  
+    padding-bottom: 6px;
     font-weight: 700;
     border-width: 3px;
-    border-image: linear-gradient(to right, v.$primary-border,v.$secondary-border);
+    border-image: linear-gradient(to right, v.$primary-border, v.$secondary-border);
     border-image-slice: 1;
     color: #fff;
     transition: border-image 0.2s ease-in-out;
 }
-  
+
 
 body {
     margin: 0%;
@@ -205,7 +205,7 @@ footer {
 }
 
 .flex-center {
-    justify-content: center!important;
+    justify-content: center !important;
 }
 
 .table-wrapper {
@@ -214,15 +214,15 @@ footer {
 }
 
 .full-width-separator {
-    border: 0; 
-    height: 1px; 
-    background-color: #ddd; 
-    width: 100vw; 
-    margin: 0; 
-    position: relative; 
-    left: 50%; 
-    transform: translateX(-50%); 
-  }
+    border: 0;
+    height: 1px;
+    background-color: #ddd;
+    width: 100vw;
+    margin: 0;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+}
 
 
 .custom-form-group {
@@ -235,6 +235,7 @@ footer {
     display: flex;
     justify-content: center;
     min-width: 100vw;
+    padding: 8px;
 }
 
 .form-object {
@@ -250,10 +251,10 @@ footer {
     outline: none;
     box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.5);
     border-radius: 0.5rem;
-    padding-bottom: 6px;  
+    padding-bottom: 6px;
     font-weight: 700;
     border-width: 3px;
-    border-image: linear-gradient(to right, v.$primary-border,v.$secondary-border);
+    border-image: linear-gradient(to right, v.$primary-border, v.$secondary-border);
     border-image-slice: 1;
     color: v.$color-text;
     transition: border-image 0.2s ease-in-out;
@@ -279,7 +280,7 @@ footer {
     outline: none;
     box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.5);
     border-radius: 0.5rem;
-    padding-bottom: 6px;  
+    padding-bottom: 6px;
     font-weight: 700;
     border-width: 3px;
     color: v.$dark-background;
@@ -298,7 +299,7 @@ footer {
     outline: none;
     box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.5);
     border-radius: 0.5rem;
-    padding-bottom: 6px;  
+    padding-bottom: 6px;
     font-weight: 700;
     border-width: 3px;
     color: v.$dark-background;
@@ -319,4 +320,50 @@ th:not(:last-child) {
 
 tr:nth-child(even) {
     background-color: v.$primary-border;
-  }
+}
+
+
+/* Basic flexbox manipulation */
+.flex {
+    display: flex;
+}
+
+.flex>div {
+    margin: var(--default-internal-flex-div-margin)
+}
+
+.justify-start {
+    justify-content: flex-start;
+}
+
+.justify-end {
+    justify-content: flex-end;
+}
+
+.justify-center {
+    justify-content: center;
+}
+
+.row {
+    flex-direction: row;
+}
+
+.column {
+    flex-direction: column;
+}
+
+w-10 {
+    width: 10vw;
+}
+
+w-20 {
+    width: 20vw;
+}
+
+w-30 {
+    width: 30vw;
+}
+
+w-40 {
+    width: 40vw;
+}

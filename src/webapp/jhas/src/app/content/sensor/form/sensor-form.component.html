@@ -1,29 +1,42 @@
-<div class="form-wrapper">
-    <div class="form-object">
-        <form [formGroup]="customFormGroup" (ngSubmit)="onSubmiForm()">
-            <div class="custom-form-group">
-                <label for="sensor_type">Type</label>
-                <select formControlName="sensorType" id="sensor_type">
-                    <option value="READ">READ</option>
-                    <option value="ACTION">ACTION</option>
-                </select>
-            </div>
-            <div class="custom-form-group">
-                <label for="sensor_name">Name</label>
-                <input id="sensor_name" type="text" formControlName="name" placeholder="name">
-            </div>
-            <div class="danger-zone" *ngIf="customFormGroup.get('name')?.invalid && customFormGroup.get('name')?.touched">
-                Please provide the name.
-            </div>
-        
-            <div class="custom-form-group">
-                <label for="sensor_description">Description</label>
-                <textarea id="sensor_description" cols="30" rows="10" formControlName="description"></textarea>
-            </div>
-            <button class="button" type="submit">Submit</button>
-        
-        </form>
+<div class="flex column">
+    <div class="form-wrapper">
+        <div class="form-object">
+            <form [formGroup]="customFormGroup" (ngSubmit)="onSubmiForm()">
+                <div class="custom-form-group">
+                    <label for="sensor_type">Type</label>
+                    <select formControlName="sensorType" id="sensor_type">
+                        <option value="READ">READ</option>
+                        <option value="ACTION">ACTION</option>
+                    </select>
+                </div>
+                <div class="custom-form-group">
+                    <label for="sensor_name">Name</label>
+                    <input id="sensor_name" type="text" formControlName="name" placeholder="name">
+                </div>
+                <div class="danger-zone"
+                    *ngIf="customFormGroup.get('name')?.invalid && customFormGroup.get('name')?.touched">
+                    Please provide the name.
+                </div>
+
+                <div class="custom-form-group">
+                    <label for="sensor_description">Description</label>
+                    <textarea id="sensor_description" cols="30" rows="10" formControlName="description"></textarea>
+                </div>
+                <button class="button" type="submit">Submit</button>
+
+            </form>
+        </div>
+
     </div>
+
+    <!-- Actin forms section -->
+    <div class="form-wrapper">
+        <div class="form-object" *ngIf="selectedSensorType === sensorType.ACTION">
+            <sensor-action-form></sensor-action-form>
+            <a class="button">Add action</a>
+        </div>
+    </div>
+
 </div>
 
 <ng-template #formErrorTemplate>

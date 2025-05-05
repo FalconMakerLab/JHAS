@@ -5,3 +5,8 @@ export interface ISensor {
     sensorType?: string,
     lastData?: string
 }
+
+export enum SensorType {
+    READ = 'READ',
+    ACTION = 'ACTION'
+}
