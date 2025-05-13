@@ -8,6 +8,7 @@ import {HttpResponse} from "@angular/common/http";
 import {ModalService} from "../../../core/modal/modal.service";
 import {Observable, Subscription} from "rxjs";
 import {SensorActionFormComponent} from "../../action/form/sensor-action-form.component";
+import { IAction } from "../../action/sensor-action.model";
 
 @Component({
     selector: 'sensor-form',
@@ -25,6 +26,7 @@ export class SensorFormComponent implements OnInit, OnDestroy {
     sensorForUpdateSubscription?: Subscription;
     sensorType = SensorType;
     selectedSensorType: SensorType = SensorType.READ;
+    sensorActions: IAction[] = [];
 
     constructor(
         private service: SensorService,

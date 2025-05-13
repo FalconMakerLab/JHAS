@@ -1,5 +1,5 @@
-<div class="flex column">
-    <div class="form-wrapper">
+<div class="flex row mw-100 justify-center">
+    <div class="form-wrapper mw-20">
         <div class="form-object">
             <form [formGroup]="customFormGroup" (ngSubmit)="onSubmiForm()">
                 <div class="custom-form-group">
@@ -30,10 +30,10 @@
     </div>
 
     <!-- Actin forms section -->
-    <div class="form-wrapper">
+    <div class="form-wrapper mw-20">
         <div class="form-object" *ngIf="selectedSensorType === sensorType.ACTION">
             <sensor-action-form></sensor-action-form>
-            <a class="button">Add action</a>
+            <a class="button">Save</a> 
         </div>
     </div>
 
