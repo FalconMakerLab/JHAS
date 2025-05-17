@@ -310,6 +310,19 @@ footer {
     color: v.$dark-background;
 }
 
+/*
+* Divs inside "forms-in-colum" class will be placed in column.
+* The scrallbar will be enabled when needed.
+*/
+.forms-in-column {
+  overflow-y: auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-left: 1rem; /* Optional */
+}
+
 th {
     border-bottom: 1px solid v.$primary-border;
 }
@@ -379,3 +392,17 @@ tr:nth-child(even) {
 .mw-100 {
     min-width: 100vw;
 }
+
+/**
+* Keeps the parent from expanding infinitely
+**/
+.full-height {
+  height: 100vh;
+  overflow: hidden;
+}
+
+
+.p-8 {
+    padding: 8px;
+}
+

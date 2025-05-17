@@ -12,8 +12,8 @@ export enum RequestType {
 
 export interface IAction {
     id?: string,
-    sensorName: string,
-    action: string,
+    sensorName?: string,
+    action?: string,
     query?: string,
     headers?: IHeader[],
     requestType?: RequestType

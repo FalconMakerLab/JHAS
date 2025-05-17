@@ -8,7 +8,7 @@ import {HttpResponse} from "@angular/common/http";
 import {ModalService} from "../../../core/modal/modal.service";
 import {Observable, Subscription} from "rxjs";
 import {SensorActionFormComponent} from "../../action/form/sensor-action-form.component";
-import { IAction } from "../../action/sensor-action.model";
+import {IAction} from "../../action/sensor-action.model";
 
 @Component({
     selector: 'sensor-form',
@@ -59,7 +59,18 @@ export class SensorFormComponent implements OnInit, OnDestroy {
     observerFormChanges(): void {
         this.customFormGroup.get('sensorType')?.valueChanges.subscribe(value => {
             this.selectedSensorType = value;
+            this.addEmptyActionFromIfNeeded();
         });
+    }
+
+    private addEmptyActionFromIfNeeded() {
+        if (this.sensorActions.length == 0) {
+            this.addEmptyAction();
+        }
+    }
+
+    addEmptyAction() {
+        this.sensorActions.push({});
     }
 
     observeFormUpdate(): void {

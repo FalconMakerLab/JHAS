@@ -1,4 +1,4 @@
-<div class="flex row mw-100 justify-center">
+<div class="flex row mw-100 justify-center full-height">
     <div class="form-wrapper mw-20">
         <div class="form-object">
             <form [formGroup]="customFormGroup" (ngSubmit)="onSubmiForm()">
@@ -30,12 +30,22 @@
     </div>
 
     <!-- Actin forms section -->
-    <div class="form-wrapper mw-20">
-        <div class="form-object" *ngIf="selectedSensorType === sensorType.ACTION">
-            <sensor-action-form></sensor-action-form>
-            <a class="button">Save</a> 
-        </div>
-    </div>
+
+        {{ sensorActions.length }}
+        <!-- <div class="form-object" *ngIf="selectedSensorType === sensorType.ACTION"> -->
+            
+            <!-- Empty form always at the top of the page -->
+             <div class="forms-in-column" *ngIf="selectedSensorType === sensorType.ACTION">
+                <div class="single-action-wrapper">
+                    <a class="button" (click)="addEmptyAction()">Add Another</a>
+                </div>
+                <div class="single-action-wrapper p-8" *ngFor="let action of sensorActions">
+                    <sensor-action-form></sensor-action-form>
+                </div>
+            </div>
+
+             
+        <!-- </div> -->
 
 </div>
 
