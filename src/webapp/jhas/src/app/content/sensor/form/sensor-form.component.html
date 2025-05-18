@@ -31,21 +31,23 @@
 
     <!-- Actin forms section -->
 
-        {{ sensorActions.length }}
-        <!-- <div class="form-object" *ngIf="selectedSensorType === sensorType.ACTION"> -->
-            
-            <!-- Empty form always at the top of the page -->
-             <div class="forms-in-column" *ngIf="selectedSensorType === sensorType.ACTION">
-                <div class="single-action-wrapper">
-                    <a class="button" (click)="addEmptyAction()">Add Another</a>
-                </div>
-                <div class="single-action-wrapper p-8" *ngFor="let action of sensorActions">
-                    <sensor-action-form></sensor-action-form>
-                </div>
-            </div>
+    <!-- <div class="form-object" *ngIf="selectedSensorType === sensorType.ACTION"> -->
 
-             
-        <!-- </div> -->
+    <!-- Empty form always at the top of the page -->
+    <div class="forms-in-column" *ngIf="selectedSensorType === sensorType.ACTION">
+        <div>
+            <p>Sensor has {{ sensorActions.length }} action(s)</p>
+        </div>
+        <div class="flex justify-center">
+            <a class="button button-success" (click)="addEmptyAction()">Add Action Form</a>
+        </div>
+        <div class="single-action-wrapper p-8" *ngFor="let action of sensorActions">
+            <sensor-action-form></sensor-action-form>
+        </div>
+    </div>
+
+
+    <!-- </div> -->
 
 </div>
 
