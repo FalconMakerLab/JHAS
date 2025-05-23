@@ -1,16 +1,17 @@
 import {CommonModule} from "@angular/common";
-import {Component, OnDestroy, OnInit} from "@angular/core";
+import {Component, Input, OnDestroy, OnInit} from "@angular/core";
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import {IconCloseComponent} from "../../../core/icons/close-icon.component";
 
 @Component({
   selector: 'sensor-action-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule,],
+  imports: [CommonModule, ReactiveFormsModule, IconCloseComponent],
   templateUrl: './sensor-action-form.component.html',
   styleUrl: '../action.component.scss'
 })
 export class SensorActionFormComponent implements OnInit, OnDestroy {
-  actionFormGroup!: FormGroup;
+  @Input() actionFormGroup!: FormGroup;
   isUpdate!: boolean;
 
   ngOnDestroy(): void {
@@ -21,7 +22,7 @@ export class SensorActionFormComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.isUpdate = false;
-    this.createFormGroup();
+    // this.createFormGroup();
   }
 
   createFormGroup(): void {

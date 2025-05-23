@@ -93,7 +93,7 @@ describe('SensorFormComponent', () => {
     sensorServiceSpy.createSensor.and.returnValue(of(new HttpResponse({ body: mockedSensor, status: 200 })));
     component.isUpdate = false;
 
-    component.onSubmiForm();
+    component.onSubmitForm();
 
     expect(sensorServiceSpy.createSensor).toHaveBeenCalled();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/sensor']);
@@ -115,7 +115,7 @@ describe('SensorFormComponent', () => {
     sensorServiceSpy.updateSensor.and.returnValue(of(new HttpResponse({ body: mockedSensor, status: 200 })));
     component.isUpdate = true;
 
-    component.onSubmiForm();
+    component.onSubmitForm();
 
     expect(sensorServiceSpy.updateSensor).toHaveBeenCalled();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/sensor']);
@@ -133,7 +133,7 @@ describe('SensorFormComponent', () => {
     });
 
     component.isUpdate = false;
-    component.onSubmiForm();
+    component.onSubmitForm();
 
     expect(modalServiceSpy.open).toHaveBeenCalled();
   });
@@ -142,7 +142,7 @@ describe('SensorFormComponent', () => {
     component.customFormGroup.get('name')?.setValue('');
     modalServiceSpy.open.and.returnValue(of('true'));
 
-    component.onSubmiForm();
+    component.onSubmitForm();
 
     expect(modalServiceSpy.open).toHaveBeenCalled();
   });

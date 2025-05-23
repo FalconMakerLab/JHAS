@@ -1,7 +1,8 @@
 <div class="flex row mw-100 justify-center full-height">
     <div class="form-wrapper mw-20">
-        <div class="form-object">
-            <form [formGroup]="customFormGroup" (ngSubmit)="onSubmiForm()">
+            <form [formGroup]="customFormGroup" (ngSubmit)="onSubmitForm()"
+                  class="flex row">
+              <div class="form-object">
                 <div class="custom-form-group">
                     <label for="sensor_type">Type</label>
                     <select formControlName="sensorType" id="sensor_type">
@@ -23,31 +24,24 @@
                     <textarea id="sensor_description" cols="30" rows="10" formControlName="description"></textarea>
                 </div>
                 <button class="button" type="submit">Submit</button>
+              </div>
+
+              <!-- Empty form always at the top of the page -->
+              <div class="forms-in-column" *ngIf="selectedSensorType === sensorType.ACTION" formArrayName="actions">
+                <div>
+                  <p>Sensor has {{ actionForms.length }} action(s)</p>
+                </div>
+                <div class="flex justify-center">
+                  <a class="button button-success" (click)="addEmptyAction()">Add Action Form</a>
+                </div>
+                <div class="single-action-wrapper p-8" *ngFor="let action of actionForms.controls; let i = index">
+                  <sensor-action-form [actionFormGroup]="action"></sensor-action-form>
+                </div>
+              </div>
 
             </form>
-        </div>
-
     </div>
 
-    <!-- Actin forms section -->
-
-    <!-- <div class="form-object" *ngIf="selectedSensorType === sensorType.ACTION"> -->
-
-    <!-- Empty form always at the top of the page -->
-    <div class="forms-in-column" *ngIf="selectedSensorType === sensorType.ACTION">
-        <div>
-            <p>Sensor has {{ sensorActions.length }} action(s)</p>
-        </div>
-        <div class="flex justify-center">
-            <a class="button button-success" (click)="addEmptyAction()">Add Action Form</a>
-        </div>
-        <div class="single-action-wrapper p-8" *ngFor="let action of sensorActions">
-            <sensor-action-form></sensor-action-form>
-        </div>
-    </div>
-
-
-    <!-- </div> -->
 
 </div>
 
