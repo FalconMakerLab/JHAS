@@ -57,4 +57,31 @@ describe('SensorActionFormComponent', () => {
         expect(valuesArray).toBeTruthy();
         expect(valuesArray.controls.length).toBe(1);
     });
+
+  it('should emit onActionDelete with index when index is defined', () => {
+    component.index = 2;
+    spyOn(component.onActionDelete, 'emit');
+
+    component.deleteAction();
+
+    expect(component.onActionDelete.emit).toHaveBeenCalledWith(2);
+  });
+
+  it('should emit onActionDelete if index is 0', () => {
+    component.index = 0;
+    spyOn(component.onActionDelete, 'emit');
+
+    component.deleteAction();
+
+    expect(component.onActionDelete.emit).toHaveBeenCalledWith(0);
+  });
+
+  it('should not emit onActionDelete if index is undefined', () => {
+    component.index = undefined;
+    spyOn(component.onActionDelete, 'emit');
+
+    component.deleteAction();
+
+    expect(component.onActionDelete.emit).not.toHaveBeenCalled();
+  });
 });

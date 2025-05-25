@@ -1,7 +1,11 @@
 <div class="form-wrapper mw-20">
-  <app-icon-close class="close-icon"></app-icon-close>
+  <div>
+    <button class="icon-button" type="button" (click)="deleteAction()" aria-label="Delete action">
+      <app-icon-close class="close-icon"></app-icon-close>
+    </button>
+  </div>
   <div class="form-object">
-        <form [formGroup]="actionFormGroup" (ngSubmit)="onSubmiForm()">
+        <form [formGroup]="actionFormGroup" (ngSubmit)="onSubmitForm()">
             <div class="custom-form-group">
                 <!-- TODO add sensor name from select list -->
                 <label for="sensor_name">Sensor Name</label>
@@ -17,7 +21,7 @@
             </div>
             <div class="custom-form-group">
                 <label for="request_type">Request Type</label>
-                <input id="request_type" type="text" formControlName="query" placeholder="Request Type">
+                <input id="request_type" type="text" formControlName="requestType" placeholder="Request Type">
             </div>
             <div formArrayName="headers">
                 <div *ngFor="let header of headers.controls; let i = index" [formGroupName]="i" class="form-array flex">

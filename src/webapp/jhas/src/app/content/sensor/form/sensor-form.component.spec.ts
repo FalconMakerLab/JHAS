@@ -1,6 +1,6 @@
-import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
 import {SensorFormComponent} from './sensor-form.component';
-import {ReactiveFormsModule} from '@angular/forms';
+import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Router} from '@angular/router';
 import {of, throwError} from 'rxjs';
 import {SensorService} from '../sensor.service';
@@ -15,12 +15,13 @@ describe('SensorFormComponent', () => {
   let modalServiceSpy: jasmine.SpyObj<ModalService>;
   let routerSpy: jasmine.SpyObj<Router>;
 
+
   beforeEach(async () => {
     sensorServiceSpy = jasmine.createSpyObj('SensorService', [
       'createSensor',
       'updateSensor',
-      'sensorForUpdate$',
-      'passSensorForUpdate'
+      'passSensorForUpdate',
+      'sensorForUpdate$'
     ]);
 
     modalServiceSpy = jasmine.createSpyObj('ModalService', ['open']);
@@ -35,12 +36,31 @@ describe('SensorFormComponent', () => {
       ]
     }).compileComponents();
 
+    /**
+     * Overrides the 'providers' section of @Component decorator.
+     */
+    TestBed.overrideComponent(SensorFormComponent, {
+      set: {
+        providers: [
+          { provide: ModalService, useValue: modalServiceSpy }
+        ]
+      }
+    });
+
     fixture = TestBed.createComponent(SensorFormComponent);
     component = fixture.componentInstance;
 
     sensorServiceSpy.sensorForUpdate$ = of(null);
     fixture.detectChanges();
   });
+
+  function addValidAction(component: SensorFormComponent) {
+    const actionArray = component.customFormGroup.get('sensorActions') as FormArray;
+    actionArray.push(new FormGroup({
+      name: new FormControl('Action 1', Validators.required),
+      values: new FormArray([new FormControl('v1', Validators.required)])
+    }));
+  }
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
@@ -51,15 +71,16 @@ describe('SensorFormComponent', () => {
   });
 
   it('should add an empty action if none exist on sensorType change', () => {
-    component.sensorActions = [];
     component.customFormGroup.get('sensorType')?.setValue(SensorType.ACTION);
-    expect(component.sensorActions.length).toBe(1);
+    const actions =  component.customFormGroup.get('sensorActions') as FormArray<FormGroup>;
+    expect(actions.length).toBe(1);
   });
 
   it('should not add a new action if actions already exist', () => {
-    component.sensorActions = [{}];
+    const actions =  component.customFormGroup.get('sensorActions') as FormArray<FormGroup>;
+    actions.push(new FormGroup({}))
     component.customFormGroup.get('sensorType')?.setValue(SensorType.ACTION);
-    expect(component.sensorActions.length).toBe(1);
+    expect(actions.length).toBe(1);
   });
 
   it('should patch form and set isUpdate to true when update sensor is received', () => {
@@ -78,10 +99,13 @@ describe('SensorFormComponent', () => {
   });
 
   it('should call createSensor on valid form and not update', () => {
-    component.customFormGroup.setValue({
+    addValidAction(component);
+
+    component.customFormGroup.patchValue({
       name: 'New Sensor',
       description: 'Desc',
-      sensorType: SensorType.READ
+      sensorType: SensorType.READ,
+      sensorActions: []
     });
 
     const mockedSensor: ISensor = {
@@ -100,7 +124,10 @@ describe('SensorFormComponent', () => {
   });
 
   it('should call updateSensor on valid form and isUpdate = true', () => {
-    component.customFormGroup.setValue({
+   // We need to populate formArray with at least one valid action form
+    addValidAction(component);
+
+    component.customFormGroup.patchValue({
       name: 'Updated Sensor',
       description: 'Desc',
       sensorType: SensorType.READ
@@ -121,24 +148,29 @@ describe('SensorFormComponent', () => {
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/sensor']);
   });
 
-  it('should show error modal on failed response', () => {
+  it('should show error modal on failed response', fakeAsync(() => {
+    addValidAction(component);
+
     const errorResponse = { error: { status: 'Error 500' } };
     sensorServiceSpy.createSensor.and.returnValue(throwError(() => errorResponse));
     modalServiceSpy.open.and.returnValue(of('true'));
 
-    component.customFormGroup.setValue({
+    component.customFormGroup.patchValue({
       name: 'Bad Sensor',
       description: 'Bad',
-      sensorType: SensorType.READ
+      sensorType: SensorType.READ,
     });
 
     component.isUpdate = false;
     component.onSubmitForm();
+    tick();
 
     expect(modalServiceSpy.open).toHaveBeenCalled();
-  });
+  }));
 
   it('should open error modal on invalid form submit', () => {
+    addValidAction(component);
+
     component.customFormGroup.get('name')?.setValue('');
     modalServiceSpy.open.and.returnValue(of('true'));
 
@@ -146,4 +178,6 @@ describe('SensorFormComponent', () => {
 
     expect(modalServiceSpy.open).toHaveBeenCalled();
   });
+
+
 });

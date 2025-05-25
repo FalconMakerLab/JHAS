@@ -1,5 +1,5 @@
 import {CommonModule} from "@angular/common";
-import {Component, Input, OnDestroy, OnInit} from "@angular/core";
+import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from "@angular/core";
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {IconCloseComponent} from "../../../core/icons/close-icon.component";
 
@@ -11,7 +11,15 @@ import {IconCloseComponent} from "../../../core/icons/close-icon.component";
   styleUrl: '../action.component.scss'
 })
 export class SensorActionFormComponent implements OnInit, OnDestroy {
+  /**
+   * Form group created in component or passed by parent form.
+   */
   @Input() actionFormGroup!: FormGroup;
+  /**
+   * Index of actionFormGroup when it was passed by parent form.
+   */
+  @Input() index?: number;
+  @Output() onActionDelete: EventEmitter<number> = new EventEmitter();
   isUpdate!: boolean;
 
   ngOnDestroy(): void {
@@ -22,7 +30,7 @@ export class SensorActionFormComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.isUpdate = false;
-    // this.createFormGroup();
+    this.createFormGroup();
   }
 
   createFormGroup(): void {
@@ -61,8 +69,13 @@ export class SensorActionFormComponent implements OnInit, OnDestroy {
   }
 
 
-  onSubmiForm(): void {
+  onSubmitForm(): void {
 
   }
 
+  deleteAction() {
+    if (this.index != undefined) {
+      this.onActionDelete.emit(this.index);
+    }
+  }
 }

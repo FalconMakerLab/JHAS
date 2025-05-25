@@ -27,7 +27,7 @@
               </div>
 
               <!-- Empty form always at the top of the page -->
-              <div class="forms-in-column" *ngIf="selectedSensorType === sensorType.ACTION" formArrayName="actions">
+              <div class="forms-in-column" *ngIf="selectedSensorType === sensorType.ACTION" formArrayName="sensorActions">
                 <div>
                   <p>Sensor has {{ actionForms.length }} action(s)</p>
                 </div>
@@ -35,7 +35,7 @@
                   <a class="button button-success" (click)="addEmptyAction()">Add Action Form</a>
                 </div>
                 <div class="single-action-wrapper p-8" *ngFor="let action of actionForms.controls; let i = index">
-                  <sensor-action-form [actionFormGroup]="action"></sensor-action-form>
+                  <sensor-action-form [actionFormGroup]="action" [index]="i" (onActionDelete)="deleteAction($event)"></sensor-action-form>
                 </div>
               </div>
 

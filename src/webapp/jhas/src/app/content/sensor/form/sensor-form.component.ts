@@ -10,135 +10,139 @@ import {Observable, Subscription} from "rxjs";
 import {SensorActionFormComponent} from "../../action/form/sensor-action-form.component";
 
 @Component({
-    selector: 'sensor-form',
-    standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, SensorActionFormComponent],
-    templateUrl: './sensor-form.component.html',
-    styleUrl: './sensor-form.component.scss',
-    providers: [ModalService]
+  selector: 'sensor-form',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, SensorActionFormComponent],
+  templateUrl: './sensor-form.component.html',
+  styleUrl: './sensor-form.component.scss',
+  providers: [ModalService]
 })
 export class SensorFormComponent implements OnInit, OnDestroy {
-    @ViewChild('formErrorTemplate') formErrorTemplate!: TemplateRef<any>;
-    customFormGroup!: FormGroup;
+  @ViewChild('formErrorTemplate') formErrorTemplate!: TemplateRef<any>;
+  customFormGroup!: FormGroup;
 
-    isUpdate!: boolean;
-    sensorForUpdateSubscription?: Subscription;
-    sensorType = SensorType;
-    selectedSensorType: SensorType = SensorType.READ;
+  isUpdate!: boolean;
+  sensorForUpdateSubscription?: Subscription;
+  sensorType = SensorType;
+  selectedSensorType: SensorType = SensorType.READ;
 
-    constructor(
-        private service: SensorService,
-        private router: Router,
-        private modalService: ModalService
-    ){}
+  constructor(
+    private service: SensorService,
+    private router: Router,
+    private modalService: ModalService
+  ) {
+  }
 
-    ngOnDestroy(): void {
-        if (this.sensorForUpdateSubscription) {
-            this.sensorForUpdateSubscription.unsubscribe();
-        }
+  ngOnDestroy(): void {
+    if (this.sensorForUpdateSubscription) {
+      this.sensorForUpdateSubscription.unsubscribe();
     }
+  }
 
-    ngOnInit(): void {
-        this.isUpdate = false;
-        this.createFormGroup();
-        this.observerFormChanges();
-        this.observeFormUpdate();
+  ngOnInit(): void {
+    this.isUpdate = false;
+    this.createFormGroup();
+    this.observerFormChanges();
+    this.observeFormUpdate();
+  }
+
+  get actionForms(): FormArray<FormGroup> {
+    return this.customFormGroup.get('sensorActions') as FormArray<FormGroup>;
+  }
+
+  createFormGroup(): void {
+    this.customFormGroup = new FormGroup({
+      name: new FormControl('', [Validators.required]),
+      description: new FormControl(''),
+      sensorType: new FormControl(this.selectedSensorType),
+      sensorActions: new FormArray([])
+    })
+  }
+
+  observerFormChanges(): void {
+    this.customFormGroup.get('sensorType')?.valueChanges.subscribe(value => {
+      this.selectedSensorType = value;
+      this.addEmptyActionFromIfNeeded();
+    });
+  }
+
+  private addEmptyActionFromIfNeeded() {
+    if (this.actionForms.length == 0) {
+      this.addEmptyAction();
     }
+  }
 
-    get actionForms(): FormArray<FormGroup> {
-      return this.customFormGroup.get('sensorActions') as FormArray<FormGroup>;
-    }
+  addEmptyAction() {
+    const actionGroup = new FormGroup({
+      id: new FormControl(''),
+      sensorName: new FormControl('', [Validators.required]),
+      action: new FormControl('', [Validators.required]),
+      query: new FormControl(''),
+      headers: new FormArray([]),
+      requestType: new FormControl('')
+    });
+    this.actionForms.push(actionGroup);
+  }
 
-    // TODO handle delete action event
-    createFormGroup(): void {
-        this.customFormGroup = new FormGroup({
-          name: new FormControl('', [Validators.required]),
-          description: new FormControl(''),
-          sensorType: new FormControl(''),
-          sensorActions: new FormArray([])
-        })
-        this.customFormGroup.get('sensorType')?.setValue(this.selectedSensorType);
-    }
+  deleteAction($event: number) {
+    this.actionForms.removeAt($event);
+  }
 
-    observerFormChanges(): void {
-        this.customFormGroup.get('sensorType')?.valueChanges.subscribe(value => {
-            this.selectedSensorType = value;
-            this.addEmptyActionFromIfNeeded();
+  observeFormUpdate(): void {
+    this.sensorForUpdateSubscription = this.service.sensorForUpdate$.subscribe(sensor => {
+      if (sensor) {
+        this.customFormGroup.patchValue({
+          name: sensor.name,
+          description: sensor.description,
+          sensorType: sensor.sensorType,
+          sensorActions: sensor.sensorActions
         });
-    }
+        this.isUpdate = true;
+        this.service.passSensorForUpdate(null);
+      }
+    });
+  }
 
-    private addEmptyActionFromIfNeeded() {
-        if (this.actionForms.length == 0) {
-            this.addEmptyAction();
-        }
+  onSubmitForm(): void {
+    if (this.customFormGroup.valid) {
+      this.delegateSaveMethod();
+    } else {
+      this.openFormErrorModal();
     }
+  }
 
-    addEmptyAction() {
-        const actionGroup = new FormGroup({
-          id: new FormControl(''),
-          sensorName: new FormControl('', [Validators.required]),
-          action: new FormControl('', [Validators.required]),
-          query: new FormControl(''),
-          headers: new FormArray([]),
-          requestType: new FormControl('')
-        });
-        this.actionForms.push(actionGroup);
+  delegateSaveMethod(): void {
+    const sensorFromForm = this.createFromForm();
+    let serviceResponse$: Observable<HttpResponse<ISensor>>;
+    if (this.isUpdate) {
+      serviceResponse$ = this.service.updateSensor(sensorFromForm);
+    } else {
+      serviceResponse$ = this.service.createSensor(sensorFromForm);
     }
+    this.subscribeServiceResponse(serviceResponse$);
+  }
 
-    observeFormUpdate(): void {
-        this.sensorForUpdateSubscription = this.service.sensorForUpdate$.subscribe(sensor => {
-            if (sensor) {
-                this.customFormGroup.patchValue({
-                    name: sensor.name,
-                    description: sensor.description,
-                    sensorType: sensor.sensorType,
-                    actions: sensor.sensorActions
-                });
-                this.isUpdate = true;
-                this.service.passSensorForUpdate(null);
-            }
-        });
-    }
+  openFormErrorModal(): void {
+    this.modalService.open(this.formErrorTemplate, {size: 'md', title: 'Sensor Form', showSubmit: true})
+      .subscribe();
+  }
 
-    onSubmitForm(): void {
-        if (this.customFormGroup.valid) {
-            this.delegateSaveMethod();
-        } else {
-            this.openFormErrorModal();
-        }
+  private createFromForm(): ISensor {
+    return {
+      name: this.customFormGroup.get('name')?.value,
+      description: this.customFormGroup.get('description')?.value,
+      sensorType: this.customFormGroup.get('sensorType')?.value,
+      sensorActions: this.customFormGroup.get('sensorActions')?.value
     }
+  }
 
-    delegateSaveMethod(): void {
-        const sensorFromForm = this.createFromForm();
-        let  serviceResponse$: Observable<HttpResponse<ISensor>>;
-        if (this.isUpdate) {
-            serviceResponse$ = this.service.updateSensor(sensorFromForm);
-        } else {
-            serviceResponse$ = this.service.createSensor(sensorFromForm);
-        }
-        this.subscribeServiceResponse(serviceResponse$);
-    }
+  private subscribeServiceResponse(res$: Observable<HttpResponse<ISensor>>): void {
+    res$.subscribe({
+      next: () => this.router.navigate(['/sensor']),
+      error: (errorResp) => {
+        this.modalService.open(this.formErrorTemplate, {size: 'md', title: errorResp.error.status, showSubmit: true})
+      }
+    })
+  }
 
-    openFormErrorModal(): void {
-        this.modalService.open(this.formErrorTemplate, {size: 'md', title: 'Sensor Form', showSubmit: true})
-        .subscribe();
-    }
-
-    private createFromForm(): ISensor {
-        return {
-            name: this.customFormGroup.get('name')?.value,
-            description: this.customFormGroup.get('description')?.value,
-            sensorType: this.customFormGroup.get('sensorType')?.value,
-            sensorActions: this.customFormGroup.get('sensorActions')?.value
-        }
-    }
-
-    private subscribeServiceResponse(res$: Observable<HttpResponse<ISensor>>): void {
-        res$.subscribe({
-            next: () => this.router.navigate(['/sensor']),
-            error: (errorResp) => {
-                this.modalService.open(this.formErrorTemplate, {size: 'md', title: errorResp.error.status, showSubmit: true})
-            }
-        })
-    }
 }

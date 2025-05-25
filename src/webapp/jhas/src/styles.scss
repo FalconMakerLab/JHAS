@@ -72,6 +72,17 @@
     margin-top: auto;
 }
 
+.icon-button {
+  background: none;
+  border: none;
+  padding: 0.5rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
 input {
     height: 3vh;
 }
