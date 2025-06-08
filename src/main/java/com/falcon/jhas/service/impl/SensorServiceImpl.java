@@ -3,6 +3,7 @@ package com.falcon.jhas.service.impl;
 import com.falcon.jhas.domain.Sensor;
 import com.falcon.jhas.domain.enumeration.SensorType;
 import com.falcon.jhas.dto.SensorActionForReturnDTO;
+import com.falcon.jhas.dto.SensorActionFromClientDTO;
 import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.dto.SensorForSaveDTO;
 import com.falcon.jhas.repository.SensorRepo;
@@ -15,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
@@ -45,6 +47,25 @@ public class SensorServiceImpl implements SensorService {
             Sensor sensorForSave = SensorFactory.createForSave(sensorDTO, currentTime);
             return sensorRepo.save(sensorForSave);
         })).map(SensorForReturnDTO::from);
+    }
+
+    @Override
+    public Mono<SensorForReturnDTO> saveWithActions(SensorForSaveDTO sensorDTO) {
+        log.info("Request for save sensor with actions: {}", sensorDTO);
+        return save(sensorDTO)
+                .flatMap(sensorForReturnDTO -> {
+                    List<SensorActionFromClientDTO> actions = sensorDTO.sensorActions();
+
+                    if (actions == null || actions.isEmpty()) {
+                        return Mono.just(sensorForReturnDTO);
+                    }
+
+                    return Flux.fromIterable(actions)
+                            .flatMap(sensorActionService::save)
+                            .collectList()
+                            .map(savedActions ->
+                                    SensorForReturnDTO.from(sensorForReturnDTO, savedActions));
+                });
     }
 
     @Override

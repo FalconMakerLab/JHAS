@@ -72,7 +72,7 @@ class SensorServiceImplTest {
         Mockito.doReturn(Mono.just(expectedSensorForSave)).when(sensorRepoMock).save(any());
 
         // WHEN
-        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(new SensorForSaveDTO(NAME, DESCRIPTION, SENSOR_TYPE));
+        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(SensorForSaveDTO.createBase(NAME, DESCRIPTION, SENSOR_TYPE));
 
         StepVerifier.create(sensorForReturnDTO)
                 .expectNext(SensorForReturnDTO.from(expectedSensorForSave))
@@ -101,7 +101,7 @@ class SensorServiceImplTest {
         Mockito.doReturn(Mono.just(sensorReturnedAfterSave)).when(sensorRepoMock).save(any());
 
         // WHEN
-        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(new SensorForSaveDTO(NAME, updatedDescription, SENSOR_TYPE));
+        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(SensorForSaveDTO.createBase(NAME, updatedDescription, SENSOR_TYPE));
 
         StepVerifier.create(sensorForReturnDTO)
                 .expectNext(SensorForReturnDTO.from(defaultSensor))
@@ -126,7 +126,7 @@ class SensorServiceImplTest {
         Mockito.doReturn(Mono.just(expectedSensorForSave)).when(sensorRepoMock).save(any());
 
         // WHEN
-        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(new SensorForSaveDTO(NAME, DESCRIPTION, SENSOR_TYPE));
+        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(SensorForSaveDTO.createBase(NAME, DESCRIPTION, SENSOR_TYPE));
 
         StepVerifier.create(sensorForReturnDTO)
                 .verifyError(RuntimeException.class);
@@ -145,7 +145,7 @@ class SensorServiceImplTest {
         Mockito.doReturn(Mono.error(new RuntimeException("error"))).when(sensorRepoMock).save(any());
 
         // WHEN
-        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(new SensorForSaveDTO(NAME, DESCRIPTION, SENSOR_TYPE));
+        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(SensorForSaveDTO.createBase(NAME, DESCRIPTION, SENSOR_TYPE));
 
         StepVerifier.create(sensorForReturnDTO)
                 .verifyError(RuntimeException.class);
@@ -158,7 +158,7 @@ class SensorServiceImplTest {
     @Test
     void delete() {
         // GIVEN
-        SensorForSaveDTO sensorForDelete = new SensorForSaveDTO(defaultSensor.getName(), defaultSensor.getDescription(),
+        SensorForSaveDTO sensorForDelete = SensorForSaveDTO.createBase(defaultSensor.getName(), defaultSensor.getDescription(),
                 defaultSensor.getSensorType());
         Mockito.doReturn(Mono.empty()).when(sensorRepoMock).deleteById(anyString());
 
@@ -174,7 +174,7 @@ class SensorServiceImplTest {
     @Test
     void deleteWithError() {
         // GIVEN
-        SensorForSaveDTO sensorForDelete = new SensorForSaveDTO(defaultSensor.getName(), defaultSensor.getDescription(),
+        SensorForSaveDTO sensorForDelete = SensorForSaveDTO.createBase(defaultSensor.getName(), defaultSensor.getDescription(),
                 defaultSensor.getSensorType());
         Mockito.doReturn(Mono.error(new RuntimeException("error"))).when(sensorRepoMock).deleteById(anyString());
 

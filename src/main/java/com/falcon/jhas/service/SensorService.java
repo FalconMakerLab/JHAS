@@ -10,6 +10,8 @@ public interface SensorService {
 
     Mono<SensorForReturnDTO> save(SensorForSaveDTO sensorDTO);
 
+    Mono<SensorForReturnDTO> saveWithActions(SensorForSaveDTO sensorDTO);
+
     Mono<Void> delete(SensorForSaveDTO sensorForSaveDTO);
 
     Mono<SensorForReturnDTO> updateLastSeenByCurrentTime(String name);

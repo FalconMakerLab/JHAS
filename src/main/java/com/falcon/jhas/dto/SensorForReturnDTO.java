@@ -8,7 +8,7 @@ import java.util.List;
 
 public record SensorForReturnDTO(String name, String description, Instant creationDate, Instant lastSeen,
                                  SensorType sensorType, String lastData, String uomForLastData,
-                                 List<SensorActionForReturnDTO> sensorActions) {
+                                 List<SensorActionForReturnDTO> sensorActions) implements BaseSensorDTO {
     public static SensorForReturnDTO from(Sensor sensor) {
         return new SensorForReturnDTO(sensor.getName(), sensor.getDescription(), sensor.getCreationDate(),
                 sensor.getLastSeen(), sensor.getSensorType(), sensor.getLastData(), sensor.getUomForLastData(),
@@ -19,5 +19,12 @@ public record SensorForReturnDTO(String name, String description, Instant creati
         return new SensorForReturnDTO(sensor.getName(), sensor.getDescription(), sensor.getCreationDate(),
                 sensor.getLastSeen(), sensor.getSensorType(), sensor.getLastData(), sensor.getUomForLastData(),
                 sensorActions);
+    }
+
+    public static SensorForReturnDTO from(SensorForReturnDTO sensor, List<SensorActionForReturnDTO> sensorActions) {
+        return new SensorForReturnDTO(
+                sensor.name(), sensor.description(), sensor.creationDate(), sensor.lastSeen(),
+                sensor.sensorType(), sensor.lastData(), sensor.uomForLastData(), sensorActions
+        );
     }
 }

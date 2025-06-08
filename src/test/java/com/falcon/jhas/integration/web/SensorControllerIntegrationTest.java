@@ -63,7 +63,7 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
                 .lastSeen(yesterday).sensorType(sensorType).build();
         sensorRepo.save(sensorBeforeSave).block();
 
-        SensorForSaveDTO sensorForUpdate = new SensorForSaveDTO(name, updatedDescription, sensorType);
+        SensorForSaveDTO sensorForUpdate = SensorForSaveDTO.createBase(name, updatedDescription, sensorType);
 
         webTestClient.put().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT).build())
                 .accept(MediaType.APPLICATION_JSON)
@@ -92,7 +92,7 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
         final String name = "Humidity";
         final String description = "Room";
         final SensorType sensorType = SensorType.READ;
-        SensorForSaveDTO sensorForSaveDTO = new SensorForSaveDTO(name, description, sensorType);
+        SensorForSaveDTO sensorForSaveDTO = SensorForSaveDTO.createBase(name, description, sensorType);
 
         webTestClient.post().uri(uriBuilder -> uriBuilder.path(API_ENDPOINT).build())
                 .accept(MediaType.APPLICATION_JSON)
