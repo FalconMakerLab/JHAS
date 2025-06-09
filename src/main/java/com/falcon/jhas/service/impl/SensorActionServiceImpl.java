@@ -65,8 +65,7 @@ public class SensorActionServiceImpl implements SensorActionService {
         return sensorActionRepo.findById(actionId)
                 .flatMap(sensorAction -> buildRequest(sensorAction)
                         .retrieve()
-                        .bodyToMono(new ParameterizedTypeReference<>() {
-                        }));
+                        .bodyToMono(new ParameterizedTypeReference<>() {}));
     }
 
     @Override

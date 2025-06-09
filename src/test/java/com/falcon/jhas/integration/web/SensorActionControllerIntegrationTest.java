@@ -8,6 +8,9 @@ import com.falcon.jhas.dto.SensorActionFromClientDTO;
 import com.falcon.jhas.integration.AbstractMongoContainerTest;
 import com.falcon.jhas.repository.SensorActionRepo;
 import com.github.dockerjava.zerodep.shaded.org.apache.hc.core5.http.ContentType;
+import com.github.tomakehurst.wiremock.client.WireMock;
+import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
+import com.github.tomakehurst.wiremock.junit5.WireMockTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -20,14 +23,16 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import java.util.List;
-import java.util.Map;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@WireMockTest
 public class SensorActionControllerIntegrationTest extends AbstractMongoContainerTest {
 
     @Autowired
@@ -189,26 +194,89 @@ public class SensorActionControllerIntegrationTest extends AbstractMongoContaine
     }
 
     @Test
-    @Disabled
-    void shouldExecuteSensorAction() {
+    void shouldExecuteSensorAction_withSuccessAction(WireMockRuntimeInfo wireMockRuntimeInfo) {
+        String baseUrl = wireMockRuntimeInfo.getHttpBaseUrl();
+
+        WireMock.stubFor(get(urlPathEqualTo("/switch-one/on"))
+                .withHeader(AUTHORIZATION, equalTo("Bearer token"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"status\": \"success\"}")));
+
+
         SensorAction sensorAction = new SensorAction.Builder()
                 .sensorName("sensor-1-action")
                 .action("Turn On")
-                .query("http://192.168.0.12:80/switch-one/on")
+                .query(baseUrl + "/switch-one/on")
                 .requestType(RequestType.GET)
                 .headers(List.of(ActionHeader.create("Authorization", List.of("Bearer token"))))
                 .build();
 
-        // TODO wiremock needed
-
         SensorAction savedAction = sensorActionRepository.save(sensorAction).block();
         assertThat(savedAction).isNotNull();
+
+        record responseObject(String status) { }
 
         webTestClient.put()
                 .uri("/api/sensor-action/execute/" + savedAction.getId())
                 .exchange()
                 .expectStatus().isOk()
-                .expectBody(Map.class)
-                .value(response -> assertThat(response).containsKey("status"));
+                .expectBody(responseObject.class)
+                .value(response -> assertThat(response.status()).isEqualTo("success"));
     }
+
+    @Test
+    @Disabled
+    void shouldHandleWireMockErrorResponses(WireMockRuntimeInfo wireMockRuntimeInfo) {
+        String baseUrl = wireMockRuntimeInfo.getHttpBaseUrl();
+
+        // Simulate WireMock returning a 400 error
+        WireMock.stubFor(get(urlPathEqualTo("/switch-one/on"))
+                .withHeader(AUTHORIZATION, equalTo("Bearer token"))
+                .willReturn(aResponse()
+                        .withStatus(400)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"error\": \"Bad Request\"}")));
+
+        SensorAction sensorActionWithBadRequest = new SensorAction.Builder()
+                .sensorName("sensor-1-action")
+                .action("Turn On")
+                .query(baseUrl + "/switch-one/on")
+                .requestType(RequestType.GET)
+                .headers(List.of(ActionHeader.create("Authorization", List.of("Bearer token"))))
+                .build();
+
+        SensorAction savedBadRequestAction = sensorActionRepository.save(sensorActionWithBadRequest).block();
+        assertThat(savedBadRequestAction).isNotNull();
+
+        webTestClient.put()
+                .uri("/api/sensor-action/execute/" + savedBadRequestAction.getId())
+                .exchange()
+                .expectStatus().isBadRequest();
+    }
+
+    @Test
+    @Disabled
+    void shouldHandleWireMockConnectionErrors() {
+        // Use a non-existent host to simulate connection failure
+        String unreachableUrl = "http://localhost:9999/switch-one/on";
+
+        SensorAction sensorActionWithConnectionError = new SensorAction.Builder()
+                .sensorName("sensor-1-action")
+                .action("Turn On")
+                .query(unreachableUrl)
+                .requestType(RequestType.GET)
+                .headers(List.of(ActionHeader.create("Authorization", List.of("Bearer token"))))
+                .build();
+
+        SensorAction savedConnectionErrorAction = sensorActionRepository.save(sensorActionWithConnectionError).block();
+        assertThat(savedConnectionErrorAction).isNotNull();
+
+        webTestClient.put()
+                .uri("/api/sensor-action/execute/" + savedConnectionErrorAction.getId())
+                .exchange()
+                .expectStatus().is5xxServerError();
+    }
+
 }
