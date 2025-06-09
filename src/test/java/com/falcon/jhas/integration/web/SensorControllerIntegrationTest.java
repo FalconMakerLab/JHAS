@@ -1,9 +1,12 @@
 package com.falcon.jhas.integration.web;
 
+import com.falcon.jhas.domain.ActionHeader;
 import com.falcon.jhas.domain.Sensor;
 import com.falcon.jhas.domain.SensorAction;
+import com.falcon.jhas.domain.enumeration.RequestType;
 import com.falcon.jhas.domain.enumeration.SensorType;
 import com.falcon.jhas.dto.SensorActionForReturnDTO;
+import com.falcon.jhas.dto.SensorActionFromClientDTO;
 import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.dto.SensorForSaveDTO;
 import com.falcon.jhas.integration.AbstractMongoContainerTest;
@@ -48,6 +51,7 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
     @BeforeEach
     public void beforeEach() {
         sensorRepo.deleteAll().block();
+        sensorActionRepo.deleteAll().block();
     }
 
     @Test
@@ -80,7 +84,7 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
         List<Sensor> sensorsList = sensorRepo.findAll().collectList().block();
         assert sensorsList != null;
         assertThat(sensorsList.size()).isEqualTo(1);
-        Sensor sensor = sensorsList.get(0);
+        Sensor sensor = sensorsList.getFirst();
         assertThat(sensor.getName()).isEqualTo(name);
         assertThat(sensor.getDescription()).isEqualTo(updatedDescription);
         assertThat(InstantUtil.isEqualToTheMillis(sensor.getCreationDate(), yesterday)).isTrue();
@@ -108,10 +112,85 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
         List<Sensor> sensorsList = sensorRepo.findAll().collectList().block();
         assert sensorsList != null;
         assertThat(sensorsList.size()).isEqualTo(1);
-        Sensor sensor = sensorsList.get(0);
+        Sensor sensor = sensorsList.getFirst();
         assertThat(sensor.getName()).isEqualTo(name);
         assertThat(sensor.getDescription()).isEqualTo(description);
         assertThat(InstantUtil.isEqualToTheMinuteToNow(sensor.getCreationDate())).isTrue();
+    }
+
+    @Test
+    void createNewSensorWithActions() {
+        // Prepare data
+        final String sensorName = "Humidity";
+        final String description = "Room";
+        final SensorType sensorType = SensorType.READ;
+
+        // List of actions to associate with the sensor
+        List<SensorActionFromClientDTO> actions = List.of(
+                new SensorActionFromClientDTO(
+                        null, // id will be auto-generated
+                        sensorName,
+                        "ACTION_1",
+                        "http://192.168.0.12:80/switch-one/on",
+                        List.of(ActionHeader.create("Accept", List.of("application/json"))),
+                        RequestType.GET
+                ),
+                new SensorActionFromClientDTO(
+                        null,
+                        sensorName,
+                        "ACTION_2",
+                        "http://192.168.0.12:80/switch-two/off",
+                        List.of(ActionHeader.create("Content-Type", List.of("application/json"))),
+                        RequestType.POST
+                )
+        );
+
+        // Create DTO for sensor with actions
+        SensorForSaveDTO sensorForSaveDTO = SensorForSaveDTO.createWithActions(sensorName, description, sensorType, actions);
+
+        // Perform the POST request
+        webTestClient.post()
+                .uri(uriBuilder -> uriBuilder.path(API_ENDPOINT).build())
+                .accept(MediaType.APPLICATION_JSON)
+                .body(Mono.just(sensorForSaveDTO), SensorForSaveDTO.class)
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody(SensorForReturnDTO.class)
+                .value(sensor -> {
+                    // Assertions for the returned SensorForReturnDTO
+                    assertThat(sensor.name()).isEqualTo(sensorName);
+                    assertThat(sensor.description()).isEqualTo(description);
+                    assertThat(sensor.sensorType()).isEqualTo(sensorType);
+                    assertThat(InstantUtil.isEqualToTheMinuteToNow(sensor.creationDate())).isTrue();
+                });
+
+        // Validate that the sensor was saved in the repository
+        List<Sensor> sensorsList = sensorRepo.findAll().collectList().block();
+        assertThat(sensorsList).isNotNull();
+        assertThat(sensorsList.size()).isEqualTo(1);
+        Sensor sensor = sensorsList.getFirst();
+        assertThat(sensor.getName()).isEqualTo(sensorName);
+        assertThat(sensor.getDescription()).isEqualTo(description);
+        assertThat(sensor.getSensorType()).isEqualTo(sensorType);
+        assertThat(InstantUtil.isEqualToTheMinuteToNow(sensor.getCreationDate())).isTrue();
+
+        // Validate that the actions were saved in SensorActionRepo
+        List<SensorAction> actionsList = sensorActionRepo.findAll().collectList().block();
+        assertThat(actionsList).isNotNull();
+        assertThat(actionsList.size()).isEqualTo(actions.size());
+
+        // Validate each action
+        for (SensorActionFromClientDTO expectedAction : actions) {
+            assertThat(
+                    actionsList.stream().anyMatch(savedAction ->
+                            savedAction.getSensorName().equals(expectedAction.sensorName())
+                                    && savedAction.getAction().equals(expectedAction.action())
+                                    && savedAction.getQuery().equals(expectedAction.query())
+                                    && savedAction.getHeaders().equals(expectedAction.headers())
+                                    && savedAction.getRequestType() == expectedAction.requestType()
+                    )
+            ).isTrue();
+        }
     }
 
     @Test
@@ -137,9 +216,9 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
                 .expectHeader().valueEquals(PaginationUtil.TOTAL_SIZE_HEADER, 300)
                 .expectBodyList(SensorForReturnDTO.class).value(list -> {
                     assertThat(list.size()).isEqualTo(30);
-                    assertThat(list.get(0).name()).isEqualTo(firstSensorName);
-                    assertThat(list.get(0).description()).isEqualTo(firstSensorDesc);
-                    assertThat(list.get(0).sensorType()).isEqualTo(firstSensorType);
+                    assertThat(list.getFirst().name()).isEqualTo(firstSensorName);
+                    assertThat(list.getFirst().description()).isEqualTo(firstSensorDesc);
+                    assertThat(list.getFirst().sensorType()).isEqualTo(firstSensorType);
                 });
     }
 
@@ -179,7 +258,7 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
                 .expectHeader().valueEquals(PaginationUtil.TOTAL_SIZE_HEADER, 2)
                 .expectBodyList(SensorForReturnDTO.class).value(list -> {
                     assertThat(list.size()).isEqualTo(1);
-                    SensorForReturnDTO sensorForReturnDTO = list.get(0);
+                    SensorForReturnDTO sensorForReturnDTO = list.getFirst();
                     assertThat(sensorForReturnDTO.name()).isEqualTo(secondSensorName);
                     assertThat(sensorForReturnDTO.description()).isEqualTo(secondSensorDesc);
                     assertThat(sensorForReturnDTO.sensorType()).isEqualTo(secondSensorType);
@@ -188,7 +267,7 @@ public class SensorControllerIntegrationTest extends AbstractMongoContainerTest 
 
                     List<SensorActionForReturnDTO> actions = sensorForReturnDTO.sensorActions();
                     assertThat(actions.size()).isEqualTo(1);
-                    SensorActionForReturnDTO actionForReturnDTO = actions.get(0);
+                    SensorActionForReturnDTO actionForReturnDTO = actions.getFirst();
                     assertThat(actionForReturnDTO.sensorName()).isEqualTo(secondSensorName);
                     assertThat(actionForReturnDTO.action()).isEqualTo(action.getAction());
                     assertThat(actionForReturnDTO.id()).isEqualTo(action.getId());
