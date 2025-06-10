@@ -231,7 +231,6 @@ public class SensorActionControllerIntegrationTest extends AbstractMongoContaine
     void shouldHandleWireMockErrorResponses(WireMockRuntimeInfo wireMockRuntimeInfo) {
         String baseUrl = wireMockRuntimeInfo.getHttpBaseUrl();
 
-        // Simulate WireMock returning a 400 error
         WireMock.stubFor(get(urlPathEqualTo("/switch-one/on"))
                 .withHeader(AUTHORIZATION, equalTo("Bearer token"))
                 .willReturn(aResponse()
@@ -257,7 +256,6 @@ public class SensorActionControllerIntegrationTest extends AbstractMongoContaine
     }
 
     @Test
-    @Disabled
     void shouldHandleWireMockConnectionErrors() {
         // Use a non-existent host to simulate connection failure
         String unreachableUrl = "http://localhost:9999/switch-one/on";

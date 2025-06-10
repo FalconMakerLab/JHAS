@@ -6,6 +6,7 @@ import com.falcon.jhas.dto.SensorActionForReturnDTO;
 import com.falcon.jhas.dto.SensorActionFromClientDTO;
 import com.falcon.jhas.repository.SensorActionRepo;
 import com.falcon.jhas.service.SensorActionService;
+import com.falcon.jhas.service.exception.ActionExecutionException;
 import com.falcon.jhas.service.factory.SensorActionFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,7 +66,11 @@ public class SensorActionServiceImpl implements SensorActionService {
         return sensorActionRepo.findById(actionId)
                 .flatMap(sensorAction -> buildRequest(sensorAction)
                         .retrieve()
-                        .bodyToMono(new ParameterizedTypeReference<>() {}));
+                        .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {}))
+                .onErrorResume(exception -> {
+                    String exMessage = exception.getMessage();
+                    return Mono.error( new ActionExecutionException("Error while action execution", exMessage));
+                });
     }
 
     @Override
