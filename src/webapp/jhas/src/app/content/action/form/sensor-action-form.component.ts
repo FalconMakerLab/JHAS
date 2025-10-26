@@ -12,7 +12,7 @@ import {IconCloseComponent} from "../../../core/icons/close-icon.component";
 })
 export class SensorActionFormComponent implements OnInit, OnDestroy {
   /**
-   * Form group created in component or passed by parent form.
+   * Form group created in a component or passed by parent form.
    */
   @Input() actionFormGroup!: FormGroup;
   /**
@@ -30,18 +30,23 @@ export class SensorActionFormComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.isUpdate = false;
-    this.createFormGroup();
+    this.createFormGroupIfNotAddedByParentView();
   }
 
-  createFormGroup(): void {
-    this.actionFormGroup = new FormGroup({
-      id: new FormControl(''),
-      sensorName: new FormControl('', [Validators.required]),
-      action: new FormControl('', [Validators.required]),
-      query: new FormControl(''),
-      headers: new FormArray([]),
-      requestType: new FormControl('')
-    })
+  createFormGroupIfNotAddedByParentView(): void {
+    if (!this.actionFormGroup) {
+      this.actionFormGroup = new FormGroup({
+        id: new FormControl(''),
+        sensorName: new FormControl('', [Validators.required]),
+        action: new FormControl('', [Validators.required]),
+        query: new FormControl(''),
+        headers: new FormArray([]),
+        requestType: new FormControl('')
+      })
+      return;
+    } else {
+      this.actionFormGroup.get('sensorName')?.disable({onlySelf: true});
+    }
   }
 
   get headers(): FormArray {

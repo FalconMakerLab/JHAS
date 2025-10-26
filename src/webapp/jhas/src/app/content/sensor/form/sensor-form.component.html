@@ -1,6 +1,6 @@
 <div class="flex row mw-100 justify-center full-height">
     <div class="form-wrapper mw-20">
-            <form [formGroup]="customFormGroup" (ngSubmit)="onSubmitForm()"
+            <form [formGroup]="sensorFormGroup" (ngSubmit)="onSubmitForm()"
                   class="flex row">
               <div class="form-object">
                 <div class="custom-form-group">
@@ -15,7 +15,7 @@
                     <input id="sensor_name" type="text" formControlName="name" placeholder="name">
                 </div>
                 <div class="danger-zone"
-                    *ngIf="customFormGroup.get('name')?.invalid && customFormGroup.get('name')?.touched">
+                    *ngIf="sensorFormGroup.get('name')?.invalid && sensorFormGroup.get('name')?.touched">
                     Please provide the name.
                 </div>
 

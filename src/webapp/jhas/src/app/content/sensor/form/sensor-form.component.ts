@@ -19,7 +19,7 @@ import {SensorActionFormComponent} from "../../action/form/sensor-action-form.co
 })
 export class SensorFormComponent implements OnInit, OnDestroy {
   @ViewChild('formErrorTemplate') formErrorTemplate!: TemplateRef<any>;
-  customFormGroup!: FormGroup;
+  sensorFormGroup!: FormGroup;
 
   isUpdate!: boolean;
   sensorForUpdateSubscription?: Subscription;
@@ -47,11 +47,11 @@ export class SensorFormComponent implements OnInit, OnDestroy {
   }
 
   get actionForms(): FormArray<FormGroup> {
-    return this.customFormGroup.get('sensorActions') as FormArray<FormGroup>;
+    return this.sensorFormGroup.get('sensorActions') as FormArray<FormGroup>;
   }
 
   createFormGroup(): void {
-    this.customFormGroup = new FormGroup({
+    this.sensorFormGroup = new FormGroup({
       name: new FormControl('', [Validators.required]),
       description: new FormControl(''),
       sensorType: new FormControl(this.selectedSensorType),
@@ -60,10 +60,11 @@ export class SensorFormComponent implements OnInit, OnDestroy {
   }
 
   observerFormChanges(): void {
-    this.customFormGroup.get('sensorType')?.valueChanges.subscribe(value => {
+    this.sensorFormGroup.get('sensorType')?.valueChanges.subscribe(value => {
       this.selectedSensorType = value;
       this.addEmptyActionFromIfNeeded();
     });
+    // todo update action form when name is changed
   }
 
   private addEmptyActionFromIfNeeded() {
@@ -81,6 +82,9 @@ export class SensorFormComponent implements OnInit, OnDestroy {
       headers: new FormArray([]),
       requestType: new FormControl('')
     });
+    actionGroup.patchValue({
+      sensorName: this.sensorFormGroup.get('name')?.value,
+    })
     this.actionForms.push(actionGroup);
   }
 
@@ -91,7 +95,7 @@ export class SensorFormComponent implements OnInit, OnDestroy {
   observeFormUpdate(): void {
     this.sensorForUpdateSubscription = this.service.sensorForUpdate$.subscribe(sensor => {
       if (sensor) {
-        this.customFormGroup.patchValue({
+        this.sensorFormGroup.patchValue({
           name: sensor.name,
           description: sensor.description,
           sensorType: sensor.sensorType,
@@ -104,7 +108,7 @@ export class SensorFormComponent implements OnInit, OnDestroy {
   }
 
   onSubmitForm(): void {
-    if (this.customFormGroup.valid) {
+    if (this.sensorFormGroup.valid) {
       this.delegateSaveMethod();
     } else {
       this.openFormErrorModal();
@@ -129,10 +133,10 @@ export class SensorFormComponent implements OnInit, OnDestroy {
 
   private createFromForm(): ISensor {
     return {
-      name: this.customFormGroup.get('name')?.value,
-      description: this.customFormGroup.get('description')?.value,
-      sensorType: this.customFormGroup.get('sensorType')?.value,
-      sensorActions: this.customFormGroup.get('sensorActions')?.value
+      name: this.sensorFormGroup.get('name')?.value,
+      description: this.sensorFormGroup.get('description')?.value,
+      sensorType: this.sensorFormGroup.get('sensorType')?.value,
+      sensorActions: this.sensorFormGroup.get('sensorActions')?.value
     }
   }
 

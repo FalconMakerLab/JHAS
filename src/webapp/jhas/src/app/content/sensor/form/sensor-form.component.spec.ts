@@ -55,7 +55,7 @@ describe('SensorFormComponent', () => {
   });
 
   function addValidAction(component: SensorFormComponent) {
-    const actionArray = component.customFormGroup.get('sensorActions') as FormArray;
+    const actionArray = component.sensorFormGroup.get('sensorActions') as FormArray;
     actionArray.push(new FormGroup({
       name: new FormControl('Action 1', Validators.required),
       values: new FormArray([new FormControl('v1', Validators.required)])
@@ -67,19 +67,19 @@ describe('SensorFormComponent', () => {
   });
 
   it('should initialize form with default sensor type', () => {
-    expect(component.customFormGroup.get('sensorType')?.value).toBe(SensorType.READ);
+    expect(component.sensorFormGroup.get('sensorType')?.value).toBe(SensorType.READ);
   });
 
   it('should add an empty action if none exist on sensorType change', () => {
-    component.customFormGroup.get('sensorType')?.setValue(SensorType.ACTION);
-    const actions =  component.customFormGroup.get('sensorActions') as FormArray<FormGroup>;
+    component.sensorFormGroup.get('sensorType')?.setValue(SensorType.ACTION);
+    const actions =  component.sensorFormGroup.get('sensorActions') as FormArray<FormGroup>;
     expect(actions.length).toBe(1);
   });
 
   it('should not add a new action if actions already exist', () => {
-    const actions =  component.customFormGroup.get('sensorActions') as FormArray<FormGroup>;
+    const actions =  component.sensorFormGroup.get('sensorActions') as FormArray<FormGroup>;
     actions.push(new FormGroup({}))
-    component.customFormGroup.get('sensorType')?.setValue(SensorType.ACTION);
+    component.sensorFormGroup.get('sensorType')?.setValue(SensorType.ACTION);
     expect(actions.length).toBe(1);
   });
 
@@ -93,7 +93,7 @@ describe('SensorFormComponent', () => {
     sensorServiceSpy.sensorForUpdate$ = of(mockSensor);
     component.observeFormUpdate();
 
-    expect(component.customFormGroup.get('name')?.value).toBe(mockSensor.name);
+    expect(component.sensorFormGroup.get('name')?.value).toBe(mockSensor.name);
     expect(component.isUpdate).toBeTrue();
     expect(sensorServiceSpy.passSensorForUpdate).toHaveBeenCalledWith(null);
   });
@@ -101,7 +101,7 @@ describe('SensorFormComponent', () => {
   it('should call createSensor on valid form and not update', () => {
     addValidAction(component);
 
-    component.customFormGroup.patchValue({
+    component.sensorFormGroup.patchValue({
       name: 'New Sensor',
       description: 'Desc',
       sensorType: SensorType.READ,
@@ -127,7 +127,7 @@ describe('SensorFormComponent', () => {
    // We need to populate formArray with at least one valid action form
     addValidAction(component);
 
-    component.customFormGroup.patchValue({
+    component.sensorFormGroup.patchValue({
       name: 'Updated Sensor',
       description: 'Desc',
       sensorType: SensorType.READ
@@ -155,7 +155,7 @@ describe('SensorFormComponent', () => {
     sensorServiceSpy.createSensor.and.returnValue(throwError(() => errorResponse));
     modalServiceSpy.open.and.returnValue(of('true'));
 
-    component.customFormGroup.patchValue({
+    component.sensorFormGroup.patchValue({
       name: 'Bad Sensor',
       description: 'Bad',
       sensorType: SensorType.READ,
@@ -171,7 +171,7 @@ describe('SensorFormComponent', () => {
   it('should open error modal on invalid form submit', () => {
     addValidAction(component);
 
-    component.customFormGroup.get('name')?.setValue('');
+    component.sensorFormGroup.get('name')?.setValue('');
     modalServiceSpy.open.and.returnValue(of('true'));
 
     component.onSubmitForm();
