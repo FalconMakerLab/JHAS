@@ -64,7 +64,15 @@ export class SensorFormComponent implements OnInit, OnDestroy {
       this.selectedSensorType = value;
       this.addEmptyActionFromIfNeeded();
     });
-    // todo update action form when name is changed
+    this.sensorFormGroup.get('name')?.valueChanges.subscribe(value => {
+      if (this.actionForms.length > 0) {
+        this.actionForms.controls.forEach(action => {
+          action.patchValue({
+            sensorName: value
+          });
+        })
+      }
+    });
   }
 
   private addEmptyActionFromIfNeeded() {
