@@ -38,8 +38,8 @@ export class SensorFormComponent implements OnInit {
   ngOnInit(): void {
     this.isUpdate = false;
     this.createFormGroup();
-    this.observerFormChanges();
     this.checkRouteForSensorId();
+    this.observerFormChanges();
   }
 
   get actionForms(): FormArray<FormGroup> {
@@ -72,7 +72,7 @@ export class SensorFormComponent implements OnInit {
   }
 
   private addEmptyActionFromIfNeeded() {
-    if (this.actionForms.length == 0) {
+    if (this.selectedSensorType == SensorType.ACTION && this.actionForms.length == 0) {
       this.addEmptyAction();
     }
   }
@@ -125,10 +125,21 @@ export class SensorFormComponent implements OnInit {
       description: sensor.description,
       sensorType: sensor.sensorType
     });
+    this.clearActionFormsAddedOnInit();
     sensor.sensorActions?.forEach(action => {
       this.addEmptyAction();
       this.actionForms.at(-1)?.patchValue(action);
     })
+  }
+
+  /**
+   * Clear action forms added on init.
+   * When a component is created, action forms are added to the form.
+   * The populateForm method is called in parallel with the addEmptyAction method.
+   * This method will clear an empty action form if addEmptyAction is called first.
+   */
+  clearActionFormsAddedOnInit() {
+    this.actionForms.clear();
   }
 
 
@@ -157,7 +168,6 @@ export class SensorFormComponent implements OnInit {
   }
 
   private createFromForm(): ISensor {
-    debugger;
     return {
       name: this.sensorFormGroup.get('name')?.value,
       description: this.sensorFormGroup.get('description')?.value,
