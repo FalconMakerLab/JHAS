@@ -1,12 +1,12 @@
 import {CommonModule} from "@angular/common";
-import {Component, OnDestroy, OnInit, TemplateRef, ViewChild} from "@angular/core";
+import {Component, OnInit, TemplateRef, ViewChild} from "@angular/core";
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {Router} from "@angular/router";
+import {ActivatedRoute, Router} from "@angular/router";
 import {SensorService} from "../sensor.service";
 import {ISensor, SensorType} from "../sensor.model";
 import {HttpResponse} from "@angular/common/http";
 import {ModalService} from "../../../core/modal/modal.service";
-import {Observable, Subscription} from "rxjs";
+import {Observable} from "rxjs";
 import {SensorActionFormComponent} from "../../action/form/sensor-action-form.component";
 
 @Component({
@@ -17,33 +17,29 @@ import {SensorActionFormComponent} from "../../action/form/sensor-action-form.co
   styleUrl: './sensor-form.component.scss',
   providers: [ModalService]
 })
-export class SensorFormComponent implements OnInit, OnDestroy {
+export class SensorFormComponent implements OnInit {
   @ViewChild('formErrorTemplate') formErrorTemplate!: TemplateRef<any>;
   sensorFormGroup!: FormGroup;
 
   isUpdate!: boolean;
-  sensorForUpdateSubscription?: Subscription;
   sensorType = SensorType;
   selectedSensorType: SensorType = SensorType.READ;
+  sensorName?: string;
 
   constructor(
     private service: SensorService,
     private router: Router,
+    private route: ActivatedRoute,
     private modalService: ModalService
   ) {
   }
 
-  ngOnDestroy(): void {
-    if (this.sensorForUpdateSubscription) {
-      this.sensorForUpdateSubscription.unsubscribe();
-    }
-  }
 
   ngOnInit(): void {
     this.isUpdate = false;
     this.createFormGroup();
     this.observerFormChanges();
-    this.observeFormUpdate();
+    this.checkRouteForSensorId();
   }
 
   get actionForms(): FormArray<FormGroup> {
@@ -64,7 +60,7 @@ export class SensorFormComponent implements OnInit, OnDestroy {
       this.selectedSensorType = value;
       this.addEmptyActionFromIfNeeded();
     });
-    this.sensorFormGroup.get('name')?.valueChanges.subscribe(value => {
+    this.sensorFormGroup.get('name')?.valueChanges.subscribe((value: string) => {
       if (this.actionForms.length > 0) {
         this.actionForms.controls.forEach(action => {
           action.patchValue({
@@ -100,20 +96,41 @@ export class SensorFormComponent implements OnInit, OnDestroy {
     this.actionForms.removeAt($event);
   }
 
-  observeFormUpdate(): void {
-    this.sensorForUpdateSubscription = this.service.sensorForUpdate$.subscribe(sensor => {
-      if (sensor) {
-        this.sensorFormGroup.patchValue({
-          name: sensor.name,
-          description: sensor.description,
-          sensorType: sensor.sensorType,
-          sensorActions: sensor.sensorActions
-        });
-        this.isUpdate = true;
-        this.service.passSensorForUpdate(null);
+  checkRouteForSensorId(): void {
+    this.sensorName = this.route.snapshot.paramMap.get('sensorName') ?? undefined;
+    this.isUpdate = !!this.sensorName;
+
+    if (this.isUpdate && this.sensorName) {
+      this.loadSensorForUpdate(this.sensorName);
+    }
+  }
+
+  loadSensorForUpdate(name: string): void {
+    this.service.getByName(name).subscribe({
+      next: (response: HttpResponse<ISensor>) => {
+        if (response.body) {
+          this.populateForm(response.body);
+        }
+      },
+      error: (error) => {
+        console.error('Error loading sensor:', error);
+        this.router.navigate(['/sensor'])
       }
     });
   }
+
+  populateForm(sensor: ISensor): void {
+    this.sensorFormGroup.patchValue({
+      name: sensor.name,
+      description: sensor.description,
+      sensorType: sensor.sensorType
+    });
+    sensor.sensorActions?.forEach(action => {
+      this.addEmptyAction();
+      this.actionForms.at(-1)?.patchValue(action);
+    })
+  }
+
 
   onSubmitForm(): void {
     if (this.sensorFormGroup.valid) {
@@ -140,6 +157,7 @@ export class SensorFormComponent implements OnInit, OnDestroy {
   }
 
   private createFromForm(): ISensor {
+    debugger;
     return {
       name: this.sensorFormGroup.get('name')?.value,
       description: this.sensorFormGroup.get('description')?.value,

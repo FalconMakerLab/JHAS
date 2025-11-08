@@ -1,15 +1,15 @@
-import { Component, OnInit } from "@angular/core";
-import { Router, RouterLink, RouterOutlet } from "@angular/router";
-import { SensorService } from "./sensor.service";
-import { HttpResponse } from "@angular/common/http";
-import { ISensor } from "./sensor.model";
-import { CommonModule, DatePipe } from "@angular/common";
-import { ModalService } from "../../core/modal/modal.service";
+import {Component, OnInit} from "@angular/core";
+import {Router, RouterLink} from "@angular/router";
+import {SensorService} from "./sensor.service";
+import {HttpResponse} from "@angular/common/http";
+import {ISensor} from "./sensor.model";
+import {CommonModule, DatePipe} from "@angular/common";
+import {ModalService} from "../../core/modal/modal.service";
 
 @Component({
     selector: 'app-sensor',
     standalone: true,
-    imports: [RouterOutlet, RouterLink, CommonModule],
+  imports: [RouterLink, CommonModule],
     templateUrl: './sensor.component.html',
     styleUrl: './sensor.component.scss',
     providers: [ModalService, DatePipe]
@@ -32,7 +32,7 @@ export class SensorComponent implements OnInit {
 
   updateSensor(sensor: ISensor): void {
     this.sensorService.passSensorForUpdate(sensor);
-    this.router.navigate(['/sensor-form'])
+    this.router.navigate(['/sensor-form/edit', sensor.name]);
   }
 
   showSensorData(sensor: ISensor): void {

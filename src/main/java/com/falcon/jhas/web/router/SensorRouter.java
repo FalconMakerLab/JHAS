@@ -16,6 +16,7 @@ public class SensorRouter {
                 .POST("/api/sensors", sensorHandler::createSensor)
                 .PUT("/api/sensors", sensorHandler::updateSensor)
                 .GET("/api/sensors", sensorHandler::getSensorsPage)
+                .GET("/api/sensors/{sensorName}", sensorHandler::getSensorById)
                 .build();
     }
 

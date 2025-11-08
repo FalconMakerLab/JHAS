@@ -121,4 +121,10 @@ public class SensorServiceImpl implements SensorService {
             return sensorRepo.save(sensorForSave);
         }).map(SensorForReturnDTO::from);
     }
+
+    @Override
+    public Mono<SensorForReturnDTO> getById(String name) {
+        log.debug("Request for get sensor by id: {}", name);
+        return sensorRepo.findById(name).map(SensorForReturnDTO::from);
+    }
 }

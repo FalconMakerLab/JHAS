@@ -39,6 +39,12 @@ public class SensorHandler {
         return executeSaveOperation(serverRequest);
     }
 
+    public Mono<ServerResponse> getSensorById(ServerRequest serverRequest) {
+        String sensorName = serverRequest.pathVariable("sensorName");
+        return ServerResponse.ok().contentType(MediaType.APPLICATION_JSON)
+                .body(sensorService.getById(sensorName), SensorForReturnDTO.class);
+    }
+
     private Mono<ServerResponse> executeSaveOperation(ServerRequest serverRequest) {
         return serverRequest.body(BodyExtractors.toMono(SensorForSaveDTO.class))
                 .log().flatMap(dto -> {

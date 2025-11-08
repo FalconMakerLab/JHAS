@@ -7,9 +7,8 @@
   <div class="form-object">
         <form [formGroup]="actionFormGroup" (ngSubmit)="onSubmitForm()">
             <div class="custom-form-group">
-                <!-- TODO add sensor name from select list -->
                 <label for="sensor_name">Sensor Name</label>
-                <input id="sensor_name" type="text" formControlName="sensorName" placeholder="Sensor name">
+                <input id="sensor_name" [readonly]="isFromParentForm" type="text" formControlName="sensorName" placeholder="Sensor name">
             </div>
             <div class="custom-form-group">
                 <label for="action">Action</label>

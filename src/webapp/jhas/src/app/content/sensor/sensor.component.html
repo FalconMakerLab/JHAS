@@ -8,10 +8,10 @@
             <input type="text" placeholder="Search...">
         </div>
         <div class="page-action-wrapper">
-            <button class="button button-primary" [routerLink]="['/sensor-form']">Add</button>
+            <button class="button button-primary" [routerLink]="['/sensor-form/new']">Add</button>
         </div>
     </div>
-    
+
     <div class="cards-wrapper">
         <div class="custom-card" *ngFor="let sensor of sensorsList">
             <div class="card-title">
@@ -36,7 +36,7 @@
                     <button class="button button-danger button-small">Delete</button>
                 </div>
             </div>
-        </div> 
+        </div>
     </div>
 
 </div>

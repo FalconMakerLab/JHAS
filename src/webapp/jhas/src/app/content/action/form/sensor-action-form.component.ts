@@ -1,5 +1,5 @@
 import {CommonModule} from "@angular/common";
-import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from "@angular/core";
+import {Component, EventEmitter, Input, OnInit, Output} from "@angular/core";
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {IconCloseComponent} from "../../../core/icons/close-icon.component";
 
@@ -10,7 +10,7 @@ import {IconCloseComponent} from "../../../core/icons/close-icon.component";
   templateUrl: './sensor-action-form.component.html',
   styleUrl: '../action.component.scss'
 })
-export class SensorActionFormComponent implements OnInit, OnDestroy {
+export class SensorActionFormComponent implements OnInit {
   /**
    * Form group created in a component or passed by parent form.
    */
@@ -22,11 +22,13 @@ export class SensorActionFormComponent implements OnInit, OnDestroy {
   @Output() onActionDelete: EventEmitter<number> = new EventEmitter();
   isUpdate!: boolean;
 
-  ngOnDestroy(): void {
-    // if (this.sensorForUpdateSubscription) {
-    //     this.sensorForUpdateSubscription.unsubscribe();
-    // }
-  }
+  /**
+   * Flag to check if a form was added by a parent form.
+   * If true, the sensor name field will be marked as readonly,
+   * because the 'disabled' method will remove the field from the form.
+   */
+  isFromParentForm = false;
+
 
   ngOnInit(): void {
     this.isUpdate = false;
@@ -45,7 +47,7 @@ export class SensorActionFormComponent implements OnInit, OnDestroy {
       })
       return;
     } else {
-      this.actionFormGroup.get('sensorName')?.disable({onlySelf: true});
+      this.isFromParentForm = true;
     }
   }
 

@@ -20,4 +20,5 @@ public interface SensorService {
 
     Mono<SensorForReturnDTO> updateLastData(String sensorName, String lastData, String uomForLastData);
 
+    Mono<SensorForReturnDTO> getById(String name);
 }

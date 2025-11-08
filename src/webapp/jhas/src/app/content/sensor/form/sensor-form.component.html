@@ -11,8 +11,8 @@
                     </select>
                 </div>
                 <div class="custom-form-group">
-                    <label for="sensor_name">Name</label>
-                    <input id="sensor_name" type="text" formControlName="name" placeholder="name">
+                    <label for="name">Name</label>
+                    <input id="name" type="text" formControlName="name" placeholder="name">
                 </div>
                 <div class="danger-zone"
                     *ngIf="sensorFormGroup.get('name')?.invalid && sensorFormGroup.get('name')?.touched">
