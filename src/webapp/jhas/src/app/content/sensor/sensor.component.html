@@ -25,6 +25,11 @@
                     Last data: {{sensor.lastData}}
                 </div>
             </div>
+            <div *ngIf="sensor.sensorActions && sensor.sensorActions.length > 0" class="card-sensor-actions">
+              <div *ngFor="let action of sensor.sensorActions" class="card-sensor-action">
+                <button class="button button-action button-small">{{action.action}}</button>
+              </div>
+            </div>
             <div class="card-actions">
                 <div class="card-action">
                     <button class="button button-primary button-small" (click)="updateSensor(sensor)">Update</button>
