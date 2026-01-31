@@ -1,7 +1,7 @@
-import { Inject, Injectable, Injector, TemplateRef, ViewContainerRef } from "@angular/core";
-import { ModalComponent } from "./modal.component";
-import { DOCUMENT } from "@angular/common";
-import { Observable, Subject } from "rxjs";
+import {Inject, Injectable, Injector, TemplateRef, ViewContainerRef} from "@angular/core";
+import {ModalComponent} from "./modal.component";
+import {DOCUMENT} from "@angular/common";
+import {Observable, Subject} from "rxjs";
 
 @Injectable({
     providedIn: 'root'
@@ -19,20 +19,22 @@ export class ModalService {
     }
 
     /**
-     * Create modal component, inject to the body and render.
-     * 
+     * Create a modal component, inject to the body and render.
+     *
      * Example of use:
-     * Add providers: [ModalService] in providers section inside @Component annotation, make constructor injection.
-     * openModal(template: TemplateRef<any>): void { 
-     *     this.modalService.open(template, {size: 'md', title: 'Sensor Form', showSubmit: false})
-    .*     subscribe((action) => console.log(action));
+     * Add providers: [ModalService] in a providers section inside @Component annotation, make constructor injection.
+     * openModal(template: TemplateRef<any>): void {
+     *     this.modalService.open(template, {size: 'md', title: 'Sensor Form', showSubmit: false,  context: { response: {id: 'asd', message: 'dsa'}})
+    .* subscribe ((action) => console.log(action));
      * }
      * @param content ng-template for open as modal window content. Templates are not rendered by default.
-     * @param options parameters for styling modal window.
+     * @param options parameters for a styling modal window.
+     * @param options.context context for ng-template. Provide `let-` variables to the template.
      */
-    open(content: TemplateRef<any>, options?: { size?: string, title?: string, showSubmit?: boolean }): Observable<string> {
-        const contentViewRef = content.createEmbeddedView(null);
-        const modalComponentRef = this.viewContainerRef.createComponent(ModalComponent, 
+    open(content: TemplateRef<any>, options?: { size?: string, title?: string, showSubmit?: boolean, context?: any }): Observable<string> {
+      const context = options?.context ?? {};
+      const contentViewRef = this.viewContainerRef.createEmbeddedView(content, context)
+        const modalComponentRef = this.viewContainerRef.createComponent(ModalComponent,
             { injector: this.injector, projectableNodes: [contentViewRef.rootNodes] }
         );
 
