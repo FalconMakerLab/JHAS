@@ -47,14 +47,38 @@ export class SensorComponent implements OnInit {
 
   onActionClick(action: IAction): void {
     this.sensorActionService.executeAction(action.id)
-      .subscribe((res: HttpResponse<any>) => {
-        this.modalService.open(this.actionResponseTemplate, {
-          size: 'md',
-          title: 'Response',
-          showSubmit: true,
-          context: { response: res.body }
-        })
-      })
+      .subscribe({
+        next: (res: HttpResponse<any>) => {
+          this.openResponseModal('Response', res.body);
+        },
+        error: (err) => {
+          this.openResponseModal('Error', this.mapHttpError(err));
+        }
+      });
+  }
+
+  private openResponseModal(title: string, response: any): void {
+    this.modalService.open(this.actionResponseTemplate, {
+      size: 'md',
+      title,
+      showSubmit: true,
+      context: {
+        response
+      }
+    });
+  }
+
+  // TODO add as a global error interpreter ?
+  private mapHttpError(err: any): any {
+    if (err) {
+      return err;
+    }
+
+    return {
+      message: 'Unexpected error',
+      status: err?.status,
+      statusText: err?.statusText
+    };
   }
 
 }
