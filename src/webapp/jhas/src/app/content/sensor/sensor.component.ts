@@ -18,6 +18,7 @@ import {SensorActionService} from "../action/sensor-action.service";
   })
 export class SensorComponent implements OnInit {
   @ViewChild('actionResponseTemplate') actionResponseTemplate!: TemplateRef<any>;
+  @ViewChild('deleteConfirmTemplate') deleteConfirmTemplate!: TemplateRef<any>;
   sensorsList: ISensor[];
 
   constructor(
@@ -30,10 +31,14 @@ export class SensorComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.sensorService.getSensors({page: 0,  size: 20})
-    .subscribe((res: HttpResponse<ISensor[]>) => {
-      this.sensorsList = res.body || [];
-    })
+    this.loadSensors();
+  }
+
+  loadSensors(): void {
+    this.sensorService.getSensors({page: 0, size: 20})
+      .subscribe((res: HttpResponse<ISensor[]>) => {
+        this.sensorsList = res.body || [];
+      });
   }
 
   updateSensor(sensor: ISensor): void {
@@ -43,6 +48,20 @@ export class SensorComponent implements OnInit {
 
   showSensorData(sensor: ISensor): void {
     this.router.navigate(['/data', sensor.name]);
+  }
+
+  confirmDeleteSensor(sensor: ISensor): void {
+    this.modalService.open(this.deleteConfirmTemplate, {
+      size: 'md',
+      title: 'Delete Sensor',
+      showSubmit: true,
+      context: { sensor }
+    }).subscribe(action => {
+      if (action === 'confirm') {
+        this.sensorService.deleteSensor(sensor.name)
+          .subscribe(() => this.loadSensors());
+      }
+    });
   }
 
   onActionClick(action: IAction): void {
@@ -62,9 +81,7 @@ export class SensorComponent implements OnInit {
       size: 'md',
       title,
       showSubmit: true,
-      context: {
-        response
-      }
+      context: { response }
     });
   }
 
@@ -80,5 +97,4 @@ export class SensorComponent implements OnInit {
       statusText: err?.statusText
     };
   }
-
 }

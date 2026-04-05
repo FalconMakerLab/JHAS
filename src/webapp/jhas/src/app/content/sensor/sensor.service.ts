@@ -40,4 +40,8 @@ export class SensorService {
     getByName(name: string): Observable<HttpResponse<ISensor>> {
         return this.httpClient.get<ISensor>(`${this.url}/${name}`, {observe: 'response'});
     }
+
+    deleteSensor(sensorName: string): Observable<HttpResponse<void>> {
+        return this.httpClient.delete<void>(`${this.url}/${sensorName}`, {observe: 'response'});
+    }
 }

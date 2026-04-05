@@ -27,3 +27,16 @@ $button-hover-color-shadow: rgba(80, 63, 205, 0.5) 0 1px 10px;
 $soft-light-grey: #B3B3B3;
 
 $default-element-padding: 0.2em;
+
+// New semantic button tokens
+$gradient-button-primary: linear-gradient(92.88deg, #11998e 9.16%, #38ef7d 100%);
+$gradient-button-primary-hover: linear-gradient(92.88deg, #0d7a71 9.16%, #2fd46d 100%);
+$gradient-button-iot: linear-gradient(92.88deg, #c47c1a 9.16%, #f0a500 100%);
+
+// Status indicator tokens
+$status-online: #38ef7d;
+$status-offline: #9b9b9b;
+$status-warning: #f0a500;
+
+// Surface token
+$surface-elevated: #2a2a2a;

@@ -49,3 +49,12 @@
   .modal-close {
     cursor: pointer;
   }
+
+button.modal-close {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  padding: 0;
+}

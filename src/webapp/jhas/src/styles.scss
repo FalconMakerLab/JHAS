@@ -49,8 +49,8 @@
 }
 
 .button-small {
-  font-size: 8px;
-  font-weight: 250;
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .button:hover {
@@ -59,7 +59,7 @@
 }
 
 .button-success {
-  background-image: v.$gradient-button-success;
+  background-image: v.$gradient-button-primary;
   color: v.$color-primary;
 }
 
@@ -69,7 +69,12 @@
 }
 
 .button-action {
-  background-image: v.$gradient-button-success;
+  background-image: v.$gradient-button-primary;
+  color: v.$color-primary;
+}
+
+.button-iot {
+  background-image: v.$gradient-button-iot;
   color: v.$color-primary;
 }
 
@@ -158,20 +163,18 @@ footer {
   transition: 0.3s;
   height: 25vh;
   padding: 8px;
-  border-radius: 8%;
+  border-radius: 12px;
   margin: 8px;
   min-height: 110px;
-  width: 20%;
+  width: clamp(240px, 22%, 340px);
   color: v.$dark-background;
 }
 
 .custom-card:hover {
-  background-color: v.$color-primary-hover;
-  padding: 8px;
-  border-radius: 8%;
-  box-shadow: 0 4px 16px 0 v.$color-shadow;
-  cursor: pointer;
-  color: v.$color-text;
+  box-shadow: 0 8px 24px 0 v.$color-shadow;
+  transform: translateY(-2px);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  cursor: default;
 }
 
 .card-title {
@@ -375,7 +378,7 @@ th:not(:last-child) {
 }
 
 tr:nth-child(even) {
-  background-color: v.$primary-border;
+  background-color: rgba(17, 153, 142, 0.12);
 }
 
 
@@ -470,4 +473,11 @@ tr:nth-child(even) {
 
 .close-icon:active {
   transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -45,6 +45,13 @@ public class SensorHandler {
                 .body(sensorService.getById(sensorName), SensorForReturnDTO.class);
     }
 
+    public Mono<ServerResponse> deleteSensor(ServerRequest serverRequest) {
+        String sensorName = serverRequest.pathVariable("sensorName");
+        SensorForSaveDTO dto = new SensorForSaveDTO(sensorName, null, null, null);
+        return sensorService.delete(dto)
+                .then(ServerResponse.noContent().build());
+    }
+
     private Mono<ServerResponse> executeSaveOperation(ServerRequest serverRequest) {
         return serverRequest.body(BodyExtractors.toMono(SensorForSaveDTO.class))
                 .log().flatMap(dto -> {

@@ -20,7 +20,12 @@
             </div>
             <div class="custom-form-group">
                 <label for="request_type">Request Type</label>
-                <input id="request_type" type="text" formControlName="requestType" placeholder="Request Type">
+                <select id="request_type" formControlName="requestType">
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="PUT">PUT</option>
+                    <option value="DELETE">DELETE</option>
+                </select>
             </div>
             <div formArrayName="headers">
                 <div *ngFor="let header of headers.controls; let i = index" [formGroupName]="i" class="form-array flex">

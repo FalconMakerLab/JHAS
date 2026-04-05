@@ -43,7 +43,7 @@ export class SensorActionFormComponent implements OnInit {
         action: new FormControl('', [Validators.required]),
         query: new FormControl(''),
         headers: new FormArray([]),
-        requestType: new FormControl('')
+        requestType: new FormControl('GET')
       })
       return;
     } else {

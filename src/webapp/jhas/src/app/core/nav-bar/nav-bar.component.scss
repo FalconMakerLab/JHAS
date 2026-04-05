@@ -4,7 +4,6 @@
     display: flex;
     flex-direction: row;
     min-height: 32px;
-    max-height: 32px;
     padding: 8px;
     background-color: v.$color-secondary;
     color: v.$color-text;
@@ -20,4 +19,9 @@
 
 .navbar-navigation {
     margin-right: 8px;
+}
+
+a.active {
+    border-bottom: 2px solid v.$secondary-border;
+    color: v.$secondary-border;
 }
