@@ -1,0 +1,35 @@
+@use '../../../../_variables.scss' as v;
+
+.action-form-page {
+  padding: 24px;
+  max-width: 560px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: v.$secondary-border;
+  text-decoration: none;
+  font-size: 14px;
+  &:hover { opacity: 0.8; }
+}
+
+.action-form-card {
+  background-color: v.$surface-elevated;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 8px 0 v.$color-shadow;
+  margin-top: 16px;
+}
+
+.action-form-page-footer {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.form-error {
+  padding: 0 16px;
+  font-size: 13px;
+}

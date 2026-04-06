@@ -1,3 +1,76 @@
-<div>
-    action
+<div class="actions-page">
+
+  <!-- Header -->
+  <div class="actions-page-header">
+    <h1 class="page-header">ACTIONS</h1>
+    <a class="button button-primary" routerLink="/action-form/new">+ New Action</a>
+  </div>
+
+  <!-- Search -->
+  <div class="actions-search">
+    <input type="text" placeholder="Search actions or sensors..."
+           aria-label="Search actions"
+           [value]="searchTerm()"
+           (input)="searchTerm.set($any($event.target).value)">
+  </div>
+
+  <!-- Loading -->
+  <div class="actions-loading" *ngIf="isLoading">
+    <span class="loading-spinner"></span>
+    <span>Loading actions...</span>
+  </div>
+
+  <!-- Empty state -->
+  <div class="actions-empty" *ngIf="!isLoading && filteredActions().length === 0">
+    <div class="empty-icon">&#8856;</div>
+    <div *ngIf="searchTerm()">No actions match "{{ searchTerm() }}"</div>
+    <div *ngIf="!searchTerm()">No actions configured yet.</div>
+    <a class="button button-primary" routerLink="/action-form/new" *ngIf="!searchTerm()">
+      Create your first action
+    </a>
+  </div>
+
+  <!-- Action groups by sensor -->
+  <div class="action-groups" *ngIf="!isLoading && filteredActions().length > 0">
+    <div class="action-group" *ngFor="let group of groupedActions()">
+      <div class="group-header">
+        <span class="group-sensor-name">{{ group.sensorName }}</span>
+        <span class="group-count">{{ group.actions.length }} action{{ group.actions.length !== 1 ? 's' : '' }}</span>
+      </div>
+
+      <div class="action-row" *ngFor="let action of group.actions">
+        <div class="action-row-main">
+          <app-method-badge [method]="action.requestType || 'GET'"></app-method-badge>
+          <span class="action-label">{{ action.action }}</span>
+          <span class="action-url" [title]="action.query">{{ action.query }}</span>
+        </div>
+        <div class="action-row-controls">
+          <button class="button button-iot button-small" type="button"
+                  [attr.aria-label]="'Run ' + action.action"
+                  (click)="runAction(action)">Run</button>
+          <button class="button button-secondary button-small" type="button"
+                  (click)="editAction(action)">Edit</button>
+          <button class="button button-danger button-small" type="button"
+                  (click)="confirmDelete(action)">Delete</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
 </div>
+
+<!-- Delete confirm modal -->
+<ng-template #deleteConfirmTemplate let-action="action">
+  <div>
+    <p>Delete action <strong>{{ action?.action }}</strong> on <strong>{{ action?.sensorName }}</strong>?</p>
+    <p style="font-size:13px; opacity:0.7;">This cannot be undone.</p>
+  </div>
+</ng-template>
+
+<!-- Run response modal -->
+<ng-template #runResponseTemplate let-response="response">
+  <div class="run-response">
+    <pre class="run-response-body">{{ response | json }}</pre>
+  </div>
+</ng-template>

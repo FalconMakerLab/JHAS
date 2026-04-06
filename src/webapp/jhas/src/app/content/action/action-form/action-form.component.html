@@ -1,0 +1,17 @@
+<div class="action-form-page">
+  <a class="back-link" routerLink="/action">← Actions</a>
+  <div class="page-header">{{ isUpdate ? 'Edit Action' : 'New Action' }}</div>
+
+  <div class="action-form-card">
+    <sensor-action-form [actionFormGroup]="actionFormGroup"></sensor-action-form>
+
+    <div class="danger-zone form-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <div class="action-form-page-footer">
+      <button class="button button-primary" type="button" (click)="onSubmit()">
+        {{ isUpdate ? 'Save Changes' : 'Create Action' }}
+      </button>
+      <a class="button button-secondary" routerLink="/action">Cancel</a>
+    </div>
+  </div>
+</div>
