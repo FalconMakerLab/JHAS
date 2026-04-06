@@ -1,34 +1,45 @@
-import {Component, OnInit, TemplateRef, ViewChild} from "@angular/core";
+import {Component, computed, OnInit, signal, TemplateRef, ViewChild} from "@angular/core";
 import {Router, RouterLink} from "@angular/router";
 import {SensorService} from "./sensor.service";
 import {HttpResponse} from "@angular/common/http";
 import {ISensor} from "./sensor.model";
-import {CommonModule, DatePipe} from "@angular/common";
+import {CommonModule} from "@angular/common";
 import {ModalService} from "../../core/modal/modal.service";
 import {IAction} from "../action/sensor-action.model";
 import {SensorActionService} from "../action/sensor-action.service";
+import {RelativeTimePipe} from "../../core/utils/relative-time.pipe";
+import {StatusDotComponent} from "../../core/status-dot/status-dot.component";
 
 @Component({
     selector: 'app-sensor',
     standalone: true,
-  imports: [RouterLink, CommonModule],
+    imports: [RouterLink, CommonModule, RelativeTimePipe, StatusDotComponent],
     templateUrl: './sensor.component.html',
     styleUrl: './sensor.component.scss',
-    providers: [ModalService, DatePipe]
-  })
+    providers: [ModalService]
+})
 export class SensorComponent implements OnInit {
   @ViewChild('actionResponseTemplate') actionResponseTemplate!: TemplateRef<any>;
   @ViewChild('deleteConfirmTemplate') deleteConfirmTemplate!: TemplateRef<any>;
-  sensorsList: ISensor[];
+
+  private readonly _sensors = signal<ISensor[]>([]);
+  readonly searchTerm = signal('');
+  readonly filteredSensors = computed(() => {
+    const term = this.searchTerm().toLowerCase().trim();
+    return term
+      ? this._sensors().filter(s =>
+          s.name.toLowerCase().includes(term) ||
+          (s.description ?? '').toLowerCase().includes(term)
+        )
+      : this._sensors();
+  });
 
   constructor(
     private sensorService: SensorService,
     private modalService: ModalService,
     private router: Router,
     private sensorActionService: SensorActionService
-  ) {
-    this.sensorsList = [];
-  }
+  ) {}
 
   ngOnInit(): void {
     this.loadSensors();
@@ -37,7 +48,7 @@ export class SensorComponent implements OnInit {
   loadSensors(): void {
     this.sensorService.getSensors({page: 0, size: 20})
       .subscribe((res: HttpResponse<ISensor[]>) => {
-        this.sensorsList = res.body || [];
+        this._sensors.set(res.body || []);
       });
   }
 
@@ -74,6 +85,13 @@ export class SensorComponent implements OnInit {
           this.openResponseModal('Error', this.mapHttpError(err));
         }
       });
+  }
+
+  getSensorStatus(sensor: ISensor): 'online' | 'offline' | 'unknown' {
+    debugger;
+    if (!sensor.lastSeen) return 'unknown';
+    const diffMs = Date.now() - new Date(sensor.lastSeen).getTime();
+    return diffMs < 5 * 60 * 1000 ? 'online' : 'offline';
   }
 
   private openResponseModal(title: string, response: any): void {

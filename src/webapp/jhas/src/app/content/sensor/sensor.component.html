@@ -5,7 +5,9 @@
 
     <div class="page-actions">
         <div class="page-action-wrapper">
-            <input type="text" placeholder="Search..." aria-label="Search sensors">
+            <input type="text" placeholder="Search..." aria-label="Search sensors"
+                   [value]="searchTerm()"
+                   (input)="searchTerm.set($any($event.target).value)">
         </div>
         <div class="page-action-wrapper">
             <button class="button button-primary" [routerLink]="['/sensor-form/new']">Add</button>
@@ -13,17 +15,17 @@
     </div>
 
     <div class="cards-wrapper">
-        <div class="custom-card" *ngFor="let sensor of sensorsList">
+        <div class="custom-card" *ngFor="let sensor of filteredSensors()">
             <div class="card-title">
-                {{sensor.name}}
+                <app-status-dot [status]="getSensorStatus(sensor)"></app-status-dot>
+                <span class="sensor-name">{{sensor.name}}</span>
+                <span class="sensor-type-badge" [class.type-action]="sensor.sensorType === 'ACTION'">
+                    {{sensor.sensorType || 'READ'}}
+                </span>
             </div>
             <div class="card-info">
-                <div>
-                    Last seen: {{sensor.lastSeen | date: 'medium'}}
-                </div>
-                <div>
-                    Last data: {{sensor.lastData}}
-                </div>
+                <div class="last-data-value">{{sensor.lastData || '—'}}</div>
+                <div class="last-seen-label">{{sensor.lastSeen | relativeTime}}</div>
             </div>
             <div *ngIf="sensor.sensorActions && sensor.sensorActions.length > 0" class="card-sensor-actions">
               <div *ngFor="let action of sensor.sensorActions" class="card-sensor-action">
@@ -34,10 +36,10 @@
             </div>
             <div class="card-actions">
                 <div class="card-action">
-                    <button class="button button-primary button-small" type="button" (click)="updateSensor(sensor)">Update</button>
+                    <button class="button button-secondary button-small" type="button" (click)="updateSensor(sensor)">Edit</button>
                 </div>
                 <div class="card-action">
-                    <button class="button button-primary button-small" type="button" (click)="showSensorData(sensor)">Data</button>
+                    <button class="button button-secondary button-small" type="button" (click)="showSensorData(sensor)">History</button>
                 </div>
                 <div class="card-action">
                     <button class="button button-danger button-small" type="button" (click)="confirmDeleteSensor(sensor)">Delete</button>
@@ -46,9 +48,15 @@
         </div>
     </div>
 
+    <div class="sensors-empty-state" *ngIf="filteredSensors().length === 0">
+        <div class="empty-icon">⊘</div>
+        <div>No sensors found</div>
+        <div class="empty-hint" *ngIf="searchTerm()">Try a different search term</div>
+    </div>
+
 </div>
 
-<ng-template #actionResponseTemplate   let-response="response">
+<ng-template #actionResponseTemplate let-response="response">
   <div>
     <p>Response:</p>
     <pre>{{ response | json }}</pre>

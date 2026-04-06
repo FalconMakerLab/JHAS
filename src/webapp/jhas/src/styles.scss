@@ -68,6 +68,16 @@
   color: v.$color-primary;
 }
 
+.button-secondary {
+  background: #2a3a30;
+  border: 1px solid #38ef7d;
+  color: #38ef7d;
+}
+
+.button-secondary:hover {
+  background: #374d41;
+}
+
 .button-action {
   background-image: v.$gradient-button-primary;
   color: v.$color-primary;
