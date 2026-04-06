@@ -1,0 +1,79 @@
+@use '../../../_variables.scss' as v;
+
+.action-form-container {
+  padding: 0;
+}
+
+.action-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background-color: rgba(17, 153, 142, 0.12);
+  border-bottom: 1px solid rgba(17, 153, 142, 0.25);
+  border-radius: 8px 8px 0 0;
+}
+
+.action-form-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: v.$secondary-border;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.action-form-fields {
+  padding: 16px;
+
+  .custom-form-group {
+    margin-bottom: 8px;
+  }
+
+  input[type=text],
+  select {
+    width: 100%;
+    box-sizing: border-box;
+    background: transparent;
+    padding: 0.4rem;
+    border: 0;
+    border-bottom: 1px solid v.$gray-border;
+    color: v.$color-text;
+  }
+
+  input:focus,
+  select:focus {
+    outline: none;
+    border-bottom-color: v.$primary-border;
+  }
+
+  label {
+    font-size: 11px;
+    color: v.$soft-light-grey;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+}
+
+.header-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.header-fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.header-values {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

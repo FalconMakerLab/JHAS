@@ -1,7 +1,7 @@
 import {CommonModule} from "@angular/common";
 import {Component, OnInit, TemplateRef, ViewChild} from "@angular/core";
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {SensorService} from "../sensor.service";
 import {ISensor, SensorType} from "../sensor.model";
 import {HttpResponse} from "@angular/common/http";
@@ -12,7 +12,7 @@ import {SensorActionFormComponent} from "../../action/form/sensor-action-form.co
 @Component({
   selector: 'sensor-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, SensorActionFormComponent],
+  imports: [CommonModule, ReactiveFormsModule, SensorActionFormComponent, RouterLink],
   templateUrl: './sensor-form.component.html',
   styleUrl: './sensor-form.component.scss',
   providers: [ModalService]
@@ -84,7 +84,7 @@ export class SensorFormComponent implements OnInit {
       action: new FormControl('', [Validators.required]),
       query: new FormControl(''),
       headers: new FormArray([]),
-      requestType: new FormControl('')
+      requestType: new FormControl('GET')
     });
     actionGroup.patchValue({
       sensorName: this.sensorFormGroup.get('name')?.value,

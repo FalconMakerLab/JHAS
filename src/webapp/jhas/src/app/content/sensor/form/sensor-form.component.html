@@ -1,52 +1,48 @@
-<div class="flex row mw-100 justify-center full-height">
-    <div class="form-wrapper mw-20">
-            <form [formGroup]="sensorFormGroup" (ngSubmit)="onSubmitForm()"
-                  class="flex row">
-              <div class="form-object">
-                <div class="custom-form-group">
-                    <label for="sensor_type">Type</label>
-                    <select formControlName="sensorType" id="sensor_type">
-                        <option value="READ">READ</option>
-                        <option value="ACTION">ACTION</option>
-                    </select>
-                </div>
-                <div class="custom-form-group">
-                    <label for="name">Name</label>
-                    <input id="name" type="text" formControlName="name" placeholder="name">
-                </div>
-                <div class="danger-zone"
-                    *ngIf="sensorFormGroup.get('name')?.invalid && sensorFormGroup.get('name')?.touched">
-                    Please provide the name.
-                </div>
+<div class="sensor-form-page">
+  <a [routerLink]="['/sensor']" class="back-link">← Sensors</a>
+  <h2 class="sensor-form-title">{{ isUpdate ? 'Edit Sensor' : 'New Sensor' }}</h2>
 
-                <div class="custom-form-group">
-                    <label for="sensor_description">Description</label>
-                    <textarea id="sensor_description" cols="30" rows="10" formControlName="description"></textarea>
-                </div>
-                <button class="button" type="submit">Submit</button>
-              </div>
+  <form [formGroup]="sensorFormGroup" (ngSubmit)="onSubmitForm()" class="sensor-form-grid">
 
-              <!-- Empty form always at the top of the page -->
-              <div class="forms-in-column" *ngIf="selectedSensorType === sensorType.ACTION" formArrayName="sensorActions">
-                <div>
-                  <p>Sensor has {{ actionForms.length }} action(s)</p>
-                </div>
-                <div class="flex justify-center">
-                  <a class="button button-success" (click)="addEmptyAction()">Add Action Form</a>
-                </div>
-                <div class="single-action-wrapper p-8" *ngFor="let action of actionForms.controls; let i = index">
-                  <sensor-action-form [actionFormGroup]="action" [index]="i" (onActionDelete)="deleteAction($event)"></sensor-action-form>
-                </div>
-              </div>
-
-            </form>
+    <div class="sensor-form-details-panel">
+      <div class="custom-form-group">
+        <label for="sensor_type">Type</label>
+        <select formControlName="sensorType" id="sensor_type">
+          <option value="READ">READ</option>
+          <option value="ACTION">ACTION</option>
+        </select>
+      </div>
+      <div class="custom-form-group">
+        <label for="name">Name</label>
+        <input id="name" type="text" formControlName="name" placeholder="name">
+      </div>
+      <div class="danger-zone"
+           *ngIf="sensorFormGroup.get('name')?.invalid && sensorFormGroup.get('name')?.touched">
+        Please provide the name.
+      </div>
+      <div class="custom-form-group">
+        <label for="sensor_description">Description</label>
+        <textarea id="sensor_description" cols="30" rows="10" formControlName="description"></textarea>
+      </div>
+      <button class="button button-primary form-submit" type="submit">Submit</button>
     </div>
 
+    <!-- Actions panel (only for ACTION type sensors) -->
+    <div class="sensor-form-actions-panel" *ngIf="selectedSensorType === sensorType.ACTION" formArrayName="sensorActions">
+      <div class="actions-panel-header">
+        <span class="actions-count">{{ actionForms.length }} action(s)</span>
+        <button type="button" class="button button-primary" (click)="addEmptyAction()">Add Action</button>
+      </div>
+      <div class="action-card" *ngFor="let action of actionForms.controls; let i = index">
+        <sensor-action-form [actionFormGroup]="action" [index]="i" (onActionDelete)="deleteAction($event)"></sensor-action-form>
+      </div>
+    </div>
 
+  </form>
 </div>
 
 <ng-template #formErrorTemplate>
-    <div>
-        <p>Invalid form. Check the name field.</p>
-    </div>
+  <div>
+    <p>Invalid form. Check the name field.</p>
+  </div>
 </ng-template>

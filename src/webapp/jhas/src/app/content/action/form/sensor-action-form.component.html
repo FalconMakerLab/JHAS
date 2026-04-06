@@ -1,56 +1,50 @@
-<div class="form-wrapper mw-20">
-  <div>
+<div class="action-form-container">
+  <div class="action-form-header">
+    <span class="action-form-title">{{ actionFormGroup.get('action')?.value || 'New Action' }}</span>
     <button class="icon-button" type="button" (click)="deleteAction()" aria-label="Delete action">
       <app-icon-close class="close-icon"></app-icon-close>
     </button>
   </div>
-  <div class="form-object">
-        <form [formGroup]="actionFormGroup" (ngSubmit)="onSubmitForm()">
-            <div class="custom-form-group">
-                <label for="sensor_name">Sensor Name</label>
-                <input id="sensor_name" [readonly]="isFromParentForm" type="text" formControlName="sensorName" placeholder="Sensor name">
+  <div class="action-form-fields">
+    <form [formGroup]="actionFormGroup" (ngSubmit)="onSubmitForm()">
+      <div class="custom-form-group" *ngIf="!isFromParentForm">
+        <label for="sensor_name">Sensor Name</label>
+        <input id="sensor_name" type="text" formControlName="sensorName" placeholder="Sensor name">
+      </div>
+      <div class="custom-form-group">
+        <label for="action">Action Label</label>
+        <input id="action" type="text" formControlName="action" placeholder="e.g. Switch On">
+      </div>
+      <div class="custom-form-group">
+        <label for="query">URL</label>
+        <input id="query" type="text" formControlName="query" placeholder="http://192.168.x.x/endpoint">
+      </div>
+      <div class="custom-form-group">
+        <label for="request_type">Method</label>
+        <select id="request_type" formControlName="requestType">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+      </div>
+      <div formArrayName="headers">
+        <div *ngFor="let header of headers.controls; let i = index" [formGroupName]="i" class="header-row">
+          <div class="header-fields">
+            <input formControlName="name" type="text" placeholder="Header name" class="header-name-input" />
+            <div formArrayName="values" class="header-values">
+              <div *ngFor="let valCtrl of getHeaderValues(i).controls; let j = index">
+                <input [formControlName]="j" type="text" placeholder="Value {{ j + 1 }}" />
+              </div>
+              <button type="button" class="button button-small mt-4" (click)="addHeaderValue(i)">+ Value</button>
             </div>
-            <div class="custom-form-group">
-                <label for="action">Action</label>
-                <input id="action" type="text" formControlName="action" placeholder="Action">
-            </div>
-            <div class="custom-form-group">
-                <label for="query">Query</label>
-                <input id="query" type="text" formControlName="query" placeholder="Query">
-            </div>
-            <div class="custom-form-group">
-                <label for="request_type">Request Type</label>
-                <select id="request_type" formControlName="requestType">
-                    <option value="GET">GET</option>
-                    <option value="POST">POST</option>
-                    <option value="PUT">PUT</option>
-                    <option value="DELETE">DELETE</option>
-                </select>
-            </div>
-            <div formArrayName="headers">
-                <div *ngFor="let header of headers.controls; let i = index" [formGroupName]="i" class="form-array flex">
-                    <div class="p-4">
-                        <input formControlName="name" type="text" placeholder="Header name" />
-                    </div>
-
-                    <div class="p-4" formArrayName="values">
-                        <div *ngFor="let valCtrl of getHeaderValues(i).controls; let j = index" class="">
-                            <input [formControlName]="j" type="text" placeholder="Value {{ j + 1 }}" />
-                        </div>
-                        <button type="button" class="button mt-4" (click)="addHeaderValue(i)">+ Add Value</button>
-                    </div>
-
-                    <div class="p-4">
-                        <button type="button" class="button button-danger mt-4" (click)="removeHeader(i)">Remove
-                            Header</button>
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="flex justify-center">
-                <button type="button" class="button" (click)="addHeader()">Add Header</button>
-            </div>
-        </form>
-    </div>
+          </div>
+          <button type="button" class="icon-button" (click)="removeHeader(i)" aria-label="Remove header">
+            <app-icon-close class="close-icon"></app-icon-close>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="button button-small mt-4" (click)="addHeader()">+ Add Header</button>
+    </form>
+  </div>
 </div>
