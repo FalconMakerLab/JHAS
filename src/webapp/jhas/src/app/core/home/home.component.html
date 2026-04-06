@@ -1,3 +1,89 @@
-<div>
-    HOME
+<div class="dashboard">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1 class="dashboard-title">JHAS Dashboard</h1>
+    <span class="dashboard-refresh">Updated {{ lastRefreshed() | relativeTime }}</span>
+  </div>
+
+  <!-- Stat cards row -->
+  <div class="stat-cards">
+    <div class="stat-card stat-card-total">
+      <div class="stat-value">{{ totalCount() }}</div>
+      <div class="stat-label">Total Sensors</div>
+    </div>
+    <div class="stat-card stat-card-online">
+      <div class="stat-value">{{ onlineCount() }}</div>
+      <div class="stat-label">Online</div>
+    </div>
+    <div class="stat-card stat-card-offline">
+      <div class="stat-value">{{ offlineCount() }}</div>
+      <div class="stat-label">Offline</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions (only shown if there are action sensors) -->
+  <div class="dashboard-section" *ngIf="quickActions().length > 0">
+    <div class="section-header">
+      <h2 class="section-title">Quick Actions</h2>
+      <a class="section-link" routerLink="/action">See all</a>
+    </div>
+    <div class="quick-actions-grid">
+      <button
+        *ngFor="let action of quickActions()"
+        class="button button-iot quick-action-btn"
+        type="button"
+        [attr.aria-label]="'Trigger ' + action.action + ' on ' + action.sensorName"
+        (click)="executeAction(action)">
+        <span class="quick-action-sensor">{{ action.sensorName }}</span>
+        <span class="quick-action-label">{{ action.action }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Recently Active Sensors -->
+  <div class="dashboard-section" *ngIf="recentSensors().length > 0">
+    <div class="section-header">
+      <h2 class="section-title">Recently Active</h2>
+      <a class="section-link" routerLink="/sensor">All sensors</a>
+    </div>
+    <div class="recent-sensors-table">
+      <div class="recent-row recent-row-header">
+        <span>Sensor</span>
+        <span>Last seen</span>
+        <span>Last reading</span>
+      </div>
+      <div class="recent-row"
+           *ngFor="let sensor of recentSensors()"
+           (click)="goToSensor(sensor)"
+           (keydown.enter)="goToSensor(sensor)"
+           (keydown.space)="goToSensor(sensor)"
+           role="button"
+           tabindex="0"
+           [attr.aria-label]="'View data for ' + sensor.name">
+        <span class="recent-sensor-name">
+          <app-status-dot [status]="isOnline(sensor) ? 'online' : 'offline'"></app-status-dot>
+          {{ sensor.name }}
+        </span>
+        <span class="recent-sensor-time">{{ sensor.lastSeen | relativeTime }}</span>
+        <span class="recent-sensor-value">{{ sensor.lastData || '—' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty state: no sensors at all -->
+  <div class="dashboard-empty" *ngIf="totalCount() === 0">
+    <div class="empty-icon">&#8856;</div>
+    <p>No sensors registered yet.</p>
+    <a class="button button-primary" routerLink="/sensor-form/new">Add your first sensor</a>
+  </div>
+
 </div>
+
+<!-- Action response modal template -->
+<ng-template #actionResponseTemplate let-response="response">
+  <div class="modal-response">
+    <p class="modal-response-label">Response:</p>
+    <pre class="modal-response-body">{{ response | json }}</pre>
+  </div>
+</ng-template>
