@@ -30,8 +30,15 @@
     <!-- Actions panel (only for ACTION type sensors) -->
     <div class="sensor-form-actions-panel" *ngIf="selectedSensorType === sensorType.ACTION" formArrayName="sensorActions">
       <div class="actions-panel-header">
-        <span class="actions-count">{{ actionForms.length }} action(s)</span>
+        <span class="actions-count">
+          {{ actionForms.length }} {{ actionForms.length === 1 ? 'action' : 'actions' }}
+        </span>
         <button type="button" class="button button-primary" (click)="addEmptyAction()">Add Action</button>
+      </div>
+      <div class="actions-panel-empty" *ngIf="actionForms.length === 0">
+        <div style="font-size: 13px; color: #B3B3B3; text-align: center; padding: 24px 0;">
+          No actions yet. Add one to configure HTTP requests for this sensor.
+        </div>
       </div>
       <div class="action-card" *ngFor="let action of actionForms.controls; let i = index">
         <sensor-action-form [actionFormGroup]="action" [index]="i" (onActionDelete)="deleteAction($event)"></sensor-action-form>

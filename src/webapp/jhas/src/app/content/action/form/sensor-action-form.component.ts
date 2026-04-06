@@ -41,10 +41,10 @@ export class SensorActionFormComponent implements OnInit {
         id: new FormControl(''),
         sensorName: new FormControl('', [Validators.required]),
         action: new FormControl('', [Validators.required]),
-        query: new FormControl(''),
+        query: new FormControl('', [Validators.pattern(/^https?:\/\/.+/)]),
         headers: new FormArray([]),
         requestType: new FormControl('GET')
-      })
+      });
       return;
     } else {
       this.isFromParentForm = true;
@@ -75,6 +75,14 @@ export class SensorActionFormComponent implements OnInit {
     values.push(new FormControl('', Validators.required));
   }
 
+  removeHeaderValue(headerIndex: number, valueIndex: number): void {
+    const values = this.headers.at(headerIndex).get('values') as FormArray;
+    values.removeAt(valueIndex);
+  }
+
+  markAllAsTouched(): void {
+    this.actionFormGroup.markAllAsTouched();
+  }
 
   onSubmitForm(): void {
 

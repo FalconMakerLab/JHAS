@@ -15,9 +15,17 @@
         <label for="action">Action Label</label>
         <input id="action" type="text" formControlName="action" placeholder="e.g. Switch On">
       </div>
+      <div class="danger-zone field-error"
+           *ngIf="actionFormGroup.get('action')?.invalid && actionFormGroup.get('action')?.touched">
+        Action label is required.
+      </div>
       <div class="custom-form-group">
         <label for="query">URL</label>
         <input id="query" type="text" formControlName="query" placeholder="http://192.168.x.x/endpoint">
+      </div>
+      <div class="danger-zone field-error"
+           *ngIf="actionFormGroup.get('query')?.invalid && actionFormGroup.get('query')?.touched">
+        Enter a valid URL (must start with http:// or https://).
       </div>
       <div class="custom-form-group">
         <label for="request_type">Method</label>
@@ -28,23 +36,33 @@
           <option value="DELETE">DELETE</option>
         </select>
       </div>
-      <div formArrayName="headers">
-        <div *ngFor="let header of headers.controls; let i = index" [formGroupName]="i" class="header-row">
-          <div class="header-fields">
-            <input formControlName="name" type="text" placeholder="Header name" class="header-name-input" />
-            <div formArrayName="values" class="header-values">
-              <div *ngFor="let valCtrl of getHeaderValues(i).controls; let j = index">
-                <input [formControlName]="j" type="text" placeholder="Value {{ j + 1 }}" />
+      <div class="headers-section" *ngIf="headers.controls.length > 0 || true">
+        <div class="headers-section-header">
+          <span class="headers-section-label">Headers</span>
+          <span class="header-count-badge" *ngIf="headers.controls.length > 0">{{ headers.controls.length }}</span>
+        </div>
+        <div formArrayName="headers">
+          <div *ngFor="let header of headers.controls; let i = index" [formGroupName]="i" class="header-row">
+            <div class="header-fields">
+              <input formControlName="name" type="text" placeholder="Name" class="header-name-input" />
+              <div formArrayName="values" class="header-values">
+                <div class="header-value-row" *ngFor="let valCtrl of getHeaderValues(i).controls; let j = index">
+                  <input [formControlName]="j" type="text" placeholder="Value" />
+                  <button type="button" class="icon-button" (click)="removeHeaderValue(i, j)"
+                          aria-label="Remove value" *ngIf="getHeaderValues(i).controls.length > 1">
+                    <app-icon-close class="close-icon"></app-icon-close>
+                  </button>
+                </div>
+                <button type="button" class="button button-small mt-4" (click)="addHeaderValue(i)">+ Value</button>
               </div>
-              <button type="button" class="button button-small mt-4" (click)="addHeaderValue(i)">+ Value</button>
             </div>
+            <button type="button" class="icon-button" (click)="removeHeader(i)" aria-label="Remove header">
+              <app-icon-close class="close-icon"></app-icon-close>
+            </button>
           </div>
-          <button type="button" class="icon-button" (click)="removeHeader(i)" aria-label="Remove header">
-            <app-icon-close class="close-icon"></app-icon-close>
-          </button>
         </div>
       </div>
-      <button type="button" class="button button-small mt-4" (click)="addHeader()">+ Add Header</button>
+      <button type="button" class="button button-secondary button-small mt-4" (click)="addHeader()">+ Add Header</button>
     </form>
   </div>
 </div>

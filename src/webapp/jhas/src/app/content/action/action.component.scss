@@ -259,3 +259,54 @@
   max-height: 320px;
   overflow-y: auto;
 }
+
+// ─── Validation ───────────────────────────────────────────────────────────────
+
+.action-form-fields .field-error {
+  font-size: 11px;
+  margin-top: 2px;
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+// ─── Headers section ──────────────────────────────────────────────────────────
+
+.headers-section {
+  margin-top: 12px;
+  margin-bottom: 4px;
+}
+
+.headers-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.headers-section-label {
+  font-size: 11px;
+  color: v.$soft-light-grey;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.header-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: rgba(17, 153, 142, 0.25);
+  color: v.$secondary-border;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.header-value-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  input { flex: 1; }
+}
