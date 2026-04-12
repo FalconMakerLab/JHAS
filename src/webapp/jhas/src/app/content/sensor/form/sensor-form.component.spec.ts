@@ -1,7 +1,7 @@
 import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
 import {SensorFormComponent} from './sensor-form.component';
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {of, throwError} from 'rxjs';
 import {SensorService} from '../sensor.service';
 import {ModalService} from '../../../core/modal/modal.service';
@@ -14,25 +14,33 @@ describe('SensorFormComponent', () => {
   let sensorServiceSpy: jasmine.SpyObj<SensorService>;
   let modalServiceSpy: jasmine.SpyObj<ModalService>;
   let routerSpy: jasmine.SpyObj<Router>;
+  let activatedRouteStub: { snapshot: { paramMap: { get: jasmine.Spy } } };
 
 
   beforeEach(async () => {
     sensorServiceSpy = jasmine.createSpyObj('SensorService', [
       'createSensor',
       'updateSensor',
-      'passSensorForUpdate',
-      'sensorForUpdate$'
+      'getByName'
     ]);
 
     modalServiceSpy = jasmine.createSpyObj('ModalService', ['open']);
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+    activatedRouteStub = {
+      snapshot: {
+        paramMap: {
+          get: jasmine.createSpy('get').and.returnValue(null)
+        }
+      }
+    };
 
     await TestBed.configureTestingModule({
       imports: [SensorFormComponent, ReactiveFormsModule],
       providers: [
         { provide: SensorService, useValue: sensorServiceSpy },
         { provide: ModalService, useValue: modalServiceSpy },
-        { provide: Router, useValue: routerSpy }
+        { provide: Router, useValue: routerSpy },
+        { provide: ActivatedRoute, useValue: activatedRouteStub }
       ]
     }).compileComponents();
 
@@ -49,8 +57,6 @@ describe('SensorFormComponent', () => {
 
     fixture = TestBed.createComponent(SensorFormComponent);
     component = fixture.componentInstance;
-
-    sensorServiceSpy.sensorForUpdate$ = of(null);
     fixture.detectChanges();
   });
 
@@ -83,19 +89,19 @@ describe('SensorFormComponent', () => {
     expect(actions.length).toBe(1);
   });
 
-  it('should patch form and set isUpdate to true when update sensor is received', () => {
+  it('should load sensor data into the form for update', () => {
     const mockSensor = {
       name: 'Temp Sensor',
       description: 'Test',
       sensorType: SensorType.READ
     };
 
-    sensorServiceSpy.sensorForUpdate$ = of(mockSensor);
-    component.observeFormUpdate();
+    sensorServiceSpy.getByName.and.returnValue(of(new HttpResponse({ body: mockSensor, status: 200 })));
+    component.loadSensorForUpdate(mockSensor.name);
 
     expect(component.sensorFormGroup.get('name')?.value).toBe(mockSensor.name);
-    expect(component.isUpdate).toBeTrue();
-    expect(sensorServiceSpy.passSensorForUpdate).toHaveBeenCalledWith(null);
+    expect(component.sensorFormGroup.get('description')?.value).toBe(mockSensor.description);
+    expect(component.sensorFormGroup.get('sensorType')?.value).toBe(mockSensor.sensorType);
   });
 
   it('should call createSensor on valid form and not update', () => {
