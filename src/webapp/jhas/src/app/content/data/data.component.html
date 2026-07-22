@@ -1,76 +1,104 @@
-<div>
-    <div class="page-header">
-        <div>
-            Data from <span *ngIf="sensor">{{sensor.name}}</span>
+<div class="data-page">
+
+  <!-- Header -->
+  <a class="back-link" routerLink="/sensor">← Sensors</a>
+  <div class="page-header">
+    <ng-container *ngIf="sensor; else noSensorHeader">
+      Data — <span class="sensor-name-highlight">{{ sensor.name }}</span>
+    </ng-container>
+    <ng-template #noSensorHeader>Sensor Data</ng-template>
+  </div>
+
+  <!-- Filter bar (only shown when a sensor is selected) -->
+  <form [formGroup]="filtersForm" (ngSubmit)="filterData()" *ngIf="sensor">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-group-label">From</span>
+        <div class="filter-inputs">
+          <div class="custom-form-group">
+            <label for="dateFrom">Date</label>
+            <input type="date" id="dateFrom" formControlName="dateFrom">
+          </div>
+          <div class="custom-form-group">
+            <label for="timeFrom">Time</label>
+            <input type="time" id="timeFrom" formControlName="timeFrom">
+          </div>
         </div>
+      </div>
+
+      <span class="filter-arrow">→</span>
+
+      <div class="filter-group">
+        <span class="filter-group-label">To</span>
+        <div class="filter-inputs">
+          <div class="custom-form-group">
+            <label for="dateTo">Date</label>
+            <input type="date" id="dateTo" formControlName="dateTo">
+          </div>
+          <div class="custom-form-group">
+            <label for="timeTo">Time</label>
+            <input type="time" id="timeTo" formControlName="timeTo">
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button class="button button-primary button-bottom" type="submit">Filter</button>
+        <button class="button button-danger button-bottom" type="button"
+                (click)="clearFilters()"
+                [disabled]="!hasActiveFilters">Clear</button>
+      </div>
     </div>
+  </form>
 
-    <form [formGroup]="filtersForm" (ngSubmit)="filterData()">
-        <div class="page-actions flex-center">
-            <div class="custom-form-group">
-                <label for="dateFrom">Date From</label>
-                <input type="date" id="dateFrom" formControlName="dateFrom" placeholder="Search...">
-            </div>
-            <div class="custom-form-group">
-                <label for="timeFrom">Time From</label>
-                <input type="time" id="timeFrom" formControlName="timeFrom" placeholder="Search...">
-            </div>
-            <div class="custom-form-group">
-                <label for="dateTo">Date To</label>
-                <input type="date" id="dateTo" formControlName="dateTo" placeholder="Search...">
-            </div>
-            <div class="custom-form-group">
-                <label for="timeTo">Time To</label>
-                <input type="time" id="timeTo" formControlName="timeTo" placeholder="Search...">
-            </div>
-            <div class="custom-form-group">
-                <button class="button button-bottom" type="submit">Filter</button>
-            </div>
-            <div class="custom-form-group">
-                <button class="button button-danger button-bottom" (click)="clearFilters()"type="button">Clear</button>
-            </div>
-        </div>
-    </form>
+  <hr class="full-width-separator" *ngIf="sensor"/>
 
+  <!-- No sensor selected -->
+  <div class="data-no-sensor" *ngIf="!sensor">
+    <div class="empty-icon">↖</div>
+    <div>Select a sensor to view its data</div>
+    <a class="button button-secondary" routerLink="/sensor">Go to Sensors</a>
+  </div>
 
-    <hr class="full-width-separator"/>
+  <!-- Loading state -->
+  <div class="data-loading" *ngIf="isLoading">
+    <span class="loading-spinner"></span>
+    <span>Loading data...</span>
+  </div>
 
-    <div class="flex flex-row flex-center">
-        <div class="table-wrapper" *ngIf="sensorDataBucket">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Date</th>
-                        <th>Reads</th>
-                        <th>Summarized Value</th>
-                        <th>Value</th>
-                        <th>Unit Of Measurement</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let bucket of sensorDataBucket">
-                        <td>{{bucket.id}}</td>
-                        <td>
-                            {{bucket.startDate | date: 'short'}} - 
-                            {{bucket.endDate | date: 'short'}}
-                        </td>
-                        <td>
-                            {{bucket.transactionsCount}}
-                        </td>
-                        <td>
-                            {{bucket.summarizedValue}}
-                        </td>
-                        <td>
-                            {{bucket.averageOfReadings}}
-                        </td>
-                        <td>
-                            {{bucket.unitOfMeasureShortcut}}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+  <!-- Empty state -->
+  <div class="data-empty-state" *ngIf="!isLoading && sensorDataBucket !== undefined && sensorDataBucket.length === 0">
+    <div class="empty-icon">⊘</div>
+    <div>No data found</div>
+    <div class="empty-hint" *ngIf="hasActiveFilters">Try adjusting the date range</div>
+    <div class="empty-hint" *ngIf="!hasActiveFilters && sensor">No readings recorded yet for {{ sensor.name }}</div>
+  </div>
+
+  <!-- Data table -->
+  <div class="data-table-container" *ngIf="!isLoading && sensorDataBucket && sensorDataBucket.length > 0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Hour</th>
+          <th>Samples</th>
+          <th>Total</th>
+          <th>Average</th>
+          <th>Unit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let bucket of sensorDataBucket">
+          <td class="hour-cell">
+            <span class="hour-date">{{ bucket.startDate | date: 'MMM d, y' }}</span>
+            <span class="hour-range">{{ bucket.startDate | date: 'HH:mm' }} – {{ bucket.endDate | date: 'HH:mm' }}</span>
+          </td>
+          <td>{{ bucket.transactionsCount }}</td>
+          <td>{{ bucket.summarizedValue }}</td>
+          <td class="average-cell">{{ bucket.averageOfReadings }}</td>
+          <td class="unit-cell">{{ bucket.unitOfMeasureShortcut }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
 </div>

@@ -1,11 +1,16 @@
 package com.falcon.jhas.service.impl;
 
+import com.falcon.jhas.domain.ActionHeader;
 import com.falcon.jhas.domain.Sensor;
+import com.falcon.jhas.domain.enumeration.RequestType;
 import com.falcon.jhas.domain.enumeration.SensorType;
+import com.falcon.jhas.dto.SensorActionForReturnDTO;
 import com.falcon.jhas.dto.SensorForReturnDTO;
 import com.falcon.jhas.dto.SensorForSaveDTO;
 import com.falcon.jhas.repository.SensorRepo;
+import com.falcon.jhas.service.SensorActionService;
 import com.falcon.jhas.service.SensorService;
+import com.falcon.jhas.service.factory.SensorFactory;
 import com.falcon.jhas.util.SensorUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +26,8 @@ import reactor.test.StepVerifier;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,28 +49,30 @@ class SensorServiceImplTest {
 
     private SensorService sensorService;
 
+    private SensorActionService sensorActionService;
+
     private final ArgumentCaptor<Sensor> sensorForSaveCaptor = ArgumentCaptor.forClass(Sensor.class);
 
     @BeforeEach
     void setUp() {
         sensorRepoMock = Mockito.mock(SensorRepo.class);
-        sensorService = new SensorServiceImpl(sensorRepoMock);
+        sensorActionService = Mockito.mock(SensorActionService.class);
+        sensorService = new SensorServiceImpl(sensorRepoMock, sensorActionService);
 
-        defaultSensor = Sensor.create(NAME, DESCRIPTION, SENSOR_TYPE);
+        defaultSensor = SensorFactory.create(NAME, DESCRIPTION, SENSOR_TYPE);
         Mockito.clearInvocations(sensorRepoMock);
     }
 
     @Test
     void saveForNewEntity() {
         // GIVEN
-        Sensor expectedSensorForSave = Sensor.copy(defaultSensor);
-        expectedSensorForSave.setCreationDate(Instant.now());
+        Sensor expectedSensorForSave = Sensor.copy(defaultSensor).creationDate(Instant.now()).build();
 
         Mockito.doReturn(Mono.empty()).when(sensorRepoMock).findById(anyString());
         Mockito.doReturn(Mono.just(expectedSensorForSave)).when(sensorRepoMock).save(any());
 
         // WHEN
-        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(new SensorForSaveDTO(NAME, DESCRIPTION, SENSOR_TYPE));
+        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(SensorForSaveDTO.createBase(NAME, DESCRIPTION, SENSOR_TYPE));
 
         StepVerifier.create(sensorForReturnDTO)
                 .expectNext(SensorForReturnDTO.from(expectedSensorForSave))
@@ -86,13 +95,13 @@ class SensorServiceImplTest {
     void saveForExistingEntity() {
         // GIVEN
         String updatedDescription = "updated desc";
-        Sensor sensorReturnedAfterSave = Sensor.copy(defaultSensor);
+        Sensor sensorReturnedAfterSave = Sensor.copy(defaultSensor).build();
 
         Mockito.doReturn(Mono.just(defaultSensor)).when(sensorRepoMock).findById(anyString());
         Mockito.doReturn(Mono.just(sensorReturnedAfterSave)).when(sensorRepoMock).save(any());
 
         // WHEN
-        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(new SensorForSaveDTO(NAME, updatedDescription, SENSOR_TYPE));
+        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(SensorForSaveDTO.createBase(NAME, updatedDescription, SENSOR_TYPE));
 
         StepVerifier.create(sensorForReturnDTO)
                 .expectNext(SensorForReturnDTO.from(defaultSensor))
@@ -111,14 +120,13 @@ class SensorServiceImplTest {
     @Test
     void saveWithError() {
         // GIVEN
-        Sensor expectedSensorForSave = Sensor.copy(defaultSensor);
-        expectedSensorForSave.setCreationDate(Instant.now());
+        Sensor expectedSensorForSave = Sensor.copy(defaultSensor).creationDate(Instant.now()).build();
 
         Mockito.doReturn(Mono.error(new RuntimeException("error"))).when(sensorRepoMock).findById(anyString());
         Mockito.doReturn(Mono.just(expectedSensorForSave)).when(sensorRepoMock).save(any());
 
         // WHEN
-        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(new SensorForSaveDTO(NAME, DESCRIPTION, SENSOR_TYPE));
+        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(SensorForSaveDTO.createBase(NAME, DESCRIPTION, SENSOR_TYPE));
 
         StepVerifier.create(sensorForReturnDTO)
                 .verifyError(RuntimeException.class);
@@ -131,14 +139,13 @@ class SensorServiceImplTest {
     @Test
     void saveWithErrorForFindMethod() {
         // GIVEN
-        Sensor expectedSensorForSave = Sensor.copy(defaultSensor);
-        expectedSensorForSave.setCreationDate(Instant.now());
+        Sensor expectedSensorForSave = Sensor.copy(defaultSensor).creationDate(Instant.now()).build();
 
         Mockito.doReturn(Mono.empty()).when(sensorRepoMock).findById(anyString());
         Mockito.doReturn(Mono.error(new RuntimeException("error"))).when(sensorRepoMock).save(any());
 
         // WHEN
-        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(new SensorForSaveDTO(NAME, DESCRIPTION, SENSOR_TYPE));
+        Mono<SensorForReturnDTO> sensorForReturnDTO = sensorService.save(SensorForSaveDTO.createBase(NAME, DESCRIPTION, SENSOR_TYPE));
 
         StepVerifier.create(sensorForReturnDTO)
                 .verifyError(RuntimeException.class);
@@ -151,15 +158,15 @@ class SensorServiceImplTest {
     @Test
     void delete() {
         // GIVEN
-        SensorForSaveDTO sensorForDelete = new SensorForSaveDTO(defaultSensor.getName(), defaultSensor.getDescription(),
+        SensorForSaveDTO sensorForDelete = SensorForSaveDTO.createBase(defaultSensor.getName(), defaultSensor.getDescription(),
                 defaultSensor.getSensorType());
-        Mockito.doReturn(Mono.empty()).when(sensorRepoMock).delete(any());
+        Mockito.doReturn(Mono.empty()).when(sensorRepoMock).deleteById(anyString());
 
         // WHEN
         Mono<Void> result = sensorService.delete(sensorForDelete);
 
         // THEN
-        Mockito.verify(sensorRepoMock, Mockito.times(1)).delete(Sensor.from(sensorForDelete));
+        Mockito.verify(sensorRepoMock, Mockito.times(1)).deleteById(sensorForDelete.name());
         StepVerifier.create(result)
                 .verifyComplete();
     }
@@ -167,15 +174,15 @@ class SensorServiceImplTest {
     @Test
     void deleteWithError() {
         // GIVEN
-        SensorForSaveDTO sensorForDelete = new SensorForSaveDTO(defaultSensor.getName(), defaultSensor.getDescription(),
+        SensorForSaveDTO sensorForDelete = SensorForSaveDTO.createBase(defaultSensor.getName(), defaultSensor.getDescription(),
                 defaultSensor.getSensorType());
-        Mockito.doReturn(Mono.error(new RuntimeException("error"))).when(sensorRepoMock).delete(any());
+        Mockito.doReturn(Mono.error(new RuntimeException("error"))).when(sensorRepoMock).deleteById(anyString());
 
         // WHEN
         Mono<Void> result = sensorService.delete(sensorForDelete);
 
         // THEN
-        Mockito.verify(sensorRepoMock, Mockito.times(1)).delete(Sensor.from(sensorForDelete));
+        Mockito.verify(sensorRepoMock, Mockito.times(1)).deleteById(sensorForDelete.name());
         StepVerifier.create(result)
                 .verifyError(RuntimeException.class);
     }
@@ -183,7 +190,7 @@ class SensorServiceImplTest {
     @Test
     void updateLastSeenByCurrentTimeWhenSensorExists() {
         // GIVEN
-        defaultSensor.setLastSeen(null);
+        defaultSensor = defaultSensor.copy().lastSeen(null).build();
         Mockito.doReturn(Mono.just(defaultSensor)).when(sensorRepoMock).findById(anyString());
 
         // WHEN
@@ -205,7 +212,7 @@ class SensorServiceImplTest {
     @Test
     void updateLastSeenByCurrentTimeWhenSensorDoesNotExists() {
         // GIVEN
-        defaultSensor.setLastSeen(null);
+        defaultSensor = defaultSensor.copy().lastSeen(null).build();
         Mockito.doReturn(Mono.empty()).when(sensorRepoMock).findById(anyString());
 
         // WHEN
@@ -219,7 +226,7 @@ class SensorServiceImplTest {
     @Test
     void updateLastSeenByCurrentTimeWithError() {
         // GIVEN
-        defaultSensor.setLastSeen(null);
+        defaultSensor = defaultSensor.copy().lastSeen(null).build();
         Mockito.doReturn(Mono.error(new RuntimeException("error"))).when(sensorRepoMock).findById(anyString());
 
         // WHEN
@@ -240,6 +247,7 @@ class SensorServiceImplTest {
         List<Sensor> sensorsListMock = SensorUtil.createMultiple(sensorsForPageCount);
         Mockito.doReturn(Flux.fromIterable(sensorsListMock)).when(sensorRepoMock).findAllBy(any());
         Mockito.doReturn(Mono.just(allSensorsCount)).when(sensorRepoMock).count();
+        Mockito.doReturn(Mono.just(Map.of())).when(sensorActionService).getActionsForSensors(any());
 
         // WHEN
         Pageable page = PageRequest.of(pageNumber, sensorsForPageCount);
@@ -258,6 +266,62 @@ class SensorServiceImplTest {
 
         Mockito.verify(sensorRepoMock, times(1)).findAllBy(page);
         Mockito.verify(sensorRepoMock, times(1)).count();
+        Mockito.verify(sensorActionService, times(1)).getActionsForSensors(List.of());
+    }
+
+    @Test
+    void getAll_assignSensorAction() {
+        // GIVEN
+        Long allSensorsCount = 2L;
+        int sensorsForPageCount = 3;
+        int pageNumber = 0;
+        String sensorWithActionName = "sensorWithActionName";
+
+        SensorActionForReturnDTO sensorAction = new SensorActionForReturnDTO(
+                "33L", sensorWithActionName, "Switch", "http://localhost",
+                List.of(ActionHeader.create("Content-Type", List.of("application/json"))),
+                RequestType.POST
+        );
+        Sensor sensorWithAction = defaultSensor.copy().name(sensorWithActionName).sensorType(SensorType.ACTION)
+                .build();
+        List<Sensor> sensorsListMock = List.of(defaultSensor, sensorWithAction);
+
+        Mockito.doReturn(Flux.fromIterable(sensorsListMock)).when(sensorRepoMock).findAllBy(any());
+        Mockito.doReturn(Mono.just(allSensorsCount)).when(sensorRepoMock).count();
+        Mockito.doReturn(Mono.just(Map.of(sensorWithActionName, List.of(sensorAction)))).when(sensorActionService).getActionsForSensors(any());
+
+        // WHEN
+        Pageable page = PageRequest.of(pageNumber, sensorsForPageCount);
+        Mono<Page<SensorForReturnDTO>> sensors = sensorService.getAll(page);
+
+        // THEN
+        StepVerifier.create(sensors)
+                .assertNext(sensorsPage -> {
+                    assertThat(sensorsPage.getTotalElements()).isEqualTo(allSensorsCount);
+                    assertThat(sensorsPage.getNumberOfElements()).isEqualTo(2);
+                    assertThat(sensorsPage.getTotalPages()).isEqualTo(1);
+
+                    List<SensorForReturnDTO> pageContent = sensorsPage.getContent();
+                    assertThat(pageContent).hasSize(2);
+
+                    SensorForReturnDTO sensorNoAction = pageContent.stream().filter(
+                            s -> Objects.equals(s.name(), defaultSensor.getName())
+                    ).findFirst().orElseThrow(RuntimeException::new);
+                    assertThat(sensorNoAction.sensorActions()).isEmpty();
+
+                    SensorForReturnDTO sensor_2_withAction = pageContent.stream().filter(
+                            s -> Objects.equals(s.name(), sensorWithAction.getName())
+                    ).findFirst().orElseThrow(RuntimeException::new);
+                    assertThat(sensor_2_withAction.sensorActions()).hasSize(1);
+                    assertThat(sensor_2_withAction.sensorActions().get(0)).isEqualTo(sensorAction);
+
+                })
+                .verifyComplete();
+
+        Mockito.verify(sensorRepoMock, times(1)).findAllBy(page);
+        Mockito.verify(sensorRepoMock, times(1)).count();
+        Mockito.verify(sensorActionService, times(1))
+                .getActionsForSensors(List.of(sensorWithAction.getName()));
     }
 
     @Test
@@ -303,15 +367,6 @@ class SensorServiceImplTest {
 
         Mockito.verify(sensorRepoMock, times(1)).findAllBy(page);
         Mockito.verify(sensorRepoMock, times(1)).count();
-    }
-
-    private class CustomSensor extends Sensor {
-        private CustomSensor(
-                String name, String description, Instant creationDate, Instant lastSeen,
-                SensorType sensorType
-        ) {
-            super(name, description, creationDate, lastSeen, sensorType);
-        }
     }
 
 }

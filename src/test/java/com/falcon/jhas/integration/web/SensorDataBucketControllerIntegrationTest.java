@@ -12,6 +12,7 @@ import com.falcon.jhas.dto.SensorDataSheetDTO;
 import com.falcon.jhas.integration.AbstractMongoContainerTest;
 import com.falcon.jhas.repository.SensorDataBucketRepo;
 import com.falcon.jhas.repository.SensorRepo;
+import com.falcon.jhas.service.factory.SensorFactory;
 import com.falcon.jhas.util.InstantUtil;
 import com.falcon.jhas.web.handler.SensorDataBucketHandler;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,7 +71,7 @@ class SensorDataBucketControllerIntegrationTest extends AbstractMongoContainerTe
                 SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, READING_DATE, VALUE
         );
 
-        Sensor sensor = Sensor.create(SENOR_NAME, null, SensorType.READ);
+        Sensor sensor = SensorFactory.create(SENOR_NAME, null, SensorType.READ);
         sensorRepo.save(sensor).block();
 
         webTestClient
@@ -109,7 +110,7 @@ class SensorDataBucketControllerIntegrationTest extends AbstractMongoContainerTe
 
     @Test
     void shouldHandleParallelSaveNewBucketRequest() {
-        Sensor sensor = Sensor.create(SENOR_NAME, null, SensorType.READ);
+        Sensor sensor = SensorFactory.create(SENOR_NAME, null, SensorType.READ);
         sensorRepo.save(sensor).block();
 
         var firstDataFromSensor= new DataFromSensorDTO(
@@ -195,7 +196,7 @@ class SensorDataBucketControllerIntegrationTest extends AbstractMongoContainerTe
                 SENOR_NAME, UNIT_OF_MEASURE_NAME, UNIT_OF_MEASURE_SHORTCUT, READING_DATE, VALUE
         );
 
-        Sensor sensor = Sensor.create(SENOR_NAME, null, SensorType.READ);
+        Sensor sensor = SensorFactory.create(SENOR_NAME, null, SensorType.READ);
         sensorRepo.save(sensor).block();
 
         BoundaryDTO boundaryDTO = new BoundaryDTO(BOUNDARY_START_DATE, BOUNDARY_END_DATE);

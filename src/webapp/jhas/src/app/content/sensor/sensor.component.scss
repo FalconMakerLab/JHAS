@@ -1,0 +1,67 @@
+@use '../../../_variables.scss' as v;
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 10%;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sensor-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sensor-type-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(17, 153, 142, 0.2);
+  color: v.$primary-border;
+  border: 1px solid v.$primary-border;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.sensor-type-badge.type-action {
+  background: rgba(196, 124, 26, 0.2);
+  color: #f0a500;
+  border-color: #f0a500;
+}
+
+.last-data-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: v.$dark-background;
+  margin-top: 6px;
+  margin-bottom: 2px;
+}
+
+.last-seen-label {
+  font-size: 11px;
+  color: rgba(34, 34, 34, 0.6);
+}
+
+.sensors-empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: v.$soft-light-grey;
+
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+
+  .empty-hint {
+    font-size: 13px;
+    margin-top: 6px;
+    opacity: 0.7;
+  }
+}

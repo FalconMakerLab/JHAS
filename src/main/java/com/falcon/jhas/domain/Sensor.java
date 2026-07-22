@@ -1,7 +1,6 @@
 package com.falcon.jhas.domain;
 
 import com.falcon.jhas.domain.enumeration.SensorType;
-import com.falcon.jhas.dto.SensorForSaveDTO;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -25,45 +24,29 @@ public class Sensor {
 
     private SensorType sensorType;
 
-    public Sensor() {
+    protected Sensor() {
     }
 
-    private Sensor(String name, String description, SensorType sensorType) {
-        this.name = name;
-        this.description = description;
-        this.sensorType = sensorType;
+    public static Builder builder() {
+        return new Builder();
     }
 
-    private Sensor(String name) {
-        this.name = name;
+    public static Builder copy(Sensor sensor) {
+        return new Builder(sensor);
     }
 
-    protected Sensor(String name, String description, Instant creationDate, Instant lastSeen, SensorType sensorType) {
-        this.name = name;
-        this.description = description;
-        this.creationDate = creationDate;
-        this.lastSeen = lastSeen;
-        this.sensorType = sensorType;
+    public Builder copy() {
+        return new Builder(this);
     }
 
-    public static Sensor create(String name, String description, SensorType sensorType) {
-        return new Sensor(name, description, sensorType);
-    }
-
-    public static Sensor create(String name) {
-        return new Sensor(name);
-    }
-
-    public static Sensor from(SensorForSaveDTO sensorDTO) {
-        return new Sensor(sensorDTO.name(), sensorDTO.description(), sensorDTO.sensorType());
-    }
-
-    public static Sensor createUpdated(SensorForSaveDTO forSave, Sensor old) {
-        return new Sensor(old.getName(), forSave.description(), old.getCreationDate(), old.getLastSeen(), forSave.sensorType());
-    }
-
-    public static Sensor copy(Sensor old) {
-        return new Sensor(old.name, old.description, old.creationDate, old.lastSeen, old.sensorType);
+    private Sensor(Builder builder) {
+        name = builder.name;
+        description = builder.description;
+        creationDate = builder.creationDate;
+        lastSeen = builder.lastSeen;
+        lastData = builder.lastData;
+        uomForLastData = builder.uomForLastData;
+        sensorType = builder.sensorType;
     }
 
     public String getName() {
@@ -90,24 +73,8 @@ public class Sensor {
         return sensorType;
     }
 
-    public void setCreationDate(Instant creationDate) {
-        this.creationDate = creationDate;
-    }
-
-    public void setLastSeen(Instant lastSeen) {
-        this.lastSeen = lastSeen;
-    }
-
-    public void setLastData(String lastData) {
-        this.lastData = lastData;
-    }
-
     public String getUomForLastData() {
         return uomForLastData;
-    }
-
-    public void setUomForLastData(String uomForLastData) {
-        this.uomForLastData = uomForLastData;
     }
 
     @Override
@@ -134,5 +101,68 @@ public class Sensor {
                 ", uomForLastData='" + uomForLastData + '\'' +
                 ", sensorType=" + sensorType +
                 '}';
+    }
+
+
+    public static final class Builder {
+        private String name;
+        private String description;
+        private Instant creationDate;
+        private Instant lastSeen;
+        private String lastData;
+        private String uomForLastData;
+        private SensorType sensorType;
+
+        public Builder() {
+        }
+
+        public Builder(Sensor copy) {
+            this.name = copy.getName();
+            this.description = copy.getDescription();
+            this.creationDate = copy.getCreationDate();
+            this.lastSeen = copy.getLastSeen();
+            this.lastData = copy.getLastData();
+            this.uomForLastData = copy.getUomForLastData();
+            this.sensorType = copy.getSensorType();
+        }
+
+        public Builder name(String val) {
+            name = val;
+            return this;
+        }
+
+        public Builder description(String val) {
+            description = val;
+            return this;
+        }
+
+        public Builder creationDate(Instant val) {
+            creationDate = val;
+            return this;
+        }
+
+        public Builder lastSeen(Instant val) {
+            lastSeen = val;
+            return this;
+        }
+
+        public Builder lastData(String val) {
+            lastData = val;
+            return this;
+        }
+
+        public Builder uomForLastData(String val) {
+            uomForLastData = val;
+            return this;
+        }
+
+        public Builder sensorType(SensorType val) {
+            sensorType = val;
+            return this;
+        }
+
+        public Sensor build() {
+            return new Sensor(this);
+        }
     }
 }

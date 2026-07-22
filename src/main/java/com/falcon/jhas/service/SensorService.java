@@ -10,6 +10,8 @@ public interface SensorService {
 
     Mono<SensorForReturnDTO> save(SensorForSaveDTO sensorDTO);
 
+    Mono<SensorForReturnDTO> saveWithActions(SensorForSaveDTO sensorDTO);
+
     Mono<Void> delete(SensorForSaveDTO sensorForSaveDTO);
 
     Mono<SensorForReturnDTO> updateLastSeenByCurrentTime(String name);
@@ -18,4 +20,10 @@ public interface SensorService {
 
     Mono<SensorForReturnDTO> updateLastData(String sensorName, String lastData, String uomForLastData);
 
+    /**
+     * Get sensor by name. Attach all actions to the sensor.
+     * @param name sensor name. Must not be null.
+     * @return sensor dto.
+     */
+    Mono<SensorForReturnDTO> getById(String name);
 }

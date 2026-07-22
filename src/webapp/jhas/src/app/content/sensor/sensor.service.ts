@@ -1,8 +1,8 @@
-import { HttpClient, HttpParams, HttpResponse } from "@angular/common/http";
-import { Injectable } from "@angular/core";
-import { BehaviorSubject, Observable } from "rxjs";
-import { ISensor } from "./sensor.model";
-import { environment } from "../../../environments/environment";
+import {HttpClient, HttpParams, HttpResponse} from "@angular/common/http";
+import {Injectable} from "@angular/core";
+import {BehaviorSubject, Observable} from "rxjs";
+import {ISensor} from "./sensor.model";
+import {environment} from "../../../environments/environment";
 
 @Injectable({
     providedIn: 'root'
@@ -37,4 +37,11 @@ export class SensorService {
         this.sensorForUpdateSource.next(sensor)
     }
 
+    getByName(name: string): Observable<HttpResponse<ISensor>> {
+        return this.httpClient.get<ISensor>(`${this.url}/${name}`, {observe: 'response'});
+    }
+
+    deleteSensor(sensorName: string): Observable<HttpResponse<void>> {
+        return this.httpClient.delete<void>(`${this.url}/${sensorName}`, {observe: 'response'});
+    }
 }

@@ -1,7 +1,7 @@
 <div class="modal {{ size }}">
     <div class="modal-header">
       {{ title }}
-      <span class="modal-close" (click)="close()">✕</span>
+      <button type="button" class="modal-close" (click)="close()" aria-label="Close dialog">✕</button>
     </div>
     <div class="modal-content">
       <ng-content></ng-content>

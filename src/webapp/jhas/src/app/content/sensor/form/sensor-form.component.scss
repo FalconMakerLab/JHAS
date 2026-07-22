@@ -1,0 +1,109 @@
+@use '../../../../_variables.scss' as v;
+
+.sensor-form-page {
+  padding: 24px;
+  min-height: calc(100vh - 64px);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: v.$secondary-border;
+  text-decoration: none;
+  font-size: 14px;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.sensor-form-title {
+  font-size: 20px;
+  margin-bottom: 24px;
+  color: v.$color-text;
+  letter-spacing: 0.05em;
+}
+
+.sensor-form-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.sensor-form-details-panel {
+  background-color: v.$color-silver-light;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 8px 0 v.$color-shadow;
+  color: v.$dark-background;
+
+  label {
+    color: v.$dark-background;
+  }
+
+  input[type=text],
+  textarea,
+  select {
+    background: transparent;
+    padding: 0.5rem;
+    border: 0;
+    border-bottom: 2px solid v.$gray-border;
+    color: v.$dark-background;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+    box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.3);
+    border-radius: 0.5rem;
+    border-width: 3px;
+    border-image: linear-gradient(to right, v.$primary-border, v.$secondary-border);
+    border-image-slice: 1;
+    transition: border-image 0.2s ease-in-out;
+  }
+
+  .form-submit {
+    margin-top: 24px;
+    width: 100%;
+  }
+}
+
+.sensor-form-actions-panel {
+  background-color: v.$surface-elevated;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 8px 0 v.$color-shadow;
+  height: calc(100vh - 180px);
+  overflow-y: auto;
+  color: v.$color-text;
+}
+
+.actions-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+  .actions-count {
+    font-size: 14px;
+    color: v.$soft-light-grey;
+  }
+}
+
+.action-card {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.actions-panel-empty {
+  padding: 8px 0;
+}
