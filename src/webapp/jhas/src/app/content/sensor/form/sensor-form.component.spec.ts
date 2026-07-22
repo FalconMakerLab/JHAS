@@ -1,7 +1,7 @@
 import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
 import {SensorFormComponent} from './sensor-form.component';
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute, provideRouter, Router} from '@angular/router';
 import {of, throwError} from 'rxjs';
 import {SensorService} from '../sensor.service';
 import {ModalService} from '../../../core/modal/modal.service';
@@ -13,8 +13,8 @@ describe('SensorFormComponent', () => {
   let fixture: ComponentFixture<SensorFormComponent>;
   let sensorServiceSpy: jasmine.SpyObj<SensorService>;
   let modalServiceSpy: jasmine.SpyObj<ModalService>;
-  let routerSpy: jasmine.SpyObj<Router>;
-  let activatedRouteStub: { snapshot: { paramMap: { get: jasmine.Spy } } };
+  let router: Router;
+  let activatedRouteStub: any;
 
 
   beforeEach(async () => {
@@ -25,21 +25,25 @@ describe('SensorFormComponent', () => {
     ]);
 
     modalServiceSpy = jasmine.createSpyObj('ModalService', ['open']);
-    routerSpy = jasmine.createSpyObj('Router', ['navigate']);
     activatedRouteStub = {
       snapshot: {
         paramMap: {
           get: jasmine.createSpy('get').and.returnValue(null)
         }
-      }
+      },
+      params: of({}),
+      queryParams: of({}),
+      fragment: of(null),
+      data: of({}),
+      url: of([])
     };
 
     await TestBed.configureTestingModule({
       imports: [SensorFormComponent, ReactiveFormsModule],
       providers: [
+        provideRouter([]),
         { provide: SensorService, useValue: sensorServiceSpy },
         { provide: ModalService, useValue: modalServiceSpy },
-        { provide: Router, useValue: routerSpy },
         { provide: ActivatedRoute, useValue: activatedRouteStub }
       ]
     }).compileComponents();
@@ -57,6 +61,8 @@ describe('SensorFormComponent', () => {
 
     fixture = TestBed.createComponent(SensorFormComponent);
     component = fixture.componentInstance;
+    router = TestBed.inject(Router);
+    spyOn(router, 'navigate');
     fixture.detectChanges();
   });
 
@@ -126,7 +132,7 @@ describe('SensorFormComponent', () => {
     component.onSubmitForm();
 
     expect(sensorServiceSpy.createSensor).toHaveBeenCalled();
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/sensor']);
+    expect(router.navigate).toHaveBeenCalledWith(['/sensor']);
   });
 
   it('should call updateSensor on valid form and isUpdate = true', () => {
@@ -151,7 +157,7 @@ describe('SensorFormComponent', () => {
     component.onSubmitForm();
 
     expect(sensorServiceSpy.updateSensor).toHaveBeenCalled();
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/sensor']);
+    expect(router.navigate).toHaveBeenCalledWith(['/sensor']);
   });
 
   it('should show error modal on failed response', fakeAsync(() => {

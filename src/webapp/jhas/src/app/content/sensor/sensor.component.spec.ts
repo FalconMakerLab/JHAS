@@ -17,7 +17,7 @@ describe('SensorComponent', () => {
   let modalServiceSpy: jasmine.SpyObj<ModalService>;
   let routerSpy: jasmine.SpyObj<Router>;
   let sensorActionServiceSpy: jasmine.SpyObj<SensorActionService>;
-  let activatedRouteStub: { snapshot: { paramMap: { get: jasmine.Spy } } };
+  let activatedRouteStub: any;
 
   const firstSensor: ISensor = {
     name: 'Living Room Temp',
@@ -48,7 +48,12 @@ describe('SensorComponent', () => {
         paramMap: {
           get: jasmine.createSpy('get').and.returnValue(null)
         }
-      }
+      },
+      params: of({}),
+      queryParams: of({}),
+      fragment: of(null),
+      data: of({}),
+      url: of([])
     };
 
     sensorServiceSpy.getSensors.and.returnValue(of(new HttpResponse({body: mockSensors})));

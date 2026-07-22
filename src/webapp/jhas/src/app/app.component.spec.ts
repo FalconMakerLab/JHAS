@@ -3,6 +3,7 @@ import {AppComponent} from './app.component';
 import {ActivatedRoute, RouterOutlet} from '@angular/router';
 import {NavBarComponent} from './core/nav-bar/nav-bar.component';
 import {FooterComponent} from './core/footer/footer.component';
+import {of} from 'rxjs';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -13,10 +14,11 @@ describe('AppComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {},
-            params: {},
-            queryParams: {},
-            data: {},
-            url: []
+            params: of({}),
+            queryParams: of({}),
+            fragment: of(null),
+            data: of({}),
+            url: of([])
           }
         }
       ]

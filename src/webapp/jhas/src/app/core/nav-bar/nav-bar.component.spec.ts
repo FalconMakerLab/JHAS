@@ -2,6 +2,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {NavBarComponent} from './nav-bar.component';
 import {ActivatedRoute} from '@angular/router';
+import {of} from 'rxjs';
 
 describe('NavBarComponent', () => {
   let component: NavBarComponent;
@@ -15,10 +16,11 @@ describe('NavBarComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {},
-            params: {},
-            queryParams: {},
-            data: {},
-            url: []
+            params: of({}),
+            queryParams: of({}),
+            fragment: of(null),
+            data: of({}),
+            url: of([])
           }
         }
       ]
