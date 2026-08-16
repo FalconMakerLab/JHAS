@@ -1,6 +1,6 @@
 database.name: jhas
 
-allowed_origins: http://localhost:8080
+allowed_origins: http://localhost:4200,http://localhost:8080
 
 logging:
   level:

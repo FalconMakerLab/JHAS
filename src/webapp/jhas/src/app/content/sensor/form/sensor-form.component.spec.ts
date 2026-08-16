@@ -7,11 +7,14 @@ import {SensorService} from '../sensor.service';
 import {ModalService} from '../../../core/modal/modal.service';
 import {ISensor, SensorType} from '../sensor.model';
 import {HttpResponse} from '@angular/common/http';
+import {SensorActionService} from '../../action/sensor-action.service';
+import {RequestType} from '../../action/sensor-action.model';
 
 describe('SensorFormComponent', () => {
   let component: SensorFormComponent;
   let fixture: ComponentFixture<SensorFormComponent>;
   let sensorServiceSpy: jasmine.SpyObj<SensorService>;
+  let sensorActionServiceSpy: jasmine.SpyObj<SensorActionService>;
   let modalServiceSpy: jasmine.SpyObj<ModalService>;
   let router: Router;
   let activatedRouteStub: any;
@@ -23,6 +26,7 @@ describe('SensorFormComponent', () => {
       'updateSensor',
       'getByName'
     ]);
+    sensorActionServiceSpy = jasmine.createSpyObj('SensorActionService', ['deleteAction']);
 
     modalServiceSpy = jasmine.createSpyObj('ModalService', ['open']);
     activatedRouteStub = {
@@ -43,6 +47,7 @@ describe('SensorFormComponent', () => {
       providers: [
         provideRouter([]),
         { provide: SensorService, useValue: sensorServiceSpy },
+        { provide: SensorActionService, useValue: sensorActionServiceSpy },
         { provide: ModalService, useValue: modalServiceSpy },
         { provide: ActivatedRoute, useValue: activatedRouteStub }
       ]
@@ -71,6 +76,18 @@ describe('SensorFormComponent', () => {
     actionArray.push(new FormGroup({
       name: new FormControl('Action 1', Validators.required),
       values: new FormArray([new FormControl('v1', Validators.required)])
+    }));
+  }
+
+  function addActionForm(component: SensorFormComponent, id: string | null = null) {
+    const actionArray = component.sensorFormGroup.get('sensorActions') as FormArray;
+    actionArray.push(new FormGroup({
+      id: new FormControl(id),
+      sensorName: new FormControl('Temp Sensor', Validators.required),
+      action: new FormControl('Turn on', Validators.required),
+      query: new FormControl('http://localhost/device/on'),
+      headers: new FormArray([]),
+      requestType: new FormControl('GET')
     }));
   }
 
@@ -122,6 +139,55 @@ describe('SensorFormComponent', () => {
     expect(actions.length).toBe(1);
   });
 
+  it('should confirm and delete action by API when action id is present', () => {
+    const actionId = '67df03bc00016839ff127c95';
+    addActionForm(component, actionId);
+    modalServiceSpy.open.and.returnValue(of('confirm'));
+    sensorActionServiceSpy.deleteAction.and.returnValue(of(new HttpResponse<void>({status: 200})));
+
+    component.deleteAction(0);
+
+    expect(modalServiceSpy.open).toHaveBeenCalledWith(component.deleteActionConfirmationTemplate, jasmine.objectContaining({
+      title: 'Delete Action',
+      showSubmit: true
+    }));
+    expect(sensorActionServiceSpy.deleteAction).toHaveBeenCalledWith(actionId);
+    expect(component.actionForms.length).toBe(0);
+  });
+
+  it('should confirm and remove local action without API call when action id is null', () => {
+    addActionForm(component, null);
+    modalServiceSpy.open.and.returnValue(of('confirm'));
+
+    component.deleteAction(0);
+
+    expect(modalServiceSpy.open).toHaveBeenCalled();
+    expect(sensorActionServiceSpy.deleteAction).not.toHaveBeenCalled();
+    expect(component.actionForms.length).toBe(0);
+  });
+
+  it('should confirm and remove local action without API call when action id is empty', () => {
+    addActionForm(component, '');
+    modalServiceSpy.open.and.returnValue(of('confirm'));
+
+    component.deleteAction(0);
+
+    expect(modalServiceSpy.open).toHaveBeenCalled();
+    expect(sensorActionServiceSpy.deleteAction).not.toHaveBeenCalled();
+    expect(component.actionForms.length).toBe(0);
+  });
+
+  it('should not remove action or call API when delete confirmation is cancelled', () => {
+    addActionForm(component, '67df03bc00016839ff127c95');
+    modalServiceSpy.open.and.returnValue(of('cancel'));
+
+    component.deleteAction(0);
+
+    expect(modalServiceSpy.open).toHaveBeenCalled();
+    expect(sensorActionServiceSpy.deleteAction).not.toHaveBeenCalled();
+    expect(component.actionForms.length).toBe(1);
+  });
+
   it('should load sensor data into the form for update', () => {
     const mockSensor = {
       name: 'Temp Sensor',
@@ -135,6 +201,25 @@ describe('SensorFormComponent', () => {
     expect(component.sensorFormGroup.get('name')?.value).toBe(mockSensor.name);
     expect(component.sensorFormGroup.get('description')?.value).toBe(mockSensor.description);
     expect(component.sensorFormGroup.get('sensorType')?.value).toBe(mockSensor.sensorType);
+  });
+
+  it('should populate action forms with action ids from sensor actions', () => {
+    component.populateForm({
+      name: 'Temp Sensor',
+      description: 'Test',
+      sensorType: SensorType.ACTION,
+      sensorActions: [{
+        id: '67df03bc00016839ff127c95',
+        sensorName: 'Temp Sensor',
+        action: 'Turn on',
+        query: 'http://localhost/device/on',
+        headers: [],
+        requestType: RequestType.GET
+      }]
+    });
+
+    expect(component.actionForms.length).toBe(1);
+    expect(component.actionForms.at(0).get('id')?.value).toBe('67df03bc00016839ff127c95');
   });
 
   it('should call createSensor on valid form and not update', () => {

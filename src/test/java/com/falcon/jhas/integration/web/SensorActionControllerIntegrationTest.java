@@ -7,6 +7,7 @@ import com.falcon.jhas.dto.SensorActionForReturnDTO;
 import com.falcon.jhas.dto.SensorActionFromClientDTO;
 import com.falcon.jhas.integration.AbstractMongoContainerTest;
 import com.falcon.jhas.repository.SensorActionRepo;
+import com.falcon.jhas.web.handler.ErrorResponse;
 import com.github.dockerjava.zerodep.shaded.org.apache.hc.core5.http.ContentType;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -86,6 +88,28 @@ public class SensorActionControllerIntegrationTest extends AbstractMongoContaine
                                 assertThat(header.getName()).isEqualTo("Authorization");
                                 assertThat(header.getValues()).contains("Bearer token");
                             });
+                });
+    }
+
+    @Test
+    void shouldThrowWhenSensorActionIdIsEmptyString() {
+        SensorActionFromClientDTO request = new SensorActionFromClientDTO(
+                "", "sensor-1", "Turn On", "http://192.168.0.12:80/switch-one/on",
+                List.of(ActionHeader.create("Authorization", List.of("Bearer token"))),
+                RequestType.GET
+        );
+
+        webTestClient.post()
+                .uri("/api/sensor-action")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(request)
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectBody(ErrorResponse.class)
+                .value(response -> {
+                    assertThat(response.status()).isEqualTo(400);
+                    assertThat(response.message()).isEqualTo("The Action id is invalid");
+                    assertThat(response.body()).isEqualTo("Empty string");
                 });
     }
 
@@ -191,6 +215,17 @@ public class SensorActionControllerIntegrationTest extends AbstractMongoContaine
                 .expectStatus().isOk()
                 .expectBodyList(SensorActionForReturnDTO.class)
                 .value(actions -> assertThat(actions).isEmpty());
+    }
+
+    @Test
+    void shouldAllowCorsPreflightForSensorActionDelete() {
+        webTestClient.options()
+                .uri("/api/sensor-action/67df03bc00016839ff127c95")
+                .header(HttpHeaders.ORIGIN, "http://localhost:4200")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "DELETE")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:4200");
     }
 
     @Test

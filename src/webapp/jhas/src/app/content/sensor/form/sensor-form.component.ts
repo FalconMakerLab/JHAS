@@ -8,6 +8,7 @@ import {HttpResponse} from "@angular/common/http";
 import {ModalService} from "../../../core/modal/modal.service";
 import {Observable} from "rxjs";
 import {SensorActionFormComponent} from "../../action/form/sensor-action-form.component";
+import {SensorActionService} from "../../action/sensor-action.service";
 
 @Component({
   selector: 'sensor-form',
@@ -19,6 +20,7 @@ import {SensorActionFormComponent} from "../../action/form/sensor-action-form.co
 })
 export class SensorFormComponent implements OnInit {
   @ViewChild('formErrorTemplate') formErrorTemplate!: TemplateRef<any>;
+  @ViewChild('deleteActionConfirmationTemplate') deleteActionConfirmationTemplate!: TemplateRef<any>;
   sensorFormGroup!: FormGroup;
 
   isUpdate!: boolean;
@@ -28,6 +30,7 @@ export class SensorFormComponent implements OnInit {
 
   constructor(
     private service: SensorService,
+    private actionService: SensorActionService,
     private router: Router,
     private route: ActivatedRoute,
     private modalService: ModalService
@@ -93,7 +96,30 @@ export class SensorFormComponent implements OnInit {
   }
 
   deleteAction($event: number) {
-    this.actionForms.removeAt($event);
+    const actionForm = this.actionForms.at($event);
+    if (!actionForm) {
+      return;
+    }
+
+    this.modalService.open(this.deleteActionConfirmationTemplate, {
+      size: 'md',
+      title: 'Delete Action',
+      showSubmit: true,
+      context: {action: actionForm.value}
+    }).subscribe(result => {
+      if (result !== 'confirm') {
+        return;
+      }
+
+      const actionId = actionForm.get('id')?.value;
+      if (actionId) {
+        this.actionService.deleteAction(actionId)
+          .subscribe(() => this.actionForms.removeAt($event));
+        return;
+      }
+
+      this.actionForms.removeAt($event);
+    });
   }
 
   checkRouteForSensorId(): void {

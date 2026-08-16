@@ -7,6 +7,7 @@ import com.falcon.jhas.dto.SensorActionFromClientDTO;
 import com.falcon.jhas.repository.SensorActionRepo;
 import com.falcon.jhas.service.SensorActionService;
 import com.falcon.jhas.service.exception.ActionExecutionException;
+import com.falcon.jhas.service.exception.InvalidDataException;
 import com.falcon.jhas.service.factory.SensorActionFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +20,7 @@ import reactor.core.publisher.Mono;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -36,6 +38,9 @@ public class SensorActionServiceImpl implements SensorActionService {
     @Override
     public Mono<SensorActionForReturnDTO> save(SensorActionFromClientDTO dto) {
         log.debug("save sensor action: {}", dto);
+        if (Objects.equals(dto.id(), "")) {
+            throw new InvalidDataException("The Action id is invalid", "Empty string");
+        }
         return sensorActionRepo.save(SensorActionFactory.from(dto))
                 .map(SensorActionForReturnDTO::from);
     }

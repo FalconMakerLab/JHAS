@@ -53,3 +53,10 @@
     <p>Invalid form. Check the name field.</p>
   </div>
 </ng-template>
+
+<ng-template #deleteActionConfirmationTemplate let-action="action">
+  <div>
+    <p>Delete action <strong>{{ action?.action || 'New Action' }}</strong>?</p>
+    <p style="font-size:13px; opacity:0.7;">This cannot be undone.</p>
+  </div>
+</ng-template>
