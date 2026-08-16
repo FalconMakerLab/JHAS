@@ -88,6 +88,33 @@ describe('SensorFormComponent', () => {
     expect(actions.length).toBe(1);
   });
 
+  it('should add an empty action form with null id and current sensor name', () => {
+    component.sensorFormGroup.get('name')?.setValue('Temp Sensor');
+
+    component.addEmptyAction();
+
+    const actions = component.sensorFormGroup.get('sensorActions') as FormArray<FormGroup>;
+    expect(actions.length).toBe(1);
+    expect(actions.at(0).value).toEqual({
+      id: null,
+      sensorName: 'Temp Sensor',
+      action: '',
+      query: '',
+      headers: [],
+      requestType: 'GET'
+    });
+  });
+
+  it('should keep id null for each empty action added', () => {
+    component.addEmptyAction();
+    component.addEmptyAction();
+
+    const actions = component.sensorFormGroup.get('sensorActions') as FormArray<FormGroup>;
+    expect(actions.length).toBe(2);
+    expect(actions.at(0).get('id')?.value).toBeNull();
+    expect(actions.at(1).get('id')?.value).toBeNull();
+  });
+
   it('should not add a new action if actions already exist', () => {
     const actions =  component.sensorFormGroup.get('sensorActions') as FormArray<FormGroup>;
     actions.push(new FormGroup({}))

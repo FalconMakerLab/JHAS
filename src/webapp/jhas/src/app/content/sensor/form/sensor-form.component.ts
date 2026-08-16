@@ -79,7 +79,7 @@ export class SensorFormComponent implements OnInit {
 
   addEmptyAction() {
     const actionGroup = new FormGroup({
-      id: new FormControl(''),
+      id: new FormControl(null),
       sensorName: new FormControl('', [Validators.required]),
       action: new FormControl('', [Validators.required]),
       query: new FormControl(''),

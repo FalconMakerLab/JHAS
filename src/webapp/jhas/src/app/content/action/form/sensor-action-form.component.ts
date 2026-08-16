@@ -38,7 +38,7 @@ export class SensorActionFormComponent implements OnInit {
   createFormGroupIfNotAddedByParentView(): void {
     if (!this.actionFormGroup) {
       this.actionFormGroup = new FormGroup({
-        id: new FormControl(''),
+        id: new FormControl(null),
         sensorName: new FormControl('', [Validators.required]),
         action: new FormControl('', [Validators.required]),
         query: new FormControl('', [Validators.pattern(/^https?:\/\/.+/)]),

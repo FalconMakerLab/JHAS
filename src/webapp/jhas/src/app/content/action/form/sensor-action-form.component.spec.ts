@@ -1,6 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {SensorActionFormComponent} from './sensor-action-form.component';
-import {ReactiveFormsModule} from '@angular/forms';
+import {FormArray, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 
 
 describe('SensorActionFormComponent', () => {
@@ -26,6 +26,41 @@ describe('SensorActionFormComponent', () => {
         expect(form.contains('sensorName')).toBeTrue();
         expect(form.contains('action')).toBeTrue();
         expect(form.contains('headers')).toBeTrue();
+    });
+
+    it('should create action form with null id when parent form is not provided', () => {
+        component.actionFormGroup = undefined as any;
+        component.isFromParentForm = false;
+
+        component.createFormGroupIfNotAddedByParentView();
+
+        expect(component.isFromParentForm).toBeFalse();
+        expect(component.actionFormGroup.value).toEqual({
+            id: null,
+            sensorName: '',
+            action: '',
+            query: '',
+            headers: [],
+            requestType: 'GET'
+        });
+    });
+
+    it('should keep parent action form and mark it as parent-owned when provided', () => {
+        const parentForm = new FormGroup({
+            id: new FormControl('action-id'),
+            sensorName: new FormControl('Temp Sensor'),
+            action: new FormControl('Turn on'),
+            query: new FormControl('http://localhost/device/on'),
+            headers: new FormArray([]),
+            requestType: new FormControl('POST')
+        });
+        component.actionFormGroup = parentForm;
+        component.isFromParentForm = false;
+
+        component.createFormGroupIfNotAddedByParentView();
+
+        expect(component.actionFormGroup).toBe(parentForm);
+        expect(component.isFromParentForm).toBeTrue();
     });
 
     it('should add a header', () => {

@@ -1,9 +1,5 @@
 @use '../../../_variables.scss' as v;
 
-.action-form-container {
-  padding: 0;
-}
-
 .action-form-header {
   display: flex;
   align-items: center;
@@ -75,7 +71,6 @@
 .header-values {
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 
 // ─── Action list page ─────────────────────────────────────────────────────────
@@ -89,11 +84,6 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 20px;
-
-  .page-header {
-    margin: 0;
-    padding: 0;
-  }
 }
 
 .actions-search {
@@ -239,11 +229,6 @@
   display: flex;
   gap: 6px;
   flex-shrink: 0;
-}
-
-// Run response modal
-.run-response {
-  padding: 4px 0;
 }
 
 .run-response-body {

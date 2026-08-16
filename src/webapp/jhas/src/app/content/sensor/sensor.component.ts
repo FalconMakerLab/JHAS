@@ -88,7 +88,6 @@ export class SensorComponent implements OnInit {
   }
 
   getSensorStatus(sensor: ISensor): 'online' | 'offline' | 'unknown' {
-    debugger;
     if (!sensor.lastSeen) return 'unknown';
     const diffMs = Date.now() - new Date(sensor.lastSeen).getTime();
     return diffMs < 5 * 60 * 1000 ? 'online' : 'offline';
