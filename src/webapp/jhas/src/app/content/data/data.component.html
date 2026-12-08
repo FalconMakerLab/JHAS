@@ -103,7 +103,8 @@
         </tr>
         <tr *ngIf="expandedSamples.get(bucket) as samples" [id]="'samples-' + i">
           <td colspan="5">
-            <app-sample-list [samples]="samples" [unit]="bucket.unitOfMeasureShortcut" />
+            <app-sample-list [samples]="samples" [unit]="bucket.unitOfMeasureShortcut"
+                             [sensorName]="bucket.sensorName || sensor?.name || 'Pomiar'" />
           </td>
         </tr>
       </tbody>

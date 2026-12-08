@@ -1,20 +1,22 @@
 import {DatePipe} from '@angular/common';
 import {Component, Input} from '@angular/core';
 import {ISensorData} from './sensor-data-bucket.model';
+import {ReadingBannerComponent} from './reading-banner.component';
+import {displayUnit, displayValue} from './reading-format';
 
 @Component({
   selector: 'app-sample-list',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, ReadingBannerComponent],
   templateUrl: './sample-list.component.html',
   styleUrl: './sample-list.component.scss'
 })
 export class SampleListComponent {
   @Input({required: true}) samples!: ISensorData[];
   @Input() unit?: string;
+  @Input({required: true}) sensorName!: string;
 
-  readonly temperature = new Intl.NumberFormat('pl-PL', {
-    minimumFractionDigits: 1, maximumFractionDigits: 20
-  });
-  readonly number = new Intl.NumberFormat('pl-PL', {maximumFractionDigits: 20});
+  selected?: ISensorData;
+  readonly displayUnit = displayUnit;
+  readonly displayValue = displayValue;
 }

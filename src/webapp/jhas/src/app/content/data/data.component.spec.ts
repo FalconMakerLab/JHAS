@@ -3,6 +3,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
 import {of} from 'rxjs';
 import {DataComponent} from './data.component';
+import {readingDateLabel} from './reading-format';
 import {SensorDataBucketService} from './sensor-data-bucket.service';
 
 describe('DataComponent sample rows', () => {
@@ -69,5 +70,31 @@ describe('DataComponent sample rows', () => {
     fixture.componentRef.setInput('sensorName', 'Outside');
     fixture.detectChanges();
     expect(page.querySelector('app-sample-list')).toBeNull();
+  });
+
+  it('shows the chosen measurement in Polish and keeps the hour open after closing', async () => {
+    click('.hour-cell');
+    click('app-sample-list button');
+    const dialog = page.querySelector('dialog')!;
+    expect(dialog.open).toBeTrue();
+    expect(dialog.querySelector('h2')?.textContent).toBe('Greenhouse Temp');
+    expect(dialog.querySelector('.value')?.textContent?.trim()).toBe('-1,25 °C');
+    expect(dialog.querySelector('time')?.textContent).toBe('6 grudnia 2026, godz. 12:00');
+    const closed = new Promise<void>(resolve => dialog.addEventListener('close', () => resolve()));
+    click('dialog button');
+    await closed;
+    fixture.detectChanges();
+    expect(page.querySelector('dialog')).toBeNull();
+    expect(page.querySelector('.hour-cell')?.getAttribute('aria-expanded')).toBe('true');
+
+    click('app-sample-list tr:last-child button');
+    expect(page.querySelector('dialog .value')?.textContent?.trim()).toBe('7,0 °C');
+    click('dialog');
+    expect(page.querySelector('dialog')?.open).toBeFalse();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses Warsaw summer time across midnight', () => {
+    expect(readingDateLabel('2026-06-30T22:05:00Z')).toBe('1 lipca 2026, godz. 00:05');
   });
 });

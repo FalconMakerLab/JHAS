@@ -8,16 +8,20 @@
         <tr>
           <td><time [attr.datetime]="sample.readingDate">{{ sample.readingDate | date:'HH:mm:ss' }}</time></td>
           <td>
-            @if (unit === 'C' || unit === '°C') {
-              {{ temperature.format(sample.value) }} °C
-            } @else {
-              {{ number.format(sample.value) }} {{ unit }}
-            }
+            <button type="button" aria-haspopup="dialog" (click)="selected = sample"
+                    [attr.aria-label]="'Pokaż pomiar z godziny ' + (sample.readingDate | date:'HH:mm:ss')
+                      + ', ' + displayValue(sample.value, unit) + ' ' + displayUnit(unit)">
+              {{ displayValue(sample.value, unit) }} {{ displayUnit(unit) }}
+            </button>
           </td>
         </tr>
       }
     </tbody>
   </table>
+  @if (selected) {
+    <app-reading-banner [reading]="selected" [sensorName]="sensorName" [unit]="unit"
+                        (closed)="selected = undefined" />
+  }
 } @else {
   <p>No samples available for this hour.</p>
 }

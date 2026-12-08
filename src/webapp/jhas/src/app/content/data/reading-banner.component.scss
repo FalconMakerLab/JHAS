@@ -1,0 +1,62 @@
+@use '../../../_variables.scss' as v;
+
+dialog {
+  width: min(32rem, 92vw);
+  max-width: 92vw;
+  padding: 0;
+  border: 1px solid v.$primary-border;
+  border-radius: 18px;
+  color: v.$color-text;
+  background: v.$surface-elevated;
+  box-shadow: 0 16px 64px #0008;
+  font: 16px/1.4 system-ui, sans-serif;
+
+  &::backdrop { background: rgba(0, 0, 0, 0.68); }
+}
+
+.panel { position: relative; }
+
+button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: 28px/1 system-ui;
+  cursor: pointer;
+  &:hover { background: #ffffff19; }
+  &:focus-visible { outline: 2px solid v.$secondary-border; }
+}
+
+article {
+  padding: 32px 16px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: linear-gradient(160deg, #11998e26, transparent 65%);
+}
+
+header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 0 34px;
+  color: v.$secondary-border;
+}
+
+svg { width: 26px; flex: none; }
+h2 { margin: 0; font-size: 1.15rem; font-weight: 600; }
+
+.value {
+  margin: 14px 0;
+  font-size: clamp(2.6rem, 12vw, 5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  span { font-size: 0.6em; font-weight: 500; }
+}
+
+time { color: v.$color-silver-light; }
