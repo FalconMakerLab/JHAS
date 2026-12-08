@@ -75,3 +75,7 @@ Services (`sensor.service.ts`, `sensor-action.service.ts`, `sensor-data-bucket.s
 - **Unit tests** (no Spring context): `src/test/java/.../service/impl/` — pure Reactor/Mockito tests.
 - **Integration tests** extend `AbstractMongoContainerTest`, which spins up a real MongoDB 4.4.18 container via Testcontainers. Do not mock the database in integration tests.
 - **Web integration tests** extend `AbstractMongoContainerTest` and use `@WebFluxTest` + WireMock for external HTTP calls (`SensorActionControllerIntegrationTest`).
+
+## Suggested commit message
+
+End every task response with one short English commit message in a fenced code block. Follow Conventional Commits (`type(scope): summary`, with an optional scope). Use an imperative verb, describe the task accurately, and omit the trailing period.

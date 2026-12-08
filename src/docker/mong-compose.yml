@@ -15,7 +15,7 @@ services:
       MONGO_INITDB_DATABASE: jhas
     volumes:
       - ./init-mongo.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
-  #      - /home/your_name/docker/mongo/mongo_data:/data/db
+      - /home/falcon/projects/jhas_mongo_data:/data/db
 
   mongo-express:
     image: mongo-express

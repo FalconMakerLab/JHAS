@@ -1,0 +1,70 @@
+@use '../../../_variables.scss' as v;
+
+dialog {
+  width: min(36rem, 92vw);
+  max-width: 92vw;
+  padding: 0;
+  border: 1px solid v.$primary-border;
+  border-radius: 18px;
+  color: v.$color-text;
+  background: v.$surface-elevated;
+  box-shadow: 0 16px 64px #0008;
+  font: 16px/1.4 system-ui, sans-serif;
+  &::backdrop { background: rgba(0, 0, 0, 0.68); }
+}
+
+.panel { position: relative; }
+svg { display: block; width: 100%; height: auto; }
+button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  &:hover { filter: brightness(1.15); }
+  &:focus-visible { outline: 2px solid v.$secondary-border; outline-offset: 2px; }
+}
+
+.close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  font-size: 26px;
+}
+
+.controls { padding: 18px 22px; }
+input, textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+input[type=text] { height: 44px; }
+textarea {
+  margin-top: 8px;
+  padding: 8px;
+  background: v.$dark-background;
+  color: inherit;
+}
+textarea[hidden] { display: none; }
+small { display: block; margin-top: 8px; color: v.$color-silver-light; }
+small:empty { display: none; }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+  button {
+    flex: 1 0 9rem;
+    padding: 10px;
+    border: 1px solid v.$primary-border;
+    border-radius: 8px;
+  }
+  .download {
+    background: v.$secondary-border;
+    color: v.$dark;
+    font-weight: 600;
+  }
+}

@@ -3,7 +3,8 @@ import {Component, Input, OnInit} from "@angular/core";
 import {RouterLink} from "@angular/router";
 import {SensorDataBucketService} from "./sensor-data-bucket.service";
 import {ISensor} from "../sensor/sensor.model";
-import {ISensorDataBucket} from "./sensor-data-bucket.model";
+import {ISensorData, ISensorDataBucket} from "./sensor-data-bucket.model";
+import {SampleListComponent} from "./sample-list.component";
 import {HttpResponse} from "@angular/common/http";
 import {FormControl, FormGroup, ReactiveFormsModule} from "@angular/forms";
 import {IDataFilter} from "./data-filter.model";
@@ -11,7 +12,7 @@ import {IDataFilter} from "./data-filter.model";
 @Component({
     selector: 'app-data',
     standalone: true,
-  imports: [RouterLink, CommonModule, ReactiveFormsModule],
+    imports: [RouterLink, CommonModule, ReactiveFormsModule, SampleListComponent],
     templateUrl: './data.component.html',
     styleUrl: './data.component.scss'
   })
@@ -21,6 +22,17 @@ export class DataComponent implements OnInit {
   sensor?: ISensor;
   filtersForm!: FormGroup;
   isLoading = false;
+  readonly expandedSamples = new Map<ISensorDataBucket, ISensorData[]>();
+
+  toggleBucket(bucket: ISensorDataBucket): void {
+    if (this.expandedSamples.delete(bucket)) {
+      return;
+    }
+
+    const samples = [...(bucket.sensorDataList ?? [])];
+    samples.sort((a, b) => Date.parse(a.readingDate) - Date.parse(b.readingDate));
+    this.expandedSamples.set(bucket, samples);
+  }
 
   constructor(private bucketService: SensorDataBucketService) {}
 
@@ -88,6 +100,7 @@ export class DataComponent implements OnInit {
   }
 
   private fetchSensorData(filter: IDataFilter): void {
+    this.expandedSamples.clear();
     this.isLoading = true;
     this.bucketService.getSensorDataBucket(filter).subscribe({
       next: (res: HttpResponse<ISensorDataBucket[]>) => {

@@ -86,16 +86,26 @@
           <th>Unit</th>
         </tr>
       </thead>
-      <tbody>
-        <tr *ngFor="let bucket of sensorDataBucket">
-          <td class="hour-cell">
-            <span class="hour-date">{{ bucket.startDate | date: 'MMM d, y' }}</span>
-            <span class="hour-range">{{ bucket.startDate | date: 'HH:mm' }} – {{ bucket.endDate | date: 'HH:mm' }}</span>
+      <tbody *ngFor="let bucket of sensorDataBucket; let i = index">
+        <tr class="bucket-row" (click)="toggleBucket(bucket)">
+          <td>
+            <button type="button" class="hour-cell"
+                    [attr.aria-expanded]="expandedSamples.has(bucket)"
+                    [attr.aria-controls]="expandedSamples.has(bucket) ? 'samples-' + i : null">
+              <span class="hour-date">{{ bucket.startDate | date: 'MMM d, y' }}</span>
+              <span class="hour-range">{{ bucket.startDate | date: 'HH:mm' }} – {{ bucket.endDate | date: 'HH:mm' }}</span>
+            </button>
           </td>
           <td>{{ bucket.transactionsCount }}</td>
           <td>{{ bucket.summarizedValue }}</td>
           <td class="average-cell">{{ bucket.averageOfReadings }}</td>
           <td class="unit-cell">{{ bucket.unitOfMeasureShortcut }}</td>
+        </tr>
+        <tr *ngIf="expandedSamples.get(bucket) as samples" [id]="'samples-' + i">
+          <td colspan="5">
+            <app-sample-list [samples]="samples" [unit]="bucket.unitOfMeasureShortcut"
+                             [sensorName]="bucket.sensorName || sensor?.name || 'Pomiar'" />
+          </td>
         </tr>
       </tbody>
     </table>

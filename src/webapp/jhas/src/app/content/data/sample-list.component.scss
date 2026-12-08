@@ -1,0 +1,68 @@
+@use '../../../_variables.scss' as v;
+
+:host {
+  display: block;
+  max-width: 32rem;
+  border-left: 2px solid v.$primary-border;
+  border-radius: 0 8px 8px 0;
+  background: rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+
+th, td, p {
+  margin: 0;
+  padding: 8px 16px;
+  text-align: left;
+}
+
+th, p, time { color: v.$soft-light-grey; }
+
+th {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+  background: rgba(17, 153, 142, 0.12);
+}
+
+td { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+th:last-child, td:last-child { text-align: right; }
+td:last-child { color: v.$secondary-border; }
+
+tbody tr {
+  position: relative;
+  &:hover, &:focus-within { background: rgba(56, 239, 125, 0.09); }
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  // Extend the native button's hit area across both cells.
+  &::before { content: ''; position: absolute; inset: 0; }
+  &:focus-visible::before { outline: 2px solid currentColor; outline-offset: -2px; }
+  &::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 0 2px 2px 14px;
+    border: solid currentColor;
+    border-width: 1px 1px 0 0;
+    transform: rotate(45deg);
+  }
+}
+
+@media (max-width: 600px) {
+  :host { max-width: 65vw; }
+}
