@@ -1,0 +1,23 @@
+@if (samples.length) {
+  <table aria-label="Samples">
+    <thead>
+      <tr><th scope="col">Time</th><th scope="col">Value</th></tr>
+    </thead>
+    <tbody>
+      @for (sample of samples; track sample) {
+        <tr>
+          <td><time [attr.datetime]="sample.readingDate">{{ sample.readingDate | date:'HH:mm:ss' }}</time></td>
+          <td>
+            @if (unit === 'C' || unit === '°C') {
+              {{ temperature.format(sample.value) }} °C
+            } @else {
+              {{ number.format(sample.value) }} {{ unit }}
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <p>No samples available for this hour.</p>
+}

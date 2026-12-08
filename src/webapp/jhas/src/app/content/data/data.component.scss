@@ -105,21 +105,44 @@
     vertical-align: middle;
   }
 
-  tr:last-child td { border-bottom: none; }
+  .bucket-row { cursor: pointer; }
 
-  tr:nth-child(even) td {
+  tbody:nth-of-type(even) .bucket-row td {
     background-color: rgba(17, 153, 142, 0.06);
   }
 
-  tr:hover td {
+  tbody .bucket-row:hover td {
     background-color: rgba(255, 255, 255, 0.03);
   }
 }
 
 .hour-cell {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 0 0 0 22px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 2px;
+
+  &:focus-visible { outline: 2px solid v.$secondary-border; }
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: calc(50% - 5px);
+    width: 7px;
+    height: 7px;
+    border: solid v.$secondary-border;
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+  }
+
+  &[aria-expanded=true]::before { transform: rotate(45deg); }
 }
 
 .hour-date {
