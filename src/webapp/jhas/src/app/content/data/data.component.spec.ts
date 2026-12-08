@@ -77,9 +77,9 @@ describe('DataComponent sample rows', () => {
     click('app-sample-list button');
     const dialog = page.querySelector('dialog')!;
     expect(dialog.open).toBeTrue();
-    expect(dialog.querySelector('h2')?.textContent).toBe('Greenhouse Temp');
+    expect(dialog.querySelector('svg text')?.textContent).toBe('Greenhouse Temp');
     expect(dialog.querySelector('.value')?.textContent?.trim()).toBe('-1,25 °C');
-    expect(dialog.querySelector('time')?.textContent).toBe('6 grudnia 2026, godz. 12:00');
+    expect(dialog.querySelector('svg text:last-child')?.textContent).toBe('6 grudnia 2026, godz. 12:00');
     const closed = new Promise<void>(resolve => dialog.addEventListener('close', () => resolve()));
     click('dialog button');
     await closed;
@@ -96,5 +96,64 @@ describe('DataComponent sample rows', () => {
 
   it('uses Warsaw summer time across midnight', () => {
     expect(readingDateLabel('2026-06-30T22:05:00Z')).toBe('1 lipca 2026, godz. 00:05');
+  });
+
+  function editCaption(name: string): void {
+    const input = page.querySelector<HTMLInputElement>('dialog input')!;
+    input.value = name;
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  }
+
+  it('copies the edited caption and falls back to the sensor name for blank input', async () => {
+    const write = spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+    click('.hour-cell');
+    click('app-sample-list button');
+    editCaption(' Cieplarnia ');
+    click('.actions button');
+    await fixture.whenStable();
+    expect(write).toHaveBeenCalledWith('Cieplarnia\nTemperatura: -1,25 °C\n6 grudnia 2026, godz. 12:00');
+    editCaption('  ');
+    expect(page.querySelector('dialog svg text')?.textContent).toBe('Greenhouse Temp');
+  });
+
+  it('selects the text for manual copying when clipboard access fails', async () => {
+    spyOn(navigator.clipboard, 'writeText').and.rejectWith(new Error('Denied'));
+    click('.hour-cell');
+    click('app-sample-list button');
+    click('.actions button');
+    await fixture.whenStable();
+    const manual = page.querySelector('textarea')!;
+    expect(manual.hidden).toBeFalse();
+    expect(manual.value).toContain('-1,25 °C');
+    expect(manual.selectionStart).toBe(0);
+    expect(manual.selectionEnd).toBe(manual.value.length);
+  });
+
+  it('downloads the edited banner as a rendered 1080 × 360 PNG', async () => {
+    let capture!: (link: HTMLAnchorElement) => void;
+    const download = new Promise<HTMLAnchorElement>(resolve => capture = resolve);
+    spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function(this: HTMLAnchorElement) {
+      capture(this);
+    });
+    click('.hour-cell');
+    click('app-sample-list button');
+    editCaption('Grządka & tunel');
+    expect(page.querySelector('dialog svg text')?.textContent).toBe('Grządka & tunel');
+    click('.download');
+    const link = await download;
+    expect(link.download).toBe('grzadka-tunel_2026-12-06_12-00-02.png');
+    expect(link.href).toMatch(/^data:image\/png;base64,/);
+    const image = new Image();
+    image.src = link.href;
+    await image.decode();
+    expect([image.width, image.height]).toEqual([1080, 360]);
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(300, 120, 480, 110).data;
+    expect(pixels.some((channel, i) => i % 4 === 0 && channel > 240)).toBeTrue();
   });
 });
