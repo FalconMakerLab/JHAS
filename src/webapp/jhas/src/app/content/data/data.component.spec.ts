@@ -6,7 +6,7 @@ import {DataComponent} from './data.component';
 import {readingDateLabel} from './reading-format';
 import {SensorDataBucketService} from './sensor-data-bucket.service';
 
-describe('DataComponent sample rows', () => {
+describe('DataComponent', () => {
   let fixture: ComponentFixture<DataComponent>;
   let page: HTMLElement;
   const load = jasmine.createSpy('getSensorDataBucket');
@@ -38,6 +38,131 @@ describe('DataComponent sample rows', () => {
     page.querySelector<HTMLElement>(selector)!.click();
     fixture.detectChanges();
   }
+
+  describe('date filters', () => {
+    const input = (id: string) => page.querySelector<HTMLInputElement>('#' + id)!;
+    const submit = () => page.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const lastFilter = () => load.calls.mostRecent().args[0];
+
+    function edit(id: string, value: string): void {
+      const field = input(id);
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    }
+
+    for (const month of [6, 12]) {
+      it(`includes the full local day in month ${month} and sends UTC boundaries`, () => {
+        const day = `2026-${String(month).padStart(2, '0')}-05`;
+        edit('dateFrom', day);
+        edit('dateTo', day);
+        expect(input('timeFrom').value).toBe('00:00');
+        expect(input('timeTo').value).toBe('23:59');
+        expect(input('dateFrom').max).toBe(day);
+        expect(input('dateTo').min).toBe(day);
+        expect(page.textContent).toContain('Start of day');
+        expect(page.textContent).toContain('End of day');
+        click('button[type=submit]');
+        expect(lastFilter()).toEqual({
+          sensorName: 'Greenhouse Temp',
+          dateFrom: new Date(2026, month - 1, 5).toISOString(),
+          dateTo: new Date(2026, month - 1, 5, 23, 59, 59, 999).toISOString()
+        });
+      });
+    }
+
+    it('keeps an explicit 23:59 across date changes until the end of day is restored', () => {
+      edit('dateTo', '2026-12-05');
+      edit('timeTo', '15:30');
+      edit('timeTo', '23:59');
+      edit('dateTo', '2026-12-06');
+      click('button[type=submit]');
+      expect(lastFilter().dateFrom).toBeUndefined();
+      expect(lastFilter().dateTo).toBe(new Date(2026, 11, 6, 23, 59).toISOString());
+      click('#hintTo button');
+      click('button[type=submit]');
+      expect(lastFilter().dateTo).toBe(new Date(2026, 11, 6, 23, 59, 59, 999).toISOString());
+    });
+
+    it('accepts explicit midnight and restores the default after clearing the time', () => {
+      edit('dateTo', '2026-12-05');
+      edit('timeTo', '00:00');
+      click('button[type=submit]');
+      expect(lastFilter().dateTo).toBe(new Date(2026, 11, 5).toISOString());
+      edit('timeTo', '');
+      input('timeTo').dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+      expect(input('timeTo').value).toBe('23:59');
+      click('button[type=submit]');
+      expect(lastFilter().dateTo).toBe(new Date(2026, 11, 5, 23, 59, 59, 999).toISOString());
+    });
+
+    it('disables times without dates and removes the corresponding bound when a date is cleared', () => {
+      expect(input('timeFrom').disabled).toBeTrue();
+      expect(input('timeTo').disabled).toBeTrue();
+      edit('dateFrom', '2026-12-05');
+      edit('timeFrom', '08:15');
+      edit('dateTo', '2026-12-06');
+      edit('timeTo', '15:30');
+      edit('dateTo', '');
+      expect(input('timeTo').disabled).toBeTrue();
+      expect(input('timeTo').value).toBe('');
+      expect(input('dateFrom').max).toBe('');
+      click('button[type=submit]');
+      expect(lastFilter().dateFrom).toBe(new Date(2026, 11, 5, 8, 15).toISOString());
+      expect(lastFilter().dateTo).toBeUndefined();
+      edit('dateTo', '2026-12-07');
+      expect(input('timeTo').value).toBe('23:59');
+    });
+
+    it('blocks reversed dates and times, including form submission, but accepts equal bounds', () => {
+      edit('dateFrom', '2026-12-06');
+      edit('dateTo', '2026-12-05');
+      expect(submit().disabled).toBeTrue();
+      expect(page.querySelector('[role=alert]')?.textContent).toContain('End date and time');
+      edit('dateTo', '2026-12-06');
+      edit('timeFrom', '13:01');
+      edit('timeTo', '13:00');
+      expect(submit().disabled).toBeTrue();
+      page.querySelector('form')!.dispatchEvent(new Event('submit', {cancelable: true}));
+      expect(load).toHaveBeenCalledTimes(1);
+      edit('timeFrom', '13:00');
+      expect(submit().disabled).toBeFalse();
+      expect(page.querySelector('[role=alert]')).toBeNull();
+      click('button[type=submit]');
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(lastFilter().dateFrom).toBe(lastFilter().dateTo);
+    });
+
+    it('revalidates immediately when restoring the start of day', () => {
+      edit('dateFrom', '2026-12-05');
+      edit('timeFrom', '16:00');
+      edit('dateTo', '2026-12-05');
+      edit('timeTo', '15:30');
+      expect(submit().disabled).toBeTrue();
+      click('#hintFrom button');
+      expect(input('timeFrom').value).toBe('00:00');
+      expect(submit().disabled).toBeFalse();
+      click('button[type=submit]');
+      expect(lastFilter().dateFrom).toBe(new Date(2026, 11, 5).toISOString());
+      expect(lastFilter().dateTo).toBe(new Date(2026, 11, 5, 15, 30).toISOString());
+    });
+
+    it('clears all values, removes validation errors and reloads without bounds', () => {
+      edit('dateFrom', '2026-12-06');
+      edit('dateTo', '2026-12-05');
+      edit('timeTo', '15:30');
+      click('.filter-actions button[type=button]');
+      expect(page.querySelector('[role=alert]')).toBeNull();
+      expect(input('timeFrom').disabled).toBeTrue();
+      expect(input('timeTo').disabled).toBeTrue();
+      expect(Array.from(page.querySelectorAll<HTMLInputElement>('form input'), field => field.value))
+        .toEqual(['', '', '', '']);
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(lastFilter().dateFrom).toBeUndefined();
+      expect(lastFilter().dateTo).toBeUndefined();
+    });
+  });
 
   it('opens from any summary cell and shows readings in chronological order', () => {
     expect(page.querySelector('app-sample-list')).toBeNull();

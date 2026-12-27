@@ -144,8 +144,6 @@ body {
 
 main {
   min-height: 80vh;
-  display: flex;
-  flex-direction: row;
   padding: 8px;
 }
 
@@ -161,75 +159,8 @@ footer {
   gap: 0.02em;
 }
 
-.cards-wrapper {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-}
-
-.custom-card {
-  box-shadow: 0 4px 8px 0 v.$color-shadow;
-  background-color: v.$color-silver-light;
-  transition: 0.3s;
-  height: 25vh;
-  padding: 8px;
-  border-radius: 12px;
-  margin: 8px;
-  min-height: 110px;
-  width: clamp(240px, 22%, 340px);
-  color: v.$dark-background;
-}
-
-.custom-card:hover {
-  box-shadow: 0 8px 24px 0 v.$color-shadow;
-  transform: translateY(-2px);
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
-  cursor: default;
-}
-
-.card-title {
-  min-height: 10%;
-}
-
-.card-info {
-  min-height: 50%;
-  border-top: 0.2px solid v.$gray-border;
-}
-
-.card-actions {
-  display: flex;
-  flex-direction: row;
-  border-top: 0.2px solid v.$gray-border;
-}
-
-.card-action {
-  padding: v.$default-element-padding;
-}
-
-.card-sensor-actions {
-  display: flex;
-  flex-direction: row;
-  border-top: 0.2px solid v.$gray-border;
-}
-
-.card-sensor-action {
-  margin-top: auto;
-  margin-bottom: 4px;
-  padding: v.$default-element-padding;
-}
-
 .danger-zone {
   color: red;
-}
-
-.page-actions {
-  display: flex;
-  flex-direction: row;
-  padding: 8px;
-}
-
-.page-action-wrapper {
-  padding: 4px;
 }
 
 .flex {
@@ -249,18 +180,6 @@ footer {
   display: flex;
   flex-direction: row;
 }
-
-.full-width-separator {
-  border: 0;
-  height: 1px;
-  background-color: #ddd;
-  width: 100vw;
-  margin: 0;
-  position: relative;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
 
 /*
 * For positioning label + input in a column.
