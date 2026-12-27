@@ -7,6 +7,8 @@ import {SensorComponent} from './sensor.component';
 import {SensorService} from './sensor.service';
 import {ModalService} from '../../core/modal/modal.service';
 import {SensorActionService} from '../action/sensor-action.service';
+import {ActionExecutionService} from '../action/action-execution.service';
+import {ToastService} from '../../core/toast/toast.service';
 import {ISensor, SensorType} from './sensor.model';
 import {IAction} from '../action/sensor-action.model';
 
@@ -167,32 +169,44 @@ describe('SensorComponent', () => {
     expect(sensorServiceSpy.getSensors).toHaveBeenCalledTimes(1);
   });
 
-  it('should open response modal when action execution succeeds', () => {
+  it('shows a notification and lets the user reopen the result without repeating an action', () => {
     const action: IAction = {id: 'action-1', sensorName: firstSensor.name, action: 'Open'};
-    const responseBody = {status: 'ok'};
+    const responseBody = {temperature: 0, humidity: 61};
+    sensorServiceSpy.getSensors.and.returnValue(of(new HttpResponse({
+      body: [{...firstSensor, sensorActions: [action]}]
+    })));
+    component.loadSensors();
+    fixture.detectChanges();
     sensorActionServiceSpy.executeAction.and.returnValue(of(new HttpResponse({body: responseBody})));
 
-    component.onActionClick(action);
+    fixture.nativeElement.querySelector('.trigger button').click();
+    fixture.detectChanges();
 
-    expect(sensorActionServiceSpy.executeAction).toHaveBeenCalledWith(action.id);
-    expect(modalServiceSpy.open).toHaveBeenCalledWith(component.actionResponseTemplate, jasmine.objectContaining({
-      title: 'Response',
-      context: {response: responseBody}
-    }));
+    const execution = TestBed.inject(ActionExecutionService);
+    const notifications = TestBed.inject(ToastService);
+    const toast = notifications.toasts()[0];
+    expect(toast.rows).toEqual([{label: 'temperature', value: '0'}, {label: 'humidity', value: '61'}]);
+    expect(modalServiceSpy.open).not.toHaveBeenCalled();
+    expect(execution.selected()).toBeNull();
+    notifications.dismiss(toast);
+    fixture.nativeElement.querySelector('app-last-response button').click();
+    expect<unknown>(execution.selected()?.body).toEqual(responseBody);
+    expect(sensorActionServiceSpy.executeAction).toHaveBeenCalledOnceWith(action.id);
   });
 
-  it('should open error modal when action execution fails', () => {
+  it('reports the HTTP status and message without exposing the full error object', () => {
     const action: IAction = {id: 'action-2', sensorName: firstSensor.name, action: 'Close'};
-    const errorResponse = {status: 500, statusText: 'Server Error'};
+    const errorResponse = {status: 500, error: {message: 'Server Error'}, url: 'internal'};
     sensorActionServiceSpy.executeAction.and.returnValue(throwError(() => errorResponse));
 
     component.onActionClick(action);
 
     expect(sensorActionServiceSpy.executeAction).toHaveBeenCalledWith(action.id);
-    expect(modalServiceSpy.open).toHaveBeenCalledWith(component.actionResponseTemplate, jasmine.objectContaining({
-      title: 'Error',
-      context: {response: errorResponse}
-    }));
+    const toast = TestBed.inject(ToastService).toasts()[0];
+    expect(toast.error).toBeTrue();
+    expect(modalServiceSpy.open).not.toHaveBeenCalled();
+    toast.details();
+    expect<unknown>(TestBed.inject(ActionExecutionService).selected()?.body).toEqual({message: 'Server Error', status: 500});
   });
 
   it('should return unknown status when lastSeen is missing', () => {

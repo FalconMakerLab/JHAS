@@ -9,9 +9,9 @@ import com.falcon.jhas.service.SensorActionService;
 import com.falcon.jhas.service.exception.ActionExecutionException;
 import com.falcon.jhas.service.exception.InvalidDataException;
 import com.falcon.jhas.service.factory.SensorActionFactory;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
@@ -66,12 +66,12 @@ public class SensorActionServiceImpl implements SensorActionService {
     }
 
     @Override
-    public Mono<Map<String, Object>> executeRequest(String actionId) {
+    public Mono<JsonNode> executeRequest(String actionId) {
         log.debug("execute sensor action: {}", actionId);
         return sensorActionRepo.findById(actionId)
                 .flatMap(sensorAction -> buildRequest(sensorAction)
                         .retrieve()
-                        .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {}))
+                        .bodyToMono(JsonNode.class))
                 .onErrorResume(exception -> {
                     String exMessage = exception.getMessage();
                     return Mono.error( new ActionExecutionException("Error while action execution", exMessage));

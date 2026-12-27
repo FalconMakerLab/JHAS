@@ -29,15 +29,17 @@
       <a class="section-link" routerLink="/action">See all</a>
     </div>
     <div class="quick-actions-grid">
-      <button
-        *ngFor="let action of quickActions()"
-        class="button button-iot quick-action-btn"
-        type="button"
-        [attr.aria-label]="'Trigger ' + action.action + ' on ' + action.sensorName"
-        (click)="executeAction(action)">
-        <span class="quick-action-sensor">{{ action.sensorName }}</span>
-        <span class="quick-action-label">{{ action.action }}</span>
-      </button>
+      <div *ngFor="let action of quickActions()">
+        <button
+          class="button button-iot quick-action-btn"
+          type="button"
+          [attr.aria-label]="'Trigger ' + action.action + ' on ' + action.sensorName"
+          (click)="executeAction(action)">
+          <span class="quick-action-sensor">{{ action.sensorName }}</span>
+          <span class="quick-action-label">{{ action.action }}</span>
+        </button>
+        <app-last-response [actionId]="action.id" />
+      </div>
     </div>
   </div>
 
@@ -79,11 +81,3 @@
   </div>
 
 </div>
-
-<!-- Action response modal template -->
-<ng-template #actionResponseTemplate let-response="response">
-  <div class="modal-response">
-    <p class="modal-response-label">Response:</p>
-    <pre class="modal-response-body">{{ response | json }}</pre>
-  </div>
-</ng-template>

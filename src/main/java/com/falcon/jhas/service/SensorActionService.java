@@ -2,6 +2,7 @@ package com.falcon.jhas.service;
 
 import com.falcon.jhas.dto.SensorActionForReturnDTO;
 import com.falcon.jhas.dto.SensorActionFromClientDTO;
+import com.fasterxml.jackson.databind.JsonNode;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -18,7 +19,7 @@ public interface SensorActionService {
 
     Mono<SensorActionForReturnDTO> getById(String actionId);
 
-    Mono<Map<String, Object>> executeRequest(String actionId);
+    Mono<JsonNode> executeRequest(String actionId);
 
     Mono<Map<String, List<SensorActionForReturnDTO>>> getActionsForSensors(List<String> sensorNames);
 }

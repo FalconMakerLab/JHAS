@@ -1,14 +1,19 @@
-<div class="modal {{ size }}">
+<dialog #dialog [attr.aria-label]="title" [class.sheet]="sheet"
+        (cancel)="$event.preventDefault(); close()" (click)="$event.target === dialog && close()">
+  <div class="modal">
     <div class="modal-header">
-      {{ title }}
-      <button type="button" class="modal-close" (click)="close()" aria-label="Close dialog">✕</button>
+      <strong>{{ title }}</strong>
+      <button type="button" class="modal-close" (click)="close()" aria-label="Close dialog">×</button>
     </div>
     <div class="modal-content">
       <ng-content></ng-content>
     </div>
     <div class="modal-footer">
-      <button *ngIf="showSubmit" class="button" type="submit" (click)="submit()">Submit</button>
+      <ng-content select="[modalActions]"></ng-content>
+      <button type="button" (click)="close()">{{ showSubmit ? 'Cancel' : 'Close' }}</button>
+      @if (showSubmit) {
+        <button type="button" class="confirm" (click)="close(true)">Submit</button>
+      }
     </div>
   </div>
-  
-  <div class="modal-backdrop" (click)="close()"></div>
+</dialog>

@@ -1,0 +1,44 @@
+@use '../../../../variables' as v;
+
+.views { display: flex; gap: 6px; margin: 12px 0; }
+
+button {
+  background: v.$dark-background;
+  border: 1px solid #555;
+  color: white;
+  border-radius: 8px;
+  min-height: 44px;
+  font: inherit;
+  padding: 0 12px;
+  cursor: pointer;
+
+  &[aria-pressed=true], &[modalActions] {
+    background: #203a30;
+    border-color: #34674e;
+    color: v.$secondary-border;
+  }
+}
+
+dl { margin: 0; }
+
+dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #444;
+}
+
+dt { color: #ccc; }
+dd { margin: 0; text-align: right; white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+.enabled { color: v.$status-online; }
+.disabled { color: v.$soft-light-grey; }
+
+pre {
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: v.$dark-background;
+  white-space: pre-wrap;
+  user-select: all;
+}

@@ -1,0 +1,18 @@
+<div class="toast" [class.error]="toast.error"
+     (pointerenter)="hovered = $event.pointerType === 'mouse'; updateTimer()"
+     (pointerleave)="hovered = false; updateTimer()"
+     (focusin)="focused = true; updateTimer()" (focusout)="focused = false; updateTimer()">
+  <button class="preview" type="button" (click)="dismiss(); toast.details()">
+    <strong>{{ toast.error ? 'Error · ' : '✓ ' }}{{ toast.title }}</strong>
+    @for (row of toast.rows; track $index) {
+      <span class="row"><span>{{ row.label }}</span><b>{{ row.value }}</b></span>
+    }
+    <span class="links">
+      @if (toast.more) { +{{ toast.more }} more }
+      <span>Details →</span>
+    </span>
+  </button>
+  <button class="dismiss" type="button" aria-label="Dismiss notification" (click)="dismiss()">×</button>
+  <span class="progress" [style.animation-duration.ms]="duration"
+        [style.animation-play-state]="hovered || focused ? 'paused' : 'running'"></span>
+</div>

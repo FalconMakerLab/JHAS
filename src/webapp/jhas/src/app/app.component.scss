@@ -1,0 +1,17 @@
+.notifications {
+  position: fixed;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 10;
+  width: min(360px, 100% - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 70dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 640px) {
+  .notifications { width: calc(100% - 24px); }
+}

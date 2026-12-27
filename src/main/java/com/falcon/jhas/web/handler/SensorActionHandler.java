@@ -3,7 +3,7 @@ package com.falcon.jhas.web.handler;
 import com.falcon.jhas.dto.SensorActionForReturnDTO;
 import com.falcon.jhas.dto.SensorActionFromClientDTO;
 import com.falcon.jhas.service.SensorActionService;
-import org.springframework.core.ParameterizedTypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -50,7 +50,7 @@ public class SensorActionHandler {
 
     public Mono<ServerResponse> executeSensorAction(ServerRequest serverRequest) {
         String actionId = serverRequest.pathVariable("actionId");
-        return ServerResponse.ok().body(sensorActionService.executeRequest(actionId), new ParameterizedTypeReference<>() {
-        });
+        return ServerResponse.ok().contentType(MediaType.APPLICATION_JSON)
+                .body(sensorActionService.executeRequest(actionId), JsonNode.class);
     }
 }

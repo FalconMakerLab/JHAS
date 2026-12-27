@@ -5,3 +5,11 @@
   </section>
 </main>
 <app-footer></app-footer>
+<div class="notifications" aria-live="polite">
+  @for (toast of notifications.toasts(); track toast) {
+    <app-toast [toast]="toast" />
+  }
+</div>
+@if (execution.selected(); as response) {
+  <app-action-response [response]="response" (closed)="execution.selected.set(null)" />
+}

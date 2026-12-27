@@ -1,0 +1,78 @@
+@use '../../../variables' as v;
+
+.toast {
+  --accent: #{v.$secondary-border};
+  position: relative;
+  background: v.$surface-elevated;
+  border: 1px solid #555;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px #0006;
+
+  &.error { --accent: #ff939f; }
+}
+
+button {
+  background: none;
+  border: none;
+  color: white;
+  font: 14px/1.5 system-ui, sans-serif;
+  cursor: pointer;
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+}
+
+.preview {
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  gap: 4px;
+  text-align: left;
+  padding: 12px 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+strong, .row > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+strong {
+  color: var(--accent);
+  margin: 0 32px 6px 0;
+}
+
+.row, .links {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  color: #ccc;
+}
+
+b { color: white; font-variant-numeric: tabular-nums; }
+.links { margin-top: 6px; font-size: 13px; }
+.links span { margin-left: auto; color: var(--accent); }
+
+.dismiss {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+}
+
+.progress {
+  pointer-events: none;
+  display: block;
+  background: var(--accent);
+  height: 3px;
+  transform-origin: left;
+  animation: countdown linear forwards;
+}
+
+@keyframes countdown { to { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .progress { display: none; }
+}

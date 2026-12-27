@@ -2,6 +2,8 @@ import {Component, computed, OnInit, signal, TemplateRef, ViewChild} from '@angu
 import {Router, RouterLink} from '@angular/router';
 import {CommonModule} from '@angular/common';
 import {HttpResponse} from '@angular/common/http';
+import {ActionExecutionService} from './action-execution.service';
+import {LastResponseComponent} from './response/last-response.component';
 import {SensorActionService} from './sensor-action.service';
 import {SensorService} from '../sensor/sensor.service';
 import {ModalService} from '../../core/modal/modal.service';
@@ -12,14 +14,13 @@ import {MethodBadgeComponent} from '../../core/method-badge/method-badge.compone
 @Component({
   selector: 'app-action',
   standalone: true,
-  imports: [RouterLink, CommonModule, MethodBadgeComponent],
+  imports: [RouterLink, CommonModule, MethodBadgeComponent, LastResponseComponent],
   templateUrl: './action.component.html',
   styleUrl: './action.component.scss',
   providers: [ModalService]
 })
 export class ActionComponent implements OnInit {
   @ViewChild('deleteConfirmTemplate') deleteConfirmTemplate!: TemplateRef<any>;
-  @ViewChild('runResponseTemplate') runResponseTemplate!: TemplateRef<any>;
 
   private readonly _actions = signal<IAction[]>([]);
   private readonly _sensors = signal<ISensor[]>([]);
@@ -49,6 +50,7 @@ export class ActionComponent implements OnInit {
   readonly sensorNames = computed(() => this._sensors().map(s => s.name));
 
   constructor(
+    private execution: ActionExecutionService,
     private actionService: SensorActionService,
     private sensorService: SensorService,
     private modalService: ModalService,
@@ -72,21 +74,7 @@ export class ActionComponent implements OnInit {
   }
 
   runAction(action: IAction): void {
-    this.actionService.executeAction(action.id)
-      .subscribe({
-        next: (res: HttpResponse<any>) => {
-          this.modalService.open(this.runResponseTemplate, {
-            size: 'md', title: 'Response', showSubmit: false,
-            context: { response: res.body }
-          });
-        },
-        error: (err: any) => {
-          this.modalService.open(this.runResponseTemplate, {
-            size: 'md', title: 'Error', showSubmit: false,
-            context: { response: err }
-          });
-        }
-      });
+    this.execution.execute(action);
   }
 
   editAction(action: IAction): void {

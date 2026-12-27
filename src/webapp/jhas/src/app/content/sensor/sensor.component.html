@@ -28,8 +28,11 @@
       @if (sensor.sensorActions?.length) {
         <div class="triggers">
           @for (action of sensor.sensorActions; track action.id) {
-            <button type="button" [attr.aria-label]="'Trigger: ' + action.action + ' on ' + sensor.name"
-                    (click)="onActionClick(action)">{{ action.action }}</button>
+            <div class="trigger">
+              <button type="button" [attr.aria-label]="'Trigger: ' + action.action + ' on ' + sensor.name"
+                      (click)="onActionClick(action)">{{ action.action }}</button>
+              <app-last-response [actionId]="action.id" />
+            </div>
           }
         </div>
       }
@@ -53,13 +56,6 @@
     </div>
   }
 </div>
-
-<ng-template #actionResponseTemplate let-response="response">
-  <div>
-    <p>Response:</p>
-    <pre>{{ response | json }}</pre>
-  </div>
-</ng-template>
 
 <ng-template #deleteConfirmTemplate let-sensor="sensor">
   <div>

@@ -1,32 +1,26 @@
-import { CommonModule } from "@angular/common";
-import { Component, ElementRef, EventEmitter, Input, Output } from "@angular/core";
+import {AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, ViewChild} from '@angular/core';
 
 @Component({
-    selector: 'modal',
-    standalone: true,
-    templateUrl: './modal.component.html',
-    styleUrl: './modal.component.scss',
-    imports: [CommonModule]
+  selector: 'modal',
+  standalone: true,
+  templateUrl: './modal.component.html',
+  styleUrl: './modal.component.scss'
 })
-export class ModalComponent {
-    @Input() size? = 'md';
-    @Input() title? = '';
-    @Input() showSubmit? = true;
+export class ModalComponent implements AfterViewInit {
+  @Input() title = '';
+  @Input() showSubmit = true;
+  @Input() sheet = false;
+  @Output() closeEvent = new EventEmitter<void>();
+  @Output() submitEvent = new EventEmitter<void>();
+  @ViewChild('dialog') private dialog!: ElementRef<HTMLDialogElement>;
 
-    @Output() closeEvent = new EventEmitter();
-    @Output() submitEvent = new EventEmitter();
+  ngAfterViewInit(): void {
+    this.dialog.nativeElement.showModal();
+  }
 
-    constructor(private elementRef: ElementRef) {
-        
-    }
-
-    close(): void {
-        this.elementRef.nativeElement.remove();
-        this.closeEvent.emit();
-    }
-
-    submit(): void {
-        this.elementRef.nativeElement.remove();
-        this.submitEvent.emit();
-    }
+  close(confirm = false): void {
+    this.dialog.nativeElement.close();
+    if (confirm) this.submitEvent.emit();
+    else this.closeEvent.emit();
+  }
 }

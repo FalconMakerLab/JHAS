@@ -45,6 +45,7 @@
           <span class="action-url" [title]="action.query">{{ action.query }}</span>
         </div>
         <div class="action-row-controls">
+          <app-last-response [actionId]="action.id" />
           <button class="button button-iot button-small" type="button"
                   [attr.aria-label]="'Run ' + action.action"
                   (click)="runAction(action)">Run</button>
@@ -65,12 +66,5 @@
   <div>
     <p>Delete action <strong>{{ action?.action }}</strong> on <strong>{{ action?.sensorName }}</strong>?</p>
     <p style="font-size:13px; opacity:0.7;">This cannot be undone.</p>
-  </div>
-</ng-template>
-
-<!-- Run response modal -->
-<ng-template #runResponseTemplate let-response="response">
-  <div class="run-response">
-    <pre class="run-response-body">{{ response | json }}</pre>
   </div>
 </ng-template>

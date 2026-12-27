@@ -1,0 +1,23 @@
+<modal [title]="response().error ? 'Action error' : 'Action response'"
+       [sheet]="true" [showSubmit]="false" (closeEvent)="closed.emit()">
+  <strong>{{ response().title }}</strong>
+  <div class="views" role="group" aria-label="Response format">
+    <button type="button" [attr.aria-pressed]="!raw()" (click)="raw.set(false)">
+      {{ response().error ? 'Error' : 'Readings' }}
+    </button>
+    <button type="button" [attr.aria-pressed]="raw()" (click)="raw.set(true)">Raw JSON</button>
+  </div>
+  @if (raw()) {
+    <pre>{{ json() }}</pre>
+  } @else {
+    <dl>
+      @for (row of response().readings; track $index) {
+        <div>
+          <dt>{{ row.label }}</dt>
+          <dd [class.enabled]="row.value === 'ENABLED'" [class.disabled]="row.value === 'DISABLED'">{{ row.value }}</dd>
+        </div>
+      }
+    </dl>
+  }
+  <button modalActions type="button" (click)="copy()">{{ copyStatus() || 'Copy JSON' }}</button>
+</modal>

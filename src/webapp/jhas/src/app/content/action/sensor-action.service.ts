@@ -3,6 +3,7 @@ import {environment} from "../../../environments/environment";
 import {HttpClient, HttpResponse} from "@angular/common/http";
 import {Observable} from "rxjs";
 import {IAction} from "./sensor-action.model";
+import {JsonValue} from "./response/action-response.model";
 
 @Injectable({
   providedIn: 'root'
@@ -13,8 +14,8 @@ export class SensorActionService {
 
   constructor(protected httpClient: HttpClient) { }
 
-  executeAction(actionId: string): Observable<HttpResponse<any>> {
-    return this.httpClient.put(`${this.url}/execute/${actionId}`, {}, {observe: 'response'});
+  executeAction(actionId: string): Observable<HttpResponse<JsonValue>> {
+    return this.httpClient.put<JsonValue>(`${this.url}/execute/${actionId}`, {}, {observe: 'response'});
   }
 
   getActionsBySensor(sensorName: string): Observable<HttpResponse<IAction[]>> {

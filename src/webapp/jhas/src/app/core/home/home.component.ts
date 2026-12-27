@@ -1,10 +1,10 @@
-import {Component, computed, OnInit, signal, TemplateRef, ViewChild} from "@angular/core";
+import {Component, computed, OnInit, signal} from "@angular/core";
 import {Router, RouterLink} from "@angular/router";
-import {CommonModule, JsonPipe} from "@angular/common";
+import {CommonModule} from "@angular/common";
 import {HttpResponse} from "@angular/common/http";
 import {SensorService} from "../../content/sensor/sensor.service";
-import {SensorActionService} from "../../content/action/sensor-action.service";
-import {ModalService} from "../modal/modal.service";
+import {ActionExecutionService} from "../../content/action/action-execution.service";
+import {LastResponseComponent} from "../../content/action/response/last-response.component";
 import {ISensor} from "../../content/sensor/sensor.model";
 import {IAction} from "../../content/action/sensor-action.model";
 import {RelativeTimePipe} from "../utils/relative-time.pipe";
@@ -13,13 +13,11 @@ import {StatusDotComponent} from "../status-dot/status-dot.component";
 @Component({
     selector: 'app-home',
     standalone: true,
-    imports: [RouterLink, CommonModule, RelativeTimePipe, StatusDotComponent, JsonPipe],
+    imports: [RouterLink, CommonModule, RelativeTimePipe, StatusDotComponent, LastResponseComponent],
     templateUrl: './home.component.html',
-    styleUrl: './home.component.scss',
-    providers: [ModalService]
+    styleUrl: './home.component.scss'
 })
 export class HomeComponent implements OnInit {
-    @ViewChild('actionResponseTemplate') actionResponseTemplate!: TemplateRef<any>;
 
     private readonly _sensors = signal<ISensor[]>([]);
     readonly lastRefreshed = signal<Date>(new Date());
@@ -44,8 +42,7 @@ export class HomeComponent implements OnInit {
 
     constructor(
         private sensorService: SensorService,
-        private sensorActionService: SensorActionService,
-        private modalService: ModalService,
+        private execution: ActionExecutionService,
         private router: Router
     ) {}
 
@@ -68,27 +65,10 @@ export class HomeComponent implements OnInit {
     }
 
     executeAction(action: IAction): void {
-        this.sensorActionService.executeAction(action.id)
-            .subscribe({
-                next: (res: HttpResponse<any>) => {
-                    this.openResponseModal('Action Response', res.body);
-                },
-                error: (err) => {
-                    this.openResponseModal('Error', err);
-                }
-            });
+        this.execution.execute(action);
     }
 
     goToSensor(sensor: ISensor): void {
         this.router.navigate(['/data', sensor.name]);
-    }
-
-    private openResponseModal(title: string, response: any): void {
-        this.modalService.open(this.actionResponseTemplate, {
-            size: 'md',
-            title,
-            showSubmit: false,
-            context: { response }
-        });
     }
 }

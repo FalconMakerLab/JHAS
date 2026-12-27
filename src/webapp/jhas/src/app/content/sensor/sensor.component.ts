@@ -6,20 +6,20 @@ import {ISensor} from "./sensor.model";
 import {CommonModule} from "@angular/common";
 import {ModalService} from "../../core/modal/modal.service";
 import {IAction} from "../action/sensor-action.model";
-import {SensorActionService} from "../action/sensor-action.service";
+import {ActionExecutionService} from "../action/action-execution.service";
+import {LastResponseComponent} from "../action/response/last-response.component";
 import {RelativeTimePipe} from "../../core/utils/relative-time.pipe";
 import {StatusDotComponent} from "../../core/status-dot/status-dot.component";
 
 @Component({
     selector: 'app-sensor',
     standalone: true,
-    imports: [RouterLink, CommonModule, RelativeTimePipe, StatusDotComponent],
+    imports: [RouterLink, CommonModule, RelativeTimePipe, StatusDotComponent, LastResponseComponent],
     templateUrl: './sensor.component.html',
     styleUrl: './sensor.component.scss',
     providers: [ModalService]
 })
 export class SensorComponent implements OnInit {
-  @ViewChild('actionResponseTemplate') actionResponseTemplate!: TemplateRef<any>;
   @ViewChild('deleteConfirmTemplate') deleteConfirmTemplate!: TemplateRef<any>;
 
   private readonly _sensors = signal<ISensor[]>([]);
@@ -38,7 +38,7 @@ export class SensorComponent implements OnInit {
     private sensorService: SensorService,
     private modalService: ModalService,
     private router: Router,
-    private sensorActionService: SensorActionService
+    private execution: ActionExecutionService
   ) {}
 
   ngOnInit(): void {
@@ -76,42 +76,12 @@ export class SensorComponent implements OnInit {
   }
 
   onActionClick(action: IAction): void {
-    this.sensorActionService.executeAction(action.id)
-      .subscribe({
-        next: (res: HttpResponse<any>) => {
-          this.openResponseModal('Response', res.body);
-        },
-        error: (err) => {
-          this.openResponseModal('Error', this.mapHttpError(err));
-        }
-      });
+    this.execution.execute(action);
   }
 
   getSensorStatus(sensor: ISensor): 'online' | 'offline' | 'unknown' {
     if (!sensor.lastSeen) return 'unknown';
     const diffMs = Date.now() - new Date(sensor.lastSeen).getTime();
     return diffMs < 5 * 60 * 1000 ? 'online' : 'offline';
-  }
-
-  private openResponseModal(title: string, response: any): void {
-    this.modalService.open(this.actionResponseTemplate, {
-      size: 'md',
-      title,
-      showSubmit: true,
-      context: { response }
-    });
-  }
-
-  // TODO add as a global error interpreter ?
-  private mapHttpError(err: any): any {
-    if (err) {
-      return err;
-    }
-
-    return {
-      message: 'Unexpected error',
-      status: err?.status,
-      statusText: err?.statusText
-    };
   }
 }

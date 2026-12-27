@@ -36,6 +36,52 @@ sudo useradd jhas
 sudo passwd jhas
 ```
 
+## Run backend tests from Windows with Docker in WSL 2
+
+Use [test-wsl.cmd](test-wsl.cmd) when Docker Engine runs inside your default
+WSL distribution. The script runs the Maven Wrapper and JDK inside WSL so
+Testcontainers can access `/var/run/docker.sock` and start a separate MongoDB
+container for the integration tests.
+
+### Prerequisites
+
+- Start Docker Engine in the default WSL 2 distribution.
+- Install JDK 21 in that distribution. Set `JAVA_HOME` or make `java` and
+  `javac` available on `PATH`. If `JAVA_HOME` is unset, the script checks
+  `~/.jdks/temurin-21` before using `PATH`.
+
+Open PowerShell in the repository root, either in Windows or in the IntelliJ
+IDEA terminal. Check that the distribution marked with `*` runs Docker and
+that `docker version` prints both the client and server sections.
+
+```powershell
+wsl.exe --list --verbose
+wsl.exe --exec docker version
+```
+
+### Run the tests
+
+Choose one command. The script forwards additional arguments to Maven.
+
+```powershell
+# Run all backend tests
+.\test-wsl.cmd
+
+# Run one integration test class
+.\test-wsl.cmd "-Dtest=SensorActionControllerIntegrationTest"
+
+# Run one test method
+.\test-wsl.cmd "-Dtest=SensorActionControllerIntegrationTest#shouldExecuteSensorAction_withSuccessAction"
+```
+
+Maven writes the test reports to `target/surefire-reports/`. The script
+returns Maven's exit code to PowerShell.
+
+If IntelliJ reports `Could not find a valid Docker environment`, check which
+JDK the JUnit configuration uses. A Windows JVM cannot access the Linux
+socket directly. Run the script from the PowerShell terminal or run
+`sh ./mvnw test` inside WSL with JDK 21 configured.
+
 ## Backend Build
 
 ```bash
