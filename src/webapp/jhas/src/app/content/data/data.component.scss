@@ -1,7 +1,18 @@
 @use '../../../_variables.scss' as v;
 
 .data-page {
-  padding: 24px;
+  max-width: 1200px;
+  margin: auto;
+  padding: clamp(4px, 2vw, 24px);
+  font-family: system-ui, sans-serif;
+
+  .page-header {
+    display: block;
+    padding: 0 0 16px;
+    font-size: 22px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
 }
 
 .back-link {
@@ -15,57 +26,6 @@
 
 .sensor-name-highlight {
   color: v.$secondary-border;
-}
-
-// Filter bar
-.filter-bar {
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 16px;
-  background-color: v.$surface-elevated;
-  border-radius: 12px;
-  margin-bottom: 0;
-}
-
-.filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.filter-group-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: v.$soft-light-grey;
-  margin-bottom: 4px;
-}
-
-.filter-inputs {
-  display: flex;
-  gap: 8px;
-}
-
-.filter-arrow {
-  font-size: 20px;
-  color: v.$soft-light-grey;
-  padding-bottom: 12px;
-  align-self: flex-end;
-}
-
-.filter-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-self: flex-end;
-  padding-bottom: 2px;
-
-  button[disabled] {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
 }
 
 // Table
@@ -113,6 +73,12 @@
 
   tbody .bucket-row:hover td {
     background-color: rgba(255, 255, 255, 0.03);
+  }
+
+  @media (max-width: 520px) {
+    th, td { padding-inline: 5px; }
+    th { font-size: 10px; }
+    .hour-cell { padding-left: 14px; }
   }
 }
 

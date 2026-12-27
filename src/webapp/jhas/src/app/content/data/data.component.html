@@ -9,49 +9,7 @@
     <ng-template #noSensorHeader>Sensor Data</ng-template>
   </div>
 
-  <!-- Filter bar (only shown when a sensor is selected) -->
-  <form [formGroup]="filtersForm" (ngSubmit)="filterData()" *ngIf="sensor">
-    <div class="filter-bar">
-      <div class="filter-group">
-        <span class="filter-group-label">From</span>
-        <div class="filter-inputs">
-          <div class="custom-form-group">
-            <label for="dateFrom">Date</label>
-            <input type="date" id="dateFrom" formControlName="dateFrom">
-          </div>
-          <div class="custom-form-group">
-            <label for="timeFrom">Time</label>
-            <input type="time" id="timeFrom" formControlName="timeFrom">
-          </div>
-        </div>
-      </div>
-
-      <span class="filter-arrow">→</span>
-
-      <div class="filter-group">
-        <span class="filter-group-label">To</span>
-        <div class="filter-inputs">
-          <div class="custom-form-group">
-            <label for="dateTo">Date</label>
-            <input type="date" id="dateTo" formControlName="dateTo">
-          </div>
-          <div class="custom-form-group">
-            <label for="timeTo">Time</label>
-            <input type="time" id="timeTo" formControlName="timeTo">
-          </div>
-        </div>
-      </div>
-
-      <div class="filter-actions">
-        <button class="button button-primary button-bottom" type="submit">Filter</button>
-        <button class="button button-danger button-bottom" type="button"
-                (click)="clearFilters()"
-                [disabled]="!hasActiveFilters">Clear</button>
-      </div>
-    </div>
-  </form>
-
-  <hr class="full-width-separator" *ngIf="sensor"/>
+  <app-data-filter *ngIf="sensor" (applyFilter)="filterData($event)" />
 
   <!-- No sensor selected -->
   <div class="data-no-sensor" *ngIf="!sensor">

@@ -92,6 +92,35 @@ describe('SensorComponent', () => {
     expect(component.filteredSensors()).toEqual(mockSensors);
   });
 
+  it('places cards side by side in a wide container', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const [first, second] = Array.from(host.querySelectorAll('article'));
+    host.style.width = '960px';
+    expect(first.offsetTop).toBe(second.offsetTop);
+    expect(second.offsetLeft).toBeGreaterThan(first.offsetLeft);
+  });
+
+  it('stacks cards without overflow in a narrow container', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const [first, second] = Array.from(host.querySelectorAll('article'));
+    host.style.width = '280px';
+    expect(second.offsetTop).toBeGreaterThan(first.offsetTop);
+    expect(second.offsetLeft).toBe(first.offsetLeft);
+    expect(first.scrollWidth).toBeLessThanOrEqual(first.clientWidth);
+  });
+
+  it('opens the correct history from the filtered cards', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const search = host.querySelector('input')!;
+    search.value = 'garage';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(host.querySelectorAll('article').length).toBe(1);
+    host.querySelector<HTMLButtonElement>('.history')!.click();
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/data', secondSensor.name]);
+  });
+
   it('should filter sensors by name and description', () => {
     component.searchTerm.set('door');
 

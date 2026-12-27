@@ -1,67 +1,178 @@
-@use '../../../_variables.scss' as v;
+@use '../../../variables' as v;
 
-.card-title {
+:host {
+  display: block;
+  max-width: 1200px;
+  margin: auto;
+  padding: clamp(4px, 2vw, 24px);
+  color: v.$color-text;
+  font: 14px system-ui, sans-serif;
+}
+
+header, h1, .card-heading, .controls, .triggers, button, .search {
   display: flex;
   align-items: center;
-  gap: 4px;
-  min-height: 10%;
-  font-size: 13px;
-  font-weight: 600;
+  gap: 8px;
 }
 
-.sensor-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+header {
+  margin-bottom: 20px;
+  gap: 12px;
 }
 
-.sensor-type-badge {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: rgba(17, 153, 142, 0.2);
-  color: v.$primary-border;
-  border: 1px solid v.$primary-border;
-  flex-shrink: 0;
-  text-transform: uppercase;
+h1 {
+  margin: 0 auto 0 0;
+  font-size: 24px;
 }
 
-.sensor-type-badge.type-action {
-  background: rgba(196, 124, 26, 0.2);
-  color: #f0a500;
-  border-color: #f0a500;
+.count {
+  padding: 2px 9px;
+  border-radius: 20px;
+  background: v.$white-dark;
+  font-size: 14px;
 }
 
-.last-data-value {
-  font-size: 18px;
-  font-weight: 600;
-  color: v.$dark-background;
-  margin-top: 6px;
-  margin-bottom: 2px;
+svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
-.last-seen-label {
-  font-size: 11px;
-  color: rgba(34, 34, 34, 0.6);
+.search, button, article {
+  border: 1px solid #494949;
+  background: v.$surface-elevated;
+  border-radius: 8px;
 }
 
-.sensors-empty-state {
-  text-align: center;
-  padding: 48px 24px;
+.search {
+  height: 42px;
+  padding: 0 12px;
   color: v.$soft-light-grey;
+  color-scheme: dark;
+}
 
-  .empty-icon {
-    font-size: 48px;
-    margin-bottom: 12px;
-    opacity: 0.4;
+input[type=search] {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  color: white;
+}
+
+button {
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: inherit;
+  font: 600 14px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.add {
+  background: v.$secondary-border;
+  color: v.$dark;
+  border: none;
+
+  &:hover { background: v.$color-primary-hover; }
+}
+
+button:focus-visible, .search:focus-within {
+  outline: 2px solid v.$secondary-border;
+  outline-offset: 2px;
+}
+
+.sensor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+
+article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(12px, 2vw, 20px);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin: 0 auto 0 0;
+  font-size: 17px;
+}
+
+.badge {
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #193f38;
+  color: #7de8cd;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+
+  &.action {
+    background: #473619;
+    color: #ffc462;
+  }
+}
+
+.reading {
+  margin-top: 16px;
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.last-seen {
+  font-size: 13px;
+  color: v.$soft-light-grey;
+  margin-bottom: 20px;
+}
+
+.triggers {
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  color: #ffc462;
+}
+
+.controls {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #444;
+}
+
+.history {
+  color: v.$secondary-border;
+  background: #203a30;
+  border-color: #34674e;
+}
+
+.delete {
+  margin-left: auto;
+  color: #ff939f;
+  border-color: transparent;
+}
+
+article button:hover { background: v.$white-dark; }
+
+.empty {
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
   }
 
-  .empty-hint {
-    font-size: 13px;
-    margin-top: 6px;
-    opacity: 0.7;
+  .search {
+    grid-area: 2 / 1 / 3 / -1;
+    min-width: 0;
   }
+
+  .controls button { padding-inline: 8px; }
 }

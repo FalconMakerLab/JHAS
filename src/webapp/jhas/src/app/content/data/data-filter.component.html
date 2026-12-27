@@ -1,0 +1,46 @@
+<form [formGroup]="form" (ngSubmit)="apply()" ngNativeValidate>
+  @for (boundary of boundaries; track boundary.label) {
+    <fieldset>
+      <legend>{{ boundary.label }}</legend>
+      <div class="fields">
+        <label>
+          Date
+          <input type="date" [id]="'date' + boundary.label" [formControl]="boundary.date"
+                 [attr.min]="boundary === to ? from.date.value || null : null"
+                 [attr.max]="boundary === from ? to.date.value || null : null">
+        </label>
+        <div>
+          <label>
+            Time
+            <input #timeInput type="time" [id]="'time' + boundary.label" [formControl]="boundary.time"
+                   [attr.aria-describedby]="'hint' + boundary.label"
+                   (blur)="!timeInput.value && timeInput.validity.valid && boundary.restoreDefault()">
+          </label>
+          <div class="hint" [id]="'hint' + boundary.label">
+            @if (boundary.date.value) {
+              @if (boundary.automatic) {
+                <span [title]="boundary.defaultTime">{{ boundary.hint }}</span>
+              } @else {
+                <button type="button" (click)="boundary.restoreDefault()">
+                  ↺ {{ boundary.hint }}
+                </button>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </fieldset>
+  }
+  <div class="filter-actions">
+    <button class="button button-success" type="submit" [disabled]="form.invalid">Filter</button>
+    <button class="button button-danger" type="button" (click)="clear()"
+            [disabled]="!from.date.value && !to.date.value">Clear</button>
+  </div>
+  @if (form.invalid) {
+    <div role="alert">
+      {{ form.hasError('reversedRange')
+        ? 'End date and time must be equal to or later than the start.'
+        : 'Enter a valid date and time.' }}
+    </div>
+  }
+</form>
